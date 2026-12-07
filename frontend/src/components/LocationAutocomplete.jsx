@@ -1,0 +1,143 @@
+import { useEffect, useId, useState } from "react";
+import { MapPin, Search } from "lucide-react";
+import { api } from "../lib/api";
+
+export function LocationAutocomplete({
+  label,
+  value,
+  onChange,
+  onSelectLocation,
+  placeholder,
+  helpText,
+  error,
+  required = false,
+  selectedCoords = null,
+}) {
+  const inputId = useId();
+  const [open, setOpen] = useState(false);
+  const [options, setOptions] = useState([]);
+  const [searchingRemote, setSearchingRemote] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const results = await api.searchLocations(value || "", false);
+        if (active) setOptions(results);
+      } catch {
+        if (active) setOptions([]);
+      }
+    }, 150);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [value]);
+
+  const handleRemoteLookup = async () => {
+    if (!value || value.trim().length < 3) return;
+    setSearchingRemote(true);
+    try {
+      const results = await api.searchLocations(value.trim(), true);
+      setOptions(results);
+      setOpen(true);
+    } catch {
+      // Ignore lookup failure; preset results remain usable
+    } finally {
+      setSearchingRemote(false);
+    }
+  };
+
+  return (
+    <div className="relative min-w-0">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={inputId} className="block text-sm font-medium text-charcoal">
+          {label} {required && <span className="text-danger">*</span>}
+        </label>
+        {selectedCoords ? (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-campus">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            Coordinates linked
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-1.5 flex gap-2">
+        <input
+          id={inputId}
+          type="text"
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => {
+            if (onSelectLocation && !selectedCoords && value?.trim()) {
+              const normalized = value.trim().toLowerCase();
+              const exact = options.find((opt) => opt.name.toLowerCase() === normalized);
+              if (exact) {
+                onSelectLocation(exact);
+              }
+            }
+            window.setTimeout(() => setOpen(false), 180);
+          }}
+          placeholder={placeholder}
+          aria-invalid={Boolean(error)}
+          className={`min-h-[44px] min-w-0 flex-1 rounded-control border bg-surface px-3.5 py-2 text-sm text-charcoal placeholder:text-muted/70 focus:outline-none ${
+            error ? "border-danger" : "border-border focus:border-campus"
+          }`}
+        />
+        {onSelectLocation && (
+          <button
+            type="button"
+            onClick={handleRemoteLookup}
+            disabled={searchingRemote || !value || value.trim().length < 3}
+            title="Search coordinates via OpenStreetMap"
+            className="btn-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-control border border-border bg-elevated/70 px-3 text-xs font-medium text-charcoal hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{searchingRemote ? "Finding…" : "Find coords"}</span>
+          </button>
+        )}
+      </div>
+
+      {open && options.length > 0 && (
+        <ul
+          role="listbox"
+          aria-label={`${label} suggestions`}
+          className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-panel border border-border bg-surface py-1 shadow-windowLg"
+        >
+          {options.map((opt, idx) => (
+            <li key={`${opt.name}-${opt.lat}-${idx}`}>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  onChange(opt.name);
+                  if (onSelectLocation) {
+                    onSelectLocation(opt);
+                  }
+                  setOpen(false);
+                }}
+                className="flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-sm hover:bg-sage/60"
+              >
+                <span className="font-medium text-charcoal">{opt.display_name}</span>
+                <span className="shrink-0 font-mono text-[11px] text-muted">
+                  {opt.source === "preset_campus"
+                    ? "Campus"
+                    : opt.source === "preset_municipality"
+                      ? "Town"
+                      : "OSM"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {helpText && !error && <p className="mt-1 text-xs text-muted">{helpText}</p>}
+      {error && <p className="mt-1 text-xs font-medium text-danger">{error}</p>}
+    </div>
+  );
+}

@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-ivory: 245 244 239;
+  --color-surface: 255 255 255;
+  --color-elevated: 235 239 233;
+  --color-charcoal: 15 24 20;
+  --color-muted: 80 96 89;
+  --color-border: 205 216 208;
+  --color-forest: 12 63 49;
+  --color-forest-hover: 8 47 36;
+  --color-campus: 18 118 90;
+  --color-campus-hover: 14 94 71;
+  --color-sage: 224 239 231;
+  --color-sage-strong: 196 222 208;
+  --color-amber: 217 125 32;
+  --color-amber-soft: 254 242 223;
+  --color-danger: 185 56 45;
+  --color-danger-soft: 253 236 234;
+  --color-success: 20 128 90;
+  --color-success-soft: 224 246 237;
+  --shadow-window:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 3px 10px rgba(12, 63, 49, 0.06),
+    0 20px 44px -14px rgba(15, 24, 20, 0.12);
+  --shadow-window-lg:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 10px 24px rgba(12, 63, 49, 0.11),
+    0 32px 68px -16px rgba(15, 24, 20, 0.19);
+}
+
+.dark {
+  --color-ivory: 6 11 9;
+  --color-surface: 13 21 18;
+  --color-elevated: 19 31 27;
+  --color-charcoal: 241 246 243;
+  --color-muted: 146 168 158;
+  --color-border: 34 52 45;
+  --color-forest: 15 98 75;
+  --color-forest-hover: 20 124 96;
+  --color-campus: 52 211 153;
+  --color-campus-hover: 110 231 183;
+  --color-sage: 18 43 35;
+  --color-sage-strong: 26 59 48;
+  --color-amber: 245 158 11;
+  --color-amber-soft: 56 38 14;
+  --color-danger: 248 113 113;
+  --color-danger-soft: 64 23 23;
+  --color-success: 52 211 153;
+  --color-success-soft: 16 54 41;
+  --shadow-window:
+    0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 6px 16px rgba(0, 0, 0, 0.45),
+    0 22px 48px -14px rgba(0, 0, 0, 0.72);
+  --shadow-window-lg:
+    0 1px 0 rgba(255, 255, 255, 0.11) inset, 0 12px 28px rgba(0, 0, 0, 0.58),
+    0 34px 72px -16px rgba(0, 0, 0, 0.85);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--color-ivory));
+  color: rgb(var(--color-charcoal));
+  font-family:
+    "DM Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family:
+    "Syne",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+/* Architectural coordinate grid + subtle horizon depth */
+.bg-architectural-grid {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 72% 18%, rgba(18, 118, 90, 0.08), transparent 70%),
+    linear-gradient(to right, rgba(18, 118, 90, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 118, 90, 0.045) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    48px 48px,
+    48px 48px;
+}
+
+.dark .bg-architectural-grid {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 72% 18%, rgba(52, 211, 153, 0.1), transparent 70%),
+    linear-gradient(to right, rgba(52, 211, 153, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.045) 1px, transparent 1px);
+}
+
+/* Bespoke Asymmetric Architectural Window Shapes (replaces generic uniform boxes) */
+.window-shell {
+  background-color: rgb(var(--color-surface));
+  border: 1px solid rgb(var(--color-border));
+  box-shadow: var(--shadow-window);
+  border-radius: 26px 6px 26px 6px;
+}
+
+.window-glass {
+  background-color: rgb(var(--color-surface) / 0.8);
+  border: 1px solid rgb(var(--color-border) / 0.9);
+  box-shadow: var(--shadow-window-lg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-radius: 28px 8px 28px 8px;
+}
+
+.window-capsule {
+  background-color: rgb(var(--color-surface) / 0.86);
+  border: 1px solid rgb(var(--color-border) / 0.9);
+  box-shadow: var(--shadow-window-lg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-radius: 22px;
+}
+
+.window-titlebar {
+  background-color: rgb(var(--color-elevated) / 0.62);
+  border-bottom: 1px solid rgb(var(--color-border) / 0.75);
+}
+
+/* Tactile hover & press polish */
+.card-interactive {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-window-lg);
+}
+
+.btn-press {
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Leaflet map container tweaks */
+.leaflet-container {
+  font-family:
+    "DM Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  border-radius: 20px 6px 20px 6px;
+  z-index: 1;
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(155deg) brightness(92%) contrast(92%) saturate(85%);
+}
+
+.dark .leaflet-control-attribution {
+  background: rgba(13, 21, 18, 0.88) !important;
+  color: #92a89e !important;
+}
+
+.dark .leaflet-control-attribution a {
+  color: #34d399 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .card-interactive:hover,
+  .btn-press:active:not(:disabled) {
+    transform: none;
+  }
+}
