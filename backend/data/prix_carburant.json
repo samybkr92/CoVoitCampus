@@ -1,0 +1,27 @@
+{
+  "_notice": "EXAMPLE / ILLUSTRATIVE VALUES ONLY for academic demonstration of CoVoitCampus. Do not treat as official or real-time fuel tariffs.",
+  "currency": "DZD",
+  "updated_at": "2026-01-15",
+  "default_fuel_type": "essence_sans_plomb",
+  "formula_description": "suggested_fare_per_seat = round_half_up((distance_km * (consumption_l_per_100km / 100) * price_per_liter_dzd + wear_buffer_dzd_per_km * distance_km) / reference_shared_seats)",
+  "reference_shared_seats": 3,
+  "wear_buffer_dzd_per_km": 1.5,
+  "minimum_suggested_fare_dzd": 50,
+  "fuels": {
+    "essence_sans_plomb": {
+      "label": "Essence Sans Plomb (Example)",
+      "price_per_liter_dzd": 46.0,
+      "avg_consumption_l_per_100km": 7.2
+    },
+    "gasoil": {
+      "label": "Gasoil (Example)",
+      "price_per_liter_dzd": 29.0,
+      "avg_consumption_l_per_100km": 5.8
+    },
+    "gplc": {
+      "label": "GPLc (Example)",
+      "price_per_liter_dzd": 9.0,
+      "avg_consumption_l_per_100km": 8.5
+    }
+  }
+}

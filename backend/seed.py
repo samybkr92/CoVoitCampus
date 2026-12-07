@@ -1,0 +1,256 @@
+"""
+Development / academic demonstration seed script for CoVoitCampus.
+Creates fictional student users, inter-municipality rides, and sample bookings.
+Run after applying Alembic migrations:
+    cd backend && .venv/bin/python seed.py
+"""
+
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
+from sqlalchemy import select
+
+from app.core.database import Base, SessionLocal, engine
+from app.core.security import hash_password
+from app.models import Booking, BookingStatus, Ride, RideStatus, User
+from app.services.pricing_service import calculate_booking_fare
+
+DEMO_USERS = [
+    {
+        "display_name": "Yanis Benali (Demo)",
+        "email": "yanis.driver@demo.covoitcampus.dz",
+        "password": "DemoUser123!",
+        "can_drive": True,
+        "can_ride": True,
+        "university": "USTHB — Bab Ezzouar",
+        "usual_departure_municipality": "Rouiba",
+        "bio": "Master 2 Computer Science student commuting daily from Rouiba to USTHB.",
+    },
+    {
+        "display_name": "Meriem Khelifi (Demo)",
+        "email": "meriem.driver@demo.covoitcampus.dz",
+        "password": "DemoUser123!",
+        "can_drive": True,
+        "can_ride": True,
+        "university": "Université de Béjaïa — Campus Amizour",
+        "usual_departure_municipality": "El Kseur",
+        "bio": "Architecture student driving between El Kseur and Amizour campus.",
+    },
+    {
+        "display_name": "Sofiane Haddad (Demo)",
+        "email": "sofiane.passenger@demo.covoitcampus.dz",
+        "password": "DemoUser123!",
+        "can_drive": False,
+        "can_ride": True,
+        "university": "USTHB — Bab Ezzouar",
+        "usual_departure_municipality": "Réghaïa",
+        "bio": "L3 Electronics student looking for morning campus carpools.",
+    },
+    {
+        "display_name": "Lina Mansouri (Demo)",
+        "email": "lina.both@demo.covoitcampus.dz",
+        "password": "DemoUser123!",
+        "can_drive": True,
+        "can_ride": True,
+        "university": "Université de Blida 1 — Soumaa",
+        "usual_departure_municipality": "Boufarik",
+        "bio": "Biomedical engineering student sharing rides around Blida and Algiers.",
+    },
+]
+
+
+def run_seed() -> None:
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        users_by_email: dict[str, User] = {}
+        for item in DEMO_USERS:
+            existing = db.scalar(select(User).where(User.email == item["email"]))
+            if existing is None:
+                user = User(
+                    display_name=item["display_name"],
+                    email=item["email"],
+                    password_hash=hash_password(item["password"]),
+                    can_drive=item["can_drive"],
+                    can_ride=item["can_ride"],
+                    university=item["university"],
+                    usual_departure_municipality=item["usual_departure_municipality"],
+                    bio=item["bio"],
+                )
+                db.add(user)
+                db.flush()
+                users_by_email[item["email"]] = user
+            else:
+                users_by_email[item["email"]] = existing
+
+        existing_rides_count = len(db.scalars(select(Ride)).all())
+        if existing_rides_count > 0:
+            db.commit()
+            print("Seed skipped ride/booking insertion: existing rides detected.")
+            return
+
+        now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+        yanis = users_by_email["yanis.driver@demo.covoitcampus.dz"]
+        meriem = users_by_email["meriem.driver@demo.covoitcampus.dz"]
+        sofiane = users_by_email["sofiane.passenger@demo.covoitcampus.dz"]
+        lina = users_by_email["lina.both@demo.covoitcampus.dz"]
+
+        rides_spec = [
+            Ride(
+                driver_id=yanis.id,
+                departure_location="Rouiba",
+                departure_lat=36.7383,
+                departure_lon=3.2808,
+                destination_campus="USTHB — Bab Ezzouar",
+                destination_lat=36.7118,
+                destination_lon=3.1806,
+                departure_at=now + timedelta(days=1, hours=7),
+                distance_km=Decimal("12.40"),
+                estimated_duration_min=20,
+                initial_capacity=3,
+                available_seats=2,
+                base_fare_dzd=Decimal("120"),
+                comfort_available=True,
+                notes="Meeting point near Rouiba central station. Punctual departure.",
+                waypoints=["Dar El Beïda"],
+                status=RideStatus.PUBLISHED,
+            ),
+            Ride(
+                driver_id=yanis.id,
+                departure_location="Réghaïa",
+                departure_lat=36.7358,
+                departure_lon=3.3403,
+                destination_campus="USTHB — Bab Ezzouar",
+                destination_lat=36.7118,
+                destination_lon=3.1806,
+                departure_at=now + timedelta(days=2, hours=8),
+                distance_km=Decimal("18.60"),
+                estimated_duration_min=26,
+                initial_capacity=3,
+                available_seats=3,
+                base_fare_dzd=Decimal("150"),
+                comfort_available=True,
+                notes="Room for backpacks in the trunk.",
+                waypoints=["Rouiba", "Dar El Beïda"],
+                status=RideStatus.PUBLISHED,
+            ),
+            Ride(
+                driver_id=meriem.id,
+                departure_location="El Kseur",
+                departure_lat=36.6794,
+                departure_lon=4.8556,
+                destination_campus="Université de Béjaïa — Campus Amizour",
+                destination_lat=36.6431,
+                destination_lon=4.9019,
+                departure_at=now + timedelta(days=1, hours=9),
+                distance_km=Decimal("9.80"),
+                estimated_duration_min=16,
+                initial_capacity=3,
+                available_seats=3,
+                base_fare_dzd=Decimal("100"),
+                comfort_available=True,
+                notes="Direct morning trip to Amizour campus gate.",
+                waypoints=None,
+                status=RideStatus.PUBLISHED,
+            ),
+            Ride(
+                driver_id=lina.id,
+                departure_location="Boufarik",
+                departure_lat=36.5741,
+                departure_lon=2.9121,
+                destination_campus="Université de Blida 1 — Soumaa",
+                destination_lat=36.5045,
+                destination_lon=2.8781,
+                departure_at=now + timedelta(days=1, hours=11),
+                distance_km=Decimal("14.20"),
+                estimated_duration_min=22,
+                initial_capacity=2,
+                available_seats=2,
+                base_fare_dzd=Decimal("140"),
+                comfort_available=False,
+                notes="Calm ride; no smoking.",
+                waypoints=None,
+                status=RideStatus.PUBLISHED,
+            ),
+            Ride(
+                driver_id=lina.id,
+                departure_location="Tipaza",
+                departure_lat=36.5897,
+                departure_lon=2.4475,
+                destination_campus="Université d'Alger 3 — Dely Ibrahim",
+                destination_lat=36.7519,
+                destination_lon=2.9814,
+                departure_at=now + timedelta(days=3, hours=8),
+                distance_km=Decimal("63.50"),
+                estimated_duration_min=62,
+                initial_capacity=3,
+                available_seats=3,
+                base_fare_dzd=Decimal("320"),
+                comfort_available=True,
+                notes="Highway coastal route via Zéralda.",
+                waypoints=["Zéralda"],
+                status=RideStatus.PUBLISHED,
+            ),
+        ]
+
+        for ride in rides_spec:
+            db.add(ride)
+        db.flush()
+
+        # Accepted booking on Yanis's first ride (available_seats is already 2 of 3)
+        fare_acc = calculate_booking_fare(rides_spec[0].base_fare_dzd, 1, True)
+        db.add(
+            Booking(
+                ride_id=rides_spec[0].id,
+                passenger_id=sofiane.id,
+                seat_count=1,
+                front_seat_comfort=True,
+                base_fare_snapshot_dzd=fare_acc.base_fare_total_dzd,
+                comfort_surcharge_snapshot_dzd=fare_acc.comfort_surcharge_dzd,
+                total_fare_snapshot_dzd=fare_acc.total_fare_dzd,
+                status=BookingStatus.ACCEPTED,
+                passenger_note="I will wait near the main bus stop.",
+                decided_at=now,
+            )
+        )
+
+        # Pending booking on Meriem's ride
+        fare_pend = calculate_booking_fare(rides_spec[2].base_fare_dzd, 1, False)
+        db.add(
+            Booking(
+                ride_id=rides_spec[2].id,
+                passenger_id=sofiane.id,
+                seat_count=1,
+                front_seat_comfort=False,
+                base_fare_snapshot_dzd=fare_pend.base_fare_total_dzd,
+                comfort_surcharge_snapshot_dzd=fare_pend.comfort_surcharge_dzd,
+                total_fare_snapshot_dzd=fare_pend.total_fare_dzd,
+                status=BookingStatus.PENDING,
+                passenger_note="Joining for morning lecture.",
+            )
+        )
+
+        # Pending booking on Yanis's first ride from Lina for driver accept/reject demo
+        fare_pend2 = calculate_booking_fare(rides_spec[0].base_fare_dzd, 1, False)
+        db.add(
+            Booking(
+                ride_id=rides_spec[0].id,
+                passenger_id=lina.id,
+                seat_count=1,
+                front_seat_comfort=False,
+                base_fare_snapshot_dzd=fare_pend2.base_fare_total_dzd,
+                comfort_surcharge_snapshot_dzd=fare_pend2.comfort_surcharge_dzd,
+                total_fare_snapshot_dzd=fare_pend2.total_fare_dzd,
+                status=BookingStatus.PENDING,
+                passenger_note="Need a ride to Bab Ezzouar campus.",
+            )
+        )
+
+        db.commit()
+        print("CoVoitCampus demo seed completed successfully.")
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
+    run_seed()

@@ -1,0 +1,71 @@
+{
+  "campuses": [
+    {
+      "name": "USTHB — Bab Ezzouar",
+      "city": "Bab Ezzouar, Alger",
+      "lat": 36.7118,
+      "lon": 3.1806
+    },
+    {
+      "name": "Université d'Alger 1 — Benyoucef Benkhedda",
+      "city": "Alger Centre",
+      "lat": 36.7728,
+      "lon": 3.0588
+    },
+    {
+      "name": "Université d'Alger 3 — Dely Ibrahim",
+      "city": "Dely Ibrahim, Alger",
+      "lat": 36.7519,
+      "lon": 2.9814
+    },
+    {
+      "name": "Université de Blida 1 — Soumaa",
+      "city": "Soumaa, Blida",
+      "lat": 36.5045,
+      "lon": 2.8781
+    },
+    {
+      "name": "Université de Béjaïa — Campus Targa Ouzemmour",
+      "city": "Béjaïa",
+      "lat": 36.7511,
+      "lon": 5.0419
+    },
+    {
+      "name": "Université de Béjaïa — Campus Amizour",
+      "city": "Amizour, Béjaïa",
+      "lat": 36.6431,
+      "lon": 4.9019
+    },
+    {
+      "name": "Université Mouloud Mammeri — Hasnaoua",
+      "city": "Tizi Ouzou",
+      "lat": 36.6967,
+      "lon": 4.0575
+    },
+    {
+      "name": "Université M'Hamed Bougara — Boumerdès",
+      "city": "Boumerdès",
+      "lat": 36.7565,
+      "lon": 3.4731
+    }
+  ],
+  "municipalities": [
+    { "name": "Rouiba", "wilaya": "Alger", "lat": 36.7383, "lon": 3.2808 },
+    { "name": "Réghaïa", "wilaya": "Alger", "lat": 36.7358, "lon": 3.3403 },
+    { "name": "Dar El Beïda", "wilaya": "Alger", "lat": 36.7133, "lon": 3.2125 },
+    { "name": "Birkhadem", "wilaya": "Alger", "lat": 36.715, "lon": 3.0503 },
+    { "name": "Draria", "wilaya": "Alger", "lat": 36.7061, "lon": 2.9994 },
+    { "name": "Zéralda", "wilaya": "Alger", "lat": 36.7117, "lon": 2.8422 },
+    { "name": "Boufarik", "wilaya": "Blida", "lat": 36.5741, "lon": 2.9121 },
+    { "name": "Mouzaïa", "wilaya": "Blida", "lat": 36.4669, "lon": 2.6894 },
+    { "name": "Boumerdès Centre", "wilaya": "Boumerdès", "lat": 36.7664, "lon": 3.4772 },
+    { "name": "Boudouaou", "wilaya": "Boumerdès", "lat": 36.7273, "lon": 3.4097 },
+    { "name": "Tipaza", "wilaya": "Tipaza", "lat": 36.5897, "lon": 2.4475 },
+    { "name": "Koléa", "wilaya": "Tipaza", "lat": 36.6389, "lon": 2.7689 },
+    { "name": "El Kseur", "wilaya": "Béjaïa", "lat": 36.6794, "lon": 4.8556 },
+    { "name": "Sidi Aïch", "wilaya": "Béjaïa", "lat": 36.6131, "lon": 4.6886 },
+    { "name": "Akbou", "wilaya": "Béjaïa", "lat": 36.4581, "lon": 4.535 },
+    { "name": "Azazga", "wilaya": "Tizi Ouzou", "lat": 36.7447, "lon": 4.3722 },
+    { "name": "Draâ Ben Khedda", "wilaya": "Tizi Ouzou", "lat": 36.7339, "lon": 3.9622 }
+  ]
+}
