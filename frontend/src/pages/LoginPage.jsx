@@ -108,7 +108,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover disabled:opacity-60"
+            className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60"
           >
             {submitting ? "Signing in…" : "Sign in"}
           </button>

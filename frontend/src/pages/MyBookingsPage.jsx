@@ -76,7 +76,7 @@ export function MyBookingsPage() {
         </div>
         <Link
           to="/explore"
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-hover"
+          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-onforest hover:bg-forest-hover"
         >
           <Compass className="h-4 w-4" aria-hidden="true" />
           Explore rides
@@ -114,7 +114,7 @@ export function MyBookingsPage() {
             </p>
             <Link
               to="/explore"
-              className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-white"
+              className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest"
             >
               Find a ride
             </Link>
@@ -172,7 +172,7 @@ export function MyBookingsPage() {
 
                   <div className="flex flex-col items-start gap-3 border-t border-border pt-3 md:items-end md:border-t-0 md:pt-0">
                     <div className="md:text-right">
-                      <p className="font-mono text-xl font-bold text-forest dark:text-campus">
+                      <p className="font-mono text-xl font-bold text-campus">
                         {formatDzd(b.total_fare_snapshot_dzd)}
                       </p>
                       <p className="text-xs text-muted">

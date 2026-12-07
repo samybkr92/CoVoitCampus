@@ -1,11 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#123C35" />
-  <path
-    d="M8.5 21.5C8.5 16.5 14 16.5 16 14C18 11.5 18.5 10.5 23.5 10.5"
-    stroke="#E7F0EB"
-    stroke-width="2.4"
-    stroke-linecap="round"
-  />
-  <circle cx="8.5" cy="21.5" r="3" fill="#D99535" />
-  <circle cx="23.5" cy="10.5" r="3" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="cc_pink" x1="6" y1="28" x2="30" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5B6CE" />
+      <stop offset="55%" stop-color="#FAD4E3" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+    <linearGradient id="cc_edge" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8C2D6" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#F5B6CE" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="10" fill="#070709" stroke="url(#cc_edge)" stroke-width="1.5" />
+  <path d="M23.5 11.2C21.2 9.4 17.6 9.3 14.8 11.1C11.4 13.3 10.2 18.0 12.1 21.8C13.7 25.0 17.4 26.5 21.2 25.4" stroke="url(#cc_pink)" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M9.5 23.2C13.2 22.8 15.8 19.6 18.2 16.5C20.2 13.9 22.4 12.0 26.2 11.4" stroke="#F5B6CE" stroke-width="2.1" stroke-linecap="round" />
+  <circle cx="9.5" cy="23.2" r="2.2" fill="#F5B6CE" />
+  <path d="M26.2 8.9L27.5 11.4L26.2 13.9L24.9 11.4L26.2 8.9Z" fill="#FFFFFF" />
 </svg>

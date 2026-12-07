@@ -25,25 +25,23 @@ function makeStudioEnvTexture(darkMode) {
   canvas.height = 128;
   const ctx = canvas.getContext("2d");
 
-  // Sky -> horizon -> ground reflection gradient
   const grad = ctx.createLinearGradient(0, 0, 0, 128);
   if (darkMode) {
-    grad.addColorStop(0, "#0b1713");
-    grad.addColorStop(0.42, "#245444");
-    grad.addColorStop(0.52, "#86efac");
-    grad.addColorStop(0.6, "#10211b");
-    grad.addColorStop(1, "#050907");
+    grad.addColorStop(0, "#050406");
+    grad.addColorStop(0.4, "#241620");
+    grad.addColorStop(0.52, "#f8c2d6");
+    grad.addColorStop(0.62, "#140d12");
+    grad.addColorStop(1, "#000000");
   } else {
-    grad.addColorStop(0, "#eef4f0");
-    grad.addColorStop(0.42, "#ffffff");
-    grad.addColorStop(0.54, "#cbd9cf");
-    grad.addColorStop(1, "#7b8f84");
+    grad.addColorStop(0, "#f9eff3");
+    grad.addColorStop(0.44, "#ffffff");
+    grad.addColorStop(0.56, "#e8cbd6");
+    grad.addColorStop(1, "#6f5b65");
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 128);
 
-  // Overhead studio softbox strip streaks for crisp car paint & glass highlights
-  ctx.fillStyle = darkMode ? "rgba(236, 253, 245, 0.72)" : "rgba(255, 255, 255, 0.9)";
+  ctx.fillStyle = darkMode ? "rgba(255, 224, 236, 0.8)" : "rgba(255, 255, 255, 0.92)";
   ctx.fillRect(28, 18, 92, 12);
   ctx.fillRect(156, 24, 68, 10);
 
@@ -57,14 +55,14 @@ function makeStudioEnvTexture(darkMode) {
 function createProceduralFallbackCar() {
   const car = new THREE.Group();
   const paint = new THREE.MeshStandardMaterial({
-    color: 0x0d5c45,
-    roughness: 0.16,
-    metalness: 0.72,
+    color: 0xf4b0c8,
+    roughness: 0.18,
+    metalness: 0.58,
   });
   const glass = new THREE.MeshStandardMaterial({
-    color: 0x061013,
-    roughness: 0.05,
-    metalness: 0.2,
+    color: 0x0c0a0d,
+    roughness: 0.06,
+    metalness: 0.25,
   });
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.54, 3.8), paint);
   body.position.y = 0.52;
@@ -74,6 +72,33 @@ function createProceduralFallbackCar() {
   car.add(cabin);
   return car;
 }
+
+const SKY_DAY_TOP = new THREE.Color(0x162d54);
+const SKY_DAY_MID = new THREE.Color(0x5282b8);
+const SKY_DAY_HORIZON = new THREE.Color(0xf8cfe0);
+
+const SKY_SUNSET_TOP = new THREE.Color(0x1b0e29);
+const SKY_SUNSET_MID = new THREE.Color(0x6d2c50);
+const SKY_SUNSET_HORIZON = new THREE.Color(0xf8a7c0);
+
+const SKY_NIGHT_TOP = new THREE.Color(0x000000);
+const SKY_NIGHT_MID = new THREE.Color(0x050307);
+const SKY_NIGHT_HORIZON = new THREE.Color(0x160a13);
+
+const LIGHT_SKY_DAY_TOP = new THREE.Color(0x6995cb);
+const LIGHT_SKY_DAY_HORIZON = new THREE.Color(0xfde8ef);
+
+const SUN_DAY_COL = new THREE.Color(0xfff1d6);
+const SUN_SET_COL = new THREE.Color(0xff9a7b);
+
+const KEY_DAY_COL = new THREE.Color(0xfff5ea);
+const KEY_SET_COL = new THREE.Color(0xffa78c);
+const KEY_NIGHT_COL = new THREE.Color(0xd2d8ff);
+
+const FOG_DAY = new THREE.Color(0x16121b);
+const FOG_SUNSET = new THREE.Color(0x21111d);
+const FOG_NIGHT = new THREE.Color(0x020203);
+const FOG_LIGHT_DAY = new THREE.Color(0xf6e9ee);
 
 export default function Scroll3DScene({ scrollProgress = 0, className = "", compact = false }) {
   const containerRef = useRef(null);
@@ -117,57 +142,152 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.1;
     container.innerHTML = "";
     renderer.domElement.style.display = "block";
     renderer.domElement.style.maxWidth = "100%";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x08100d, 0.017);
+    scene.fog = new THREE.FogExp2(0x050407, 0.0155);
 
-    // Zero-stall studio equirectangular reflection texture
     let envTex = makeStudioEnvTexture(isDarkRef.current);
     scene.environment = envTex;
 
     const skyUniforms = {
-      uTopColor: { value: new THREE.Color(0x060b09) },
-      uHorizonColor: { value: new THREE.Color(0x132c24) },
+      uTopColor: { value: new THREE.Color(0x1f365c) },
+      uMidColor: { value: new THREE.Color(0x52739e) },
+      uHorizonColor: { value: new THREE.Color(0xf6cedc) },
+      uSunDir: { value: new THREE.Vector3(0.4, 0.55, -0.7).normalize() },
+      uSunColor: { value: new THREE.Color(0xfff1d6) },
+      uSunIntensity: { value: 1.0 },
+      uMoonDir: { value: new THREE.Vector3(-0.45, 0.2, -0.8).normalize() },
+      uMoonOpacity: { value: 0.0 },
+      uNightFactor: { value: 0.0 },
+      uTime: { value: 0.0 },
     };
+
     const skyDome = new THREE.Mesh(
-      new THREE.SphereGeometry(95, 32, 20),
+      new THREE.SphereGeometry(110, 40, 24),
       new THREE.ShaderMaterial({
         uniforms: skyUniforms,
         side: THREE.BackSide,
         depthWrite: false,
         vertexShader: `
-          varying vec3 vWorldPos;
+          varying vec3 vWorldDir;
           void main() {
             vec4 wp = modelMatrix * vec4(position, 1.0);
-            vWorldPos = wp.xyz;
+            vWorldDir = normalize(position);
             gl_Position = projectionMatrix * viewMatrix * wp;
           }
         `,
         fragmentShader: `
           uniform vec3 uTopColor;
+          uniform vec3 uMidColor;
           uniform vec3 uHorizonColor;
-          varying vec3 vWorldPos;
+          uniform vec3 uSunDir;
+          uniform vec3 uSunColor;
+          uniform float uSunIntensity;
+          uniform vec3 uMoonDir;
+          uniform float uMoonOpacity;
+          uniform float uNightFactor;
+          uniform float uTime;
+          varying vec3 vWorldDir;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+
+          float noise2(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+              mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+              u.y
+            );
+          }
+
           void main() {
-            float h = clamp(normalize(vWorldPos).y * 1.8, 0.0, 1.0);
-            gl_FragColor = vec4(mix(uHorizonColor, uTopColor, pow(h, 0.65)), 1.0);
+            vec3 dir = normalize(vWorldDir);
+            float h = clamp(dir.y, 0.0, 1.0);
+
+            vec3 sky = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));
+            sky = mix(sky, uTopColor, smoothstep(0.18, 0.78, h));
+
+            // Atmospheric sunset/day cloud wisps
+            if (dir.y > 0.02) {
+              vec2 cloudUv = dir.xz / (dir.y + 0.22) * 1.45 + vec2(uTime * 0.014, 0.0);
+              float c1 = noise2(cloudUv * 1.6);
+              float c2 = noise2(cloudUv * 3.4 - vec2(uTime * 0.009, 1.2));
+              float cloud = smoothstep(0.52, 0.82, c1 * 0.68 + c2 * 0.32);
+              float cloudMask = cloud * smoothstep(0.02, 0.2, dir.y) * (1.0 - uNightFactor * 0.85);
+              vec3 cloudCol = mix(uHorizonColor, uSunColor, 0.55);
+              sky = mix(sky, cloudCol, cloudMask * 0.42);
+            }
+
+            // Sun halo & disc
+            float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+            float sunHalo = pow(sunDot, 10.0) * 0.45 * uSunIntensity;
+            float sunCore = smoothstep(0.9965, 0.9992, sunDot) * 1.4 * uSunIntensity;
+            sky += uSunColor * (sunHalo + sunCore);
+
+            // Moon glow & disc during twilight / night
+            float moonDot = max(dot(dir, normalize(uMoonDir)), 0.0);
+            float moonGlow = pow(moonDot, 42.0) * 0.35 * uMoonOpacity;
+            float moonDisc = smoothstep(0.9982, 0.9994, moonDot) * 1.15 * uMoonOpacity;
+            sky += vec3(0.98, 0.86, 0.92) * (moonGlow + moonDisc);
+
+            // Twinkling procedural starfield at night
+            if (uNightFactor > 0.05 && dir.y > 0.05) {
+              vec2 starUv = floor(dir.xz / (dir.y + 0.35) * 110.0);
+              float starSeed = hash21(starUv);
+              if (starSeed > 0.991) {
+                float twinkle = 0.55 + 0.45 * sin(uTime * 2.4 + starSeed * 60.0);
+                sky += vec3(0.99, 0.88, 0.93) * twinkle * uNightFactor * smoothstep(0.05, 0.24, dir.y);
+              }
+            }
+
+            gl_FragColor = vec4(sky, 1.0);
           }
         `,
       })
     );
     scene.add(skyDome);
 
-    const camera = new THREE.PerspectiveCamera(compact ? 45 : 38, width / height, 0.1, 220);
-    camera.position.set(-16, 8, 16);
+    // Physical pinpoint star points dome for depth on night arrival
+    const starCount = 320;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i += 1) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(0.14 + Math.random() * 0.84);
+      const r = 92;
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: 0xfde2ec,
+      size: 0.42,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+    });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    scene.add(starPoints);
 
-    const hemiLight = new THREE.HemisphereLight(0xd1fae5, 0x0c1713, 0.78);
+    const camera = new THREE.PerspectiveCamera(compact ? 45 : 40, width / height, 0.1, 240);
+    camera.position.set(-14.5, compact ? 3.6 : 2.35, compact ? 15.0 : 14.2);
+
+    const hemiLight = new THREE.HemisphereLight(0xfde2ec, 0x09070a, 0.9);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.25);
+    const keyLight = new THREE.DirectionalLight(0xfff5ea, 2.2);
     keyLight.position.set(18, 28, 20);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 2048;
@@ -175,24 +295,24 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     keyLight.shadow.bias = -0.0004;
     keyLight.shadow.normalBias = 0.045;
     keyLight.shadow.camera.near = 4;
-    keyLight.shadow.camera.far = 82;
-    keyLight.shadow.camera.left = -30;
-    keyLight.shadow.camera.right = 30;
-    keyLight.shadow.camera.top = 26;
-    keyLight.shadow.camera.bottom = -26;
+    keyLight.shadow.camera.far = 85;
+    keyLight.shadow.camera.left = -32;
+    keyLight.shadow.camera.right = 32;
+    keyLight.shadow.camera.top = 28;
+    keyLight.shadow.camera.bottom = -28;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x34d399, 1.35);
+    const rimLight = new THREE.DirectionalLight(0xf4a8c5, 1.35);
     rimLight.position.set(-20, 12, -16);
     scene.add(rimLight);
 
     const routePoints = [
-      new THREE.Vector3(-18.5, 0.08, 4.6),
-      new THREE.Vector3(-11.8, 0.58, 1.2),
-      new THREE.Vector3(-4.5, 1.55, -2.6),
-      new THREE.Vector3(2.8, 1.62, -0.3),
-      new THREE.Vector3(10.2, 0.78, 2.7),
-      new THREE.Vector3(18.5, 0.16, -1.5),
+      new THREE.Vector3(-19.0, 0.08, 4.6),
+      new THREE.Vector3(-12.0, 0.56, 1.2),
+      new THREE.Vector3(-4.5, 1.52, -2.5),
+      new THREE.Vector3(2.8, 1.58, -0.3),
+      new THREE.Vector3(10.2, 0.76, 2.6),
+      new THREE.Vector3(19.0, 0.16, -1.5),
     ];
     const routeCurve = new THREE.CatmullRomCurve3(routePoints);
 
@@ -248,9 +368,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     roadGeo.setIndex(roadIdx);
     roadGeo.computeVertexNormals();
     const roadMat = new THREE.MeshStandardMaterial({
-      color: 0x151c19,
+      color: 0x111115,
       roughness: 0.78,
-      metalness: 0.1,
+      metalness: 0.12,
       envMapIntensity: 0.25,
       side: THREE.DoubleSide,
     });
@@ -263,9 +383,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     deckGeo.setIndex(deckIdx);
     deckGeo.computeVertexNormals();
     const deckMat = new THREE.MeshStandardMaterial({
-      color: 0x1a4437,
+      color: 0x1b141a,
       roughness: 0.55,
-      metalness: 0.25,
+      metalness: 0.28,
       envMapIntensity: 0.35,
       side: THREE.DoubleSide,
     });
@@ -275,7 +395,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     scene.add(deckMesh);
 
     const railSteelMat = new THREE.MeshStandardMaterial({
-      color: 0x9fb0a8,
+      color: 0x9c8e96,
       roughness: 0.35,
       metalness: 0.8,
       envMapIntensity: 0.6,
@@ -306,9 +426,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     }
 
     const pierMat = new THREE.MeshStandardMaterial({
-      color: 0x24322d,
+      color: 0x19151a,
       roughness: 0.82,
-      metalness: 0.08,
+      metalness: 0.1,
       envMapIntensity: 0.2,
     });
     [0.24, 0.36, 0.48, 0.6, 0.72].forEach((t) => {
@@ -324,15 +444,15 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     });
 
     const archMat = new THREE.MeshStandardMaterial({
-      color: 0x34d399,
-      roughness: 0.3,
+      color: 0xf4b0c8,
+      roughness: 0.28,
       metalness: 0.72,
-      emissive: 0x0d4f3b,
-      emissiveIntensity: 0.4,
-      envMapIntensity: 0.7,
+      emissive: 0x4b1830,
+      emissiveIntensity: 0.35,
+      envMapIntensity: 0.75,
     });
     const cableMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd5d0,
+      color: 0xd4c7ce,
       roughness: 0.38,
       metalness: 0.82,
     });
@@ -368,10 +488,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
     const dashGeo = new THREE.BoxGeometry(0.08, 0.025, 0.52);
     const dashMat = new THREE.MeshStandardMaterial({
-      color: 0x6ee7b7,
-      emissive: 0x10b981,
-      emissiveIntensity: 0.85,
-      roughness: 0.35,
+      color: 0xfbcfe8,
+      emissive: 0xf472b6,
+      emissiveIntensity: 0.78,
+      roughness: 0.32,
     });
     for (let i = 1; i < 52; i += 1) {
       const t = i / 52;
@@ -384,17 +504,17 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     }
 
     const fallbackGroundMat = new THREE.MeshStandardMaterial({
-      color: 0x0c1411,
+      color: 0x060508,
       roughness: 0.96,
       envMapIntensity: 0.1,
     });
-    const fallbackGround = new THREE.Mesh(new THREE.PlaneGeometry(120, 90), fallbackGroundMat);
+    const fallbackGround = new THREE.Mesh(new THREE.PlaneGeometry(130, 95), fallbackGroundMat);
     fallbackGround.rotation.x = -Math.PI / 2;
     fallbackGround.position.y = -0.45;
     fallbackGround.receiveShadow = true;
     scene.add(fallbackGround);
 
-    const particleCount = 90;
+    const particleCount = 85;
     const pPos = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i += 1) {
       pPos[i * 3] = (Math.random() - 0.5) * 56;
@@ -404,10 +524,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: 0x6ee7b7,
-      size: 0.08,
+      color: 0xf9c5d8,
+      size: 0.085,
       transparent: true,
-      opacity: 0.4,
+      opacity: 0.36,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
@@ -419,7 +539,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const fallbackCar = createProceduralFallbackCar();
     carBodyPivot.add(fallbackCar);
 
-    const contactShadowTex = makeRadialGlowTexture("rgba(0,0,0,0.68)", "rgba(0,0,0,0.22)");
+    const contactShadowTex = makeRadialGlowTexture("rgba(0,0,0,0.72)", "rgba(0,0,0,0.22)");
     const contactShadow = new THREE.Mesh(
       new THREE.PlaneGeometry(1.4, 2.6),
       new THREE.MeshBasicMaterial({
@@ -432,9 +552,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     contactShadow.position.set(0, 0.025, 0);
     carRig.add(contactShadow);
 
-    const headTex = makeRadialGlowTexture("rgba(255,248,220,0.45)", "rgba(253,230,138,0.14)");
+    const headTex = makeRadialGlowTexture("rgba(255,244,248,0.52)", "rgba(248,187,208,0.18)");
     const headDecal = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.3, 4.0),
+      new THREE.PlaneGeometry(2.4, 4.2),
       new THREE.MeshBasicMaterial({
         map: headTex,
         transparent: true,
@@ -446,7 +566,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     headDecal.position.set(0, 0.036, 3.1);
     carRig.add(headDecal);
 
-    const tailTex = makeRadialGlowTexture("rgba(248,113,113,0.42)", "rgba(220,38,38,0.12)");
+    const tailTex = makeRadialGlowTexture("rgba(244,63,94,0.48)", "rgba(225,29,72,0.15)");
     const tailDecal = new THREE.Mesh(
       new THREE.PlaneGeometry(1.6, 1.4),
       new THREE.MeshBasicMaterial({
@@ -460,11 +580,15 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     tailDecal.position.set(0, 0.036, -1.65);
     carRig.add(tailDecal);
 
-    const headSpotLight = new THREE.PointLight(0xfef3c7, 2.2, 8.5);
+    const headSpotLight = new THREE.PointLight(0xffeef4, 2.2, 9.0);
     headSpotLight.position.set(0, 0.65, 2.1);
     carRig.add(headSpotLight);
 
     scene.add(carRig);
+
+    const lampGlowTex = makeRadialGlowTexture("rgba(253,213,228,0.85)", "rgba(245,182,206,0.18)");
+    const lampHaloSprites = [];
+    const lampPointLights = [];
 
     const wheelNodes = [];
     const trafficRigs = [];
@@ -483,7 +607,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const loader = new GLTFLoader();
     let disposed = false;
     loader.load(
-      "/models/covoit_route.glb",
+      "/models/covoit_route.glb?v=2",
       (gltf) => {
         if (disposed) return;
         const root = gltf.scene;
@@ -493,7 +617,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         const terrainNode = root.getObjectByName("ValleyTerrain");
         const lampNode = root.getObjectByName("StreetLamp");
         const gantryNode = root.getObjectByName("OverheadGantry");
-        const treeNode = root.getObjectByName("CypressTree");
+        const pineNode = root.getObjectByName("CypressTree");
+        const broadleafNode = root.getObjectByName("BroadleafTree");
+        const blossomNode = root.getObjectByName("BlossomTree");
         const trafficNode = root.getObjectByName("TrafficCar");
 
         const carScale = 0.54;
@@ -538,9 +664,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
         if (townNode) {
           townBeacon = townNode;
-          townBeacon.position.set(routePoints[0].x - 1.7, -0.05, routePoints[0].z - 1.3);
-          townBeacon.scale.setScalar(0.92);
-          tuneMatteEnv(townBeacon, 0.2);
+          townBeacon.position.set(routePoints[0].x - 3.4, -0.08, routePoints[0].z - 2.3);
+          townBeacon.scale.setScalar(0.76);
+          tuneMatteEnv(townBeacon, 0.22);
           townBeacon.traverse((c) => {
             if (c.isMesh) {
               c.castShadow = true;
@@ -566,7 +692,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         }
 
         if (lampNode) {
-          [0.12, 0.24, 0.42, 0.62, 0.78, 0.9].forEach((t) => {
+          [0.12, 0.24, 0.42, 0.62, 0.78, 0.9].forEach((t, idx) => {
             const pt = routeCurve.getPointAt(t);
             const tan = routeCurve.getTangentAt(t).normalize();
             const side = new THREE.Vector3().crossVectors(up, tan).normalize();
@@ -580,6 +706,27 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
               if (c.isMesh) c.castShadow = true;
             });
             scene.add(lampClone);
+
+            const haloMat = new THREE.SpriteMaterial({
+              map: lampGlowTex,
+              color: 0xfad4e3,
+              transparent: true,
+              opacity: 0.25,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false,
+            });
+            const halo = new THREE.Sprite(haloMat);
+            halo.position.set(offset.x, pt.y + 2.45, offset.z);
+            halo.scale.set(2.2, 2.2, 1);
+            scene.add(halo);
+            lampHaloSprites.push(halo);
+
+            if (idx % 2 === 0) {
+              const pLight = new THREE.PointLight(0xf8bfd4, 0.6, 8.5);
+              pLight.position.set(offset.x, pt.y + 2.3, offset.z);
+              scene.add(pLight);
+              lampPointLights.push(pLight);
+            }
           });
         }
 
@@ -593,38 +740,65 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
             gClone.rotation.y = Math.atan2(tan.x, tan.z);
             tuneMatteEnv(gClone, 0.35);
             gClone.traverse((c) => {
-              if (c.isMesh) c.castShadow = true;
+              if (c.isMesh) {
+                c.castShadow = true;
+                if (c.material?.name === "GantryBoard") {
+                  c.material.color.setHex(0x100d13);
+                } else if (c.material?.name === "GantryLED") {
+                  c.material.color.setHex(0xf9c5d8);
+                  if (c.material.emissive) c.material.emissive.setHex(0xf5b6ce);
+                }
+              }
             });
             scene.add(gClone);
           });
         }
 
-        if (treeNode) {
-          const placements = [
-            [-14.5, -3.5, 1.0],
-            [-12.2, 4.6, 0.85],
-            [-9.5, -4.4, 1.15],
-            [-7.8, 3.8, 0.9],
-            [-3.5, -6.4, 1.2],
-            [0.4, -5.8, 1.0],
-            [3.2, 4.6, 0.95],
-            [6.8, -4.5, 1.1],
-            [8.5, 6.2, 1.05],
-            [12.4, -3.6, 0.95],
-            [14.2, 5.4, 1.15],
-            [16.0, -5.4, 1.0],
-            [-16.2, 8.2, 1.2],
-            [-6.0, -8.2, 1.3],
-            [4.5, -8.5, 1.25],
-            [11.8, -7.8, 1.15],
+        // Rich multi-species Blender forest along the corridor
+        const speciesTemplates = [broadleafNode, pineNode, blossomNode].filter(Boolean);
+        if (speciesTemplates.length > 0) {
+          const treePlacements = [
+            [-17.2, 8.6, 1.15, 0, 0.4],
+            [-14.8, -3.6, 1.05, 1, 1.2],
+            [-16.4, 1.2, 1.05, 2, 2.1],
+            [-11.2, -4.5, 1.28, 0, 0.9],
+            [-9.5, 7.6, 0.96, 1, 1.7],
+            [-8.4, -6.2, 1.32, 2, 2.6],
+            [-5.8, -4.8, 1.1, 0, 0.5],
+            [-5.2, -7.8, 1.38, 1, 1.3],
+            [-3.4, -5.8, 1.18, 2, 2.0],
+            [-1.6, 6.8, 1.18, 0, 1.1],
+            [0.4, -5.4, 1.12, 1, 2.9],
+            [2.4, 6.2, 1.2, 2, 0.6],
+            [4.2, 5.8, 1.18, 0, 1.9],
+            [4.8, -7.2, 1.35, 2, 2.4],
+            [6.4, -4.6, 1.15, 1, 0.2],
+            [8.2, 6.4, 1.28, 0, 1.5],
+            [9.8, -5.6, 1.08, 2, 2.7],
+            [11.6, -3.9, 1.16, 1, 0.8],
+            [12.8, 6.1, 1.24, 2, 1.6],
+            [14.2, -6.8, 1.34, 0, 2.3],
+            [15.6, 4.8, 1.12, 1, 1.0],
+            [17.4, -5.2, 1.22, 2, 2.8],
+            [-17.2, -5.5, 1.25, 1, 0.7],
+            [-12.2, -7.8, 1.32, 2, 1.4],
+            [-0.8, 7.6, 1.32, 1, 2.2],
+            [7.2, 9.2, 1.4, 2, 0.3],
+            [13.4, -9.0, 1.38, 1, 1.8],
+            [-4.0, 7.2, 1.22, 2, 2.5],
           ];
-          placements.forEach(([tx, tz, sc]) => {
-            const tClone = treeNode.clone();
-            tClone.position.set(tx, -0.15, tz);
+          treePlacements.forEach(([tx, tz, sc, speciesIdx, rotY]) => {
+            const tmpl = speciesTemplates[speciesIdx % speciesTemplates.length];
+            const tClone = tmpl.clone();
+            tClone.position.set(tx, -0.18, tz);
+            tClone.rotation.y = rotY;
             tClone.scale.setScalar(sc);
-            tuneMatteEnv(tClone, 0.08);
+            tuneMatteEnv(tClone, 0.12);
             tClone.traverse((c) => {
-              if (c.isMesh) c.castShadow = true;
+              if (c.isMesh) {
+                c.castShadow = true;
+                c.receiveShadow = true;
+              }
             });
             scene.add(tClone);
           });
@@ -673,43 +847,25 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       scene.environment = envTex;
 
       if (darkMode) {
-        scene.fog.color.setHex(0x08100d);
-        skyUniforms.uTopColor.value.setHex(0x050a08);
-        skyUniforms.uHorizonColor.value.setHex(0x133027);
-        fallbackGroundMat.color.setHex(0x09120f);
-        roadMat.color.setHex(0x121916);
-        deckMat.color.setHex(0x183c30);
-        pierMat.color.setHex(0x1f2d28);
-        hemiLight.intensity = 0.78;
-        keyLight.intensity = 2.05;
-        rimLight.intensity = 1.4;
-        headDecal.material.opacity = 0.72;
-        tailDecal.material.opacity = 0.62;
-        headSpotLight.intensity = 2.4;
-        particleMat.color.setHex(0x6ee7b7);
+        fallbackGroundMat.color.setHex(0x060508);
+        roadMat.color.setHex(0x111115);
+        deckMat.color.setHex(0x1a1319);
+        pierMat.color.setHex(0x19151a);
+        particleMat.color.setHex(0xf9c5d8);
         if (valleyTerrain) {
           valleyTerrain.traverse((c) => {
-            if (c.isMesh && c.material) c.material.color.setHex(0x0d1814);
+            if (c.isMesh && c.material) c.material.color.setHex(0x08070a);
           });
         }
       } else {
-        scene.fog.color.setHex(0xeef2ec);
-        skyUniforms.uTopColor.value.setHex(0xdbe5dc);
-        skyUniforms.uHorizonColor.value.setHex(0xf4f6f0);
-        fallbackGroundMat.color.setHex(0xdfe7de);
-        roadMat.color.setHex(0x232f2a);
-        deckMat.color.setHex(0x125a45);
-        pierMat.color.setHex(0x889990);
-        hemiLight.intensity = 1.15;
-        keyLight.intensity = 2.3;
-        rimLight.intensity = 0.85;
-        headDecal.material.opacity = 0.22;
-        tailDecal.material.opacity = 0.18;
-        headSpotLight.intensity = 0.5;
-        particleMat.color.setHex(0x0c3f31);
+        fallbackGroundMat.color.setHex(0xe8dde2);
+        roadMat.color.setHex(0x282328);
+        deckMat.color.setHex(0x3a2531);
+        pierMat.color.setHex(0x8e7c85);
+        particleMat.color.setHex(0xc24e7c);
         if (valleyTerrain) {
           valleyTerrain.traverse((c) => {
-            if (c.isMesh && c.material) c.material.color.setHex(0xcfdccf);
+            if (c.isMesh && c.material) c.material.color.setHex(0xdfd1d7);
           });
         }
       }
@@ -754,6 +910,86 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const clock = new THREE.Clock();
     let rafId = 0;
 
+    const updateSkyAndLighting = (t, elapsed, darkMode) => {
+      skyUniforms.uTime.value = elapsed;
+
+      // Scroll drives continuous time-of-day:
+      // 0.00 - 0.36: Crisp Morning -> Warm Afternoon
+      // 0.36 - 0.68: Golden Rose Sunset
+      // 0.68 - 1.00: Pitch-Black Starry Night
+      const sunsetMix = THREE.MathUtils.smoothstep(t, 0.22, 0.52);
+      const nightMix = THREE.MathUtils.smoothstep(t, 0.56, 0.86);
+
+      if (darkMode) {
+        skyUniforms.uTopColor.value
+          .copy(SKY_DAY_TOP)
+          .lerp(SKY_SUNSET_TOP, sunsetMix)
+          .lerp(SKY_NIGHT_TOP, nightMix);
+        skyUniforms.uMidColor.value
+          .copy(SKY_DAY_MID)
+          .lerp(SKY_SUNSET_MID, sunsetMix)
+          .lerp(SKY_NIGHT_MID, nightMix);
+        skyUniforms.uHorizonColor.value
+          .copy(SKY_DAY_HORIZON)
+          .lerp(SKY_SUNSET_HORIZON, sunsetMix)
+          .lerp(SKY_NIGHT_HORIZON, nightMix);
+        scene.fog.color.copy(FOG_DAY).lerp(FOG_SUNSET, sunsetMix).lerp(FOG_NIGHT, nightMix);
+      } else {
+        skyUniforms.uTopColor.value
+          .copy(LIGHT_SKY_DAY_TOP)
+          .lerp(SKY_SUNSET_TOP, sunsetMix * 0.85)
+          .lerp(SKY_NIGHT_TOP, nightMix);
+        skyUniforms.uMidColor.value
+          .copy(SKY_DAY_MID)
+          .lerp(SKY_SUNSET_MID, sunsetMix * 0.9)
+          .lerp(SKY_NIGHT_MID, nightMix);
+        skyUniforms.uHorizonColor.value
+          .copy(LIGHT_SKY_DAY_HORIZON)
+          .lerp(SKY_SUNSET_HORIZON, sunsetMix)
+          .lerp(SKY_NIGHT_HORIZON, nightMix);
+        scene.fog.color.copy(FOG_LIGHT_DAY).lerp(FOG_SUNSET, sunsetMix).lerp(FOG_NIGHT, nightMix);
+      }
+
+      // Sun arcs across daytime sky cleanly into the sunset horizon
+      const sunElev = THREE.MathUtils.lerp(0.24, -0.14, THREE.MathUtils.smoothstep(t, 0.04, 0.78));
+      const sunAzim = THREE.MathUtils.lerp(0.52, -0.45, t);
+      skyUniforms.uSunDir.value.set(sunAzim, sunElev, -0.84).normalize();
+      skyUniforms.uSunColor.value.copy(SUN_DAY_COL).lerp(SUN_SET_COL, sunsetMix);
+      skyUniforms.uSunIntensity.value = (1.0 - nightMix) * (1.0 + sunsetMix * 0.45);
+
+      // Moon & stars rise cleanly as night settles
+      const moonElev = THREE.MathUtils.lerp(-0.18, 0.44, nightMix);
+      skyUniforms.uMoonDir.value.set(-0.42, moonElev, -0.82).normalize();
+      skyUniforms.uMoonOpacity.value = nightMix;
+      skyUniforms.uNightFactor.value = nightMix;
+      starMat.opacity = nightMix * 0.88;
+
+      // Key light tracks celestial body
+      keyLight.position.set(
+        skyUniforms.uSunDir.value.x * 32,
+        Math.max(8, skyUniforms.uSunDir.value.y * 36 + 10),
+        18
+      );
+      keyLight.color.copy(KEY_DAY_COL).lerp(KEY_SET_COL, sunsetMix).lerp(KEY_NIGHT_COL, nightMix);
+      keyLight.intensity = darkMode
+        ? THREE.MathUtils.lerp(2.2, 1.35, nightMix)
+        : THREE.MathUtils.lerp(2.5, 1.45, nightMix);
+      hemiLight.intensity = THREE.MathUtils.lerp(darkMode ? 0.95 : 1.2, 0.48, nightMix);
+      rimLight.intensity = THREE.MathUtils.lerp(1.05, 1.65, nightMix);
+
+      // Car beams & streetlamps wake up cleanly from Sunset -> Night
+      const glowLevel = Math.max(sunsetMix * 0.5, nightMix);
+      headDecal.material.opacity = THREE.MathUtils.lerp(0.18, 0.86, glowLevel);
+      tailDecal.material.opacity = THREE.MathUtils.lerp(0.2, 0.72, glowLevel);
+      headSpotLight.intensity = THREE.MathUtils.lerp(0.5, 3.2, glowLevel);
+      lampHaloSprites.forEach((sp) => {
+        sp.material.opacity = THREE.MathUtils.lerp(0.12, 0.82, glowLevel);
+      });
+      lampPointLights.forEach((pl) => {
+        pl.intensity = THREE.MathUtils.lerp(0.15, 1.35, glowLevel);
+      });
+    };
+
     const updateFrame = () => {
       if (disposed) return;
       const elapsed = clock.getElapsedTime();
@@ -778,6 +1014,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       });
 
       const clampedT = Math.max(0.03, Math.min(0.97, smoothProgress));
+      updateSkyAndLighting(clampedT, elapsed, isDarkRef.current);
+
       const basePt = routeCurve.getPointAt(clampedT);
       const lookAheadT = Math.min(0.996, clampedT + 0.02);
       const baseLookPt = routeCurve.getPointAt(lookAheadT);
@@ -815,35 +1053,32 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
       const desiredCamPos = new THREE.Vector3();
       const desiredLookAt = new THREE.Vector3();
-      const desktopShift = compact
-        ? 0
-        : -2.2 * (1 - THREE.MathUtils.smoothstep(clampedT, 0.08, 0.45));
 
-      const kf1 = new THREE.Vector3(-13.8, compact ? 8.2 : 6.6, 16.5);
+      const kf1 = new THREE.Vector3(-13.8, compact ? 3.5 : 2.35, compact ? 14.8 : 14.2);
       const kf2 = carPos
         .clone()
-        .addScaledVector(tangent, -5.2)
+        .addScaledVector(tangent, -5.4)
         .addScaledVector(sideVec, 2.8)
-        .add(new THREE.Vector3(0, compact ? 3.2 : 2.5, 0));
+        .add(new THREE.Vector3(0, compact ? 2.6 : 1.95, 0));
       const kf3 = carPos
         .clone()
         .addScaledVector(sideVec, 6.2)
         .addScaledVector(tangent, 1.4)
-        .add(new THREE.Vector3(0, compact ? 2.9 : 2.2, 0));
+        .add(new THREE.Vector3(0, compact ? 2.4 : 1.85, 0));
       const kf4 = carPos
         .clone()
-        .addScaledVector(tangent, -5.4)
-        .addScaledVector(sideVec, 6.2)
-        .add(new THREE.Vector3(0, compact ? 5.6 : 4.8, 0));
+        .addScaledVector(tangent, -5.6)
+        .addScaledVector(sideVec, 5.8)
+        .add(new THREE.Vector3(0, compact ? 4.0 : 3.2, 0));
 
       if (clampedT < 0.28) {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.06, 0.28);
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.05, 0.28);
         desiredCamPos.lerpVectors(kf1, kf2, b);
-      } else if (clampedT < 0.6) {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.3, 0.6);
+      } else if (clampedT < 0.62) {
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.3, 0.62);
         desiredCamPos.lerpVectors(kf2, kf3, b);
       } else {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.62, 0.9);
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.64, 0.92);
         desiredCamPos.lerpVectors(kf3, kf4, b);
       }
 
@@ -852,18 +1087,23 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         rel.applyAxisAngle(up, dragYaw);
         desiredCamPos.copy(carPos.clone().add(rel));
       }
-      desiredCamPos.x += pointerX * 0.75;
-      desiredCamPos.y -= pointerY * 0.38;
+      desiredCamPos.x += pointerX * 0.72;
+      desiredCamPos.y -= pointerY * 0.36;
 
+      const heroLiftWeight = 1 - THREE.MathUtils.smoothstep(clampedT, 0.05, 0.32);
+      const heroSkyLift = compact ? 0.65 : THREE.MathUtils.lerp(0.85, 1.38, heroLiftWeight);
       desiredLookAt.copy(carPos).lerp(lookTarget, 0.35);
-      desiredLookAt.x += desktopShift;
-      desiredLookAt.y += 0.65;
+      if (!compact) {
+        desiredLookAt.x -= 0.85 * heroLiftWeight;
+      }
+      desiredLookAt.y += heroSkyLift;
 
       camera.position.lerp(desiredCamPos, 0.11);
       camera.lookAt(desiredLookAt);
 
       if (!prefersReducedMotion) {
         particles.rotation.y = elapsed * 0.015;
+        starPoints.rotation.y = elapsed * 0.004;
       }
 
       renderer.render(scene, camera);
@@ -896,6 +1136,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       contactShadowTex.dispose();
       headTex.dispose();
       tailTex.dispose();
+      lampGlowTex.dispose();
+      starGeo.dispose();
+      starMat.dispose();
       renderer.dispose();
     };
   }, [compact]);

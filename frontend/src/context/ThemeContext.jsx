@@ -1,24 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-const STORAGE_KEY = "covoitcampus_theme";
+const STORAGE_KEY = "covoitcampus_theme_v2";
 const ThemeContext = createContext(null);
 
 function getInitialTheme() {
   if (typeof window === "undefined") {
-    return "light";
+    return "dark";
   }
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === "dark" || stored === "light") {
       return stored;
     }
-    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    }
   } catch {
     // Ignore storage read failures
   }
-  return "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }) {

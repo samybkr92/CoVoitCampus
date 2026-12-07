@@ -9,6 +9,7 @@ export default {
           DEFAULT: "rgb(var(--color-forest) / <alpha-value>)",
           hover: "rgb(var(--color-forest-hover) / <alpha-value>)",
         },
+        onforest: "rgb(var(--color-on-forest) / <alpha-value>)",
         campus: {
           DEFAULT: "rgb(var(--color-campus) / <alpha-value>)",
           hover: "rgb(var(--color-campus-hover) / <alpha-value>)",

@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="btn-press inline-flex min-h-[42px] items-center rounded-control bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-hover"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-control bg-forest px-4 text-sm font-semibold text-onforest hover:bg-forest-hover"
             >
               Reload page
             </button>

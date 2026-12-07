@@ -43,8 +43,8 @@ export function RouteMap({
       maxZoom: 18,
     }).addTo(map);
 
-    const strokePrimary = isDark ? "#34D399" : "#0D3D30";
-    const strokeSecondary = isDark ? "#10B981" : "#147057";
+    const strokePrimary = isDark ? "#F8C2D6" : "#C24E7C";
+    const strokeSecondary = isDark ? "#F5B6CE" : "#9E3B63";
 
     const depMarker = L.circleMarker([departureLat, departureLon], {
       radius: 8,

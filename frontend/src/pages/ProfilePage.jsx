@@ -57,7 +57,7 @@ export function ProfilePage() {
             className="h-14 w-14 rounded-full border border-border object-cover"
           />
         ) : (
-          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-sage font-heading text-lg font-bold text-forest dark:text-campus">
+          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-sage font-heading text-lg font-bold text-campus">
             {getInitials(displayName || user?.display_name)}
           </span>
         )}
@@ -84,7 +84,7 @@ export function ProfilePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="min-w-0 space-y-6 lg:col-span-8">
           <WindowFrame title="Public Student Card" subtitle="Visible on rides">
-            <div className="flex items-center gap-2 text-sm font-semibold text-forest dark:text-campus">
+            <div className="flex items-center gap-2 text-sm font-semibold text-campus">
               <Eye className="h-4 w-4" aria-hidden="true" />
               <h2>Public profile (visible to other CoVoitCampus students)</h2>
             </div>
@@ -163,7 +163,7 @@ export function ProfilePage() {
                       type="checkbox"
                       checked={canRide}
                       onChange={(e) => setCanRide(e.target.checked)}
-                      className="h-4 w-4 rounded border-border text-forest"
+                      className="h-4 w-4 rounded border-border accent-campus"
                     />
                     Passenger (request seats)
                   </label>
@@ -172,7 +172,7 @@ export function ProfilePage() {
                       type="checkbox"
                       checked={canDrive}
                       onChange={(e) => setCanDrive(e.target.checked)}
-                      className="h-4 w-4 rounded border-border text-forest"
+                      className="h-4 w-4 rounded border-border accent-campus"
                     />
                     Driver (publish rides)
                   </label>
@@ -184,7 +184,7 @@ export function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="btn-press inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover disabled:opacity-60"
+                className="btn-press inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save profile changes"}
               </button>

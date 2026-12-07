@@ -127,7 +127,7 @@ export function RideDetailPage() {
           <p className="mt-1 text-sm text-muted">{error || "This ride could not be found."}</p>
           <Link
             to="/explore"
-            className="btn-press mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-white"
+            className="btn-press mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-onforest"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to ride search
@@ -214,7 +214,7 @@ export function RideDetailPage() {
               )}
               <div>
                 <p className="text-xs text-muted">Base fare per seat</p>
-                <p className="mt-0.5 font-mono font-bold text-forest dark:text-campus">
+                <p className="mt-0.5 font-mono font-bold text-campus">
                   {formatDzd(ride.base_fare_dzd)}
                 </p>
               </div>
@@ -258,7 +258,7 @@ export function RideDetailPage() {
                   className="h-12 w-12 rounded-full border border-border object-cover"
                 />
               ) : (
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage font-heading text-sm font-bold text-forest dark:text-campus">
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage font-heading text-sm font-bold text-campus">
                   {getInitials(ride.driver?.display_name)}
                 </span>
               )}
@@ -357,9 +357,9 @@ export function RideDetailPage() {
                         onClick={() => setSeatCount(n)}
                         className={`btn-press flex min-h-[44px] flex-col items-center justify-center rounded-control border text-xs font-semibold transition-all ${
                           seatCount === n
-                            ? "border-campus bg-forest text-white"
+                            ? "border-campus bg-forest text-onforest"
                             : seatCount > n
-                              ? "border-campus/50 bg-sage text-forest dark:text-campus"
+                              ? "border-campus/50 bg-sage text-campus"
                               : "border-border bg-surface text-charcoal hover:border-campus/40"
                         }`}
                       >
@@ -395,7 +395,7 @@ export function RideDetailPage() {
                       type="checkbox"
                       checked={frontSeatComfort}
                       onChange={(e) => setFrontSeatComfort(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-border text-forest"
+                      className="mt-0.5 h-4 w-4 rounded border-border accent-campus"
                     />
                     <div className="text-sm">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-charcoal">
@@ -452,7 +452,7 @@ export function RideDetailPage() {
                           {formatDzd(farePreview.comfort_surcharge_dzd)}
                         </dd>
                       </div>
-                      <div className="flex justify-between border-t border-border pt-2 font-mono text-base font-bold text-forest dark:text-campus">
+                      <div className="flex justify-between border-t border-border pt-2 font-mono text-base font-bold text-campus">
                         <dt>Total</dt>
                         <dd>{formatDzd(farePreview.total_fare_dzd)}</dd>
                       </div>
@@ -463,7 +463,7 @@ export function RideDetailPage() {
                 <button
                   type="button"
                   onClick={handleOpenConfirm}
-                  className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+                  className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
                 >
                   {isAuthenticated ? "Review & request booking" : "Sign in to request seat"}
                 </button>
@@ -514,7 +514,7 @@ export function RideDetailPage() {
                 </span>
               </div>
               {farePreview && (
-                <div className="flex justify-between pt-1 font-mono text-base font-bold text-forest dark:text-campus">
+                <div className="flex justify-between pt-1 font-mono text-base font-bold text-campus">
                   <span>Total fare snapshot</span>
                   <span>{formatDzd(farePreview.total_fare_dzd)}</span>
                 </div>
@@ -540,7 +540,7 @@ export function RideDetailPage() {
               type="button"
               disabled={bookingSubmitting}
               onClick={handleConfirmBooking}
-              className="btn-press min-h-[44px] rounded-control bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover disabled:opacity-60"
+              className="btn-press min-h-[44px] rounded-control bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60"
             >
               {bookingSubmitting ? "Sending request…" : "Send booking request"}
             </button>

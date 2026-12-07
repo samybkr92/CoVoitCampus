@@ -215,7 +215,7 @@ export function PublishRidePage() {
           </p>
           <Link
             to="/profile"
-            className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-4 text-sm font-semibold text-white"
+            className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-4 text-sm font-semibold text-onforest"
           >
             Update profile capabilities
           </Link>
@@ -460,7 +460,7 @@ export function PublishRidePage() {
                   </p>
                   <p className="text-xs text-muted">
                     Suggested fare (illustrative estimate, does not lock your price):{" "}
-                    <strong className="font-mono text-forest dark:text-campus">
+                    <strong className="font-mono text-campus">
                       {formatDzd(routeEstimate.suggested_fare_dzd)}
                     </strong>{" "}
                     per seat
@@ -518,7 +518,7 @@ export function PublishRidePage() {
                 disabled={isEditMode && existingLocks.hasActiveBookings}
                 checked={comfortAvailable}
                 onChange={(e) => setComfortAvailable(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-border text-forest"
+                className="mt-0.5 h-4 w-4 rounded border-border accent-campus"
               />
               <div className="text-sm">
                 <span className="font-semibold text-charcoal">
@@ -590,7 +590,7 @@ export function PublishRidePage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-press inline-flex min-h-[44px] flex-1 items-center justify-center rounded-control bg-forest px-6 text-sm font-semibold text-white hover:bg-forest-hover disabled:opacity-60 sm:flex-initial"
+                className="btn-press inline-flex min-h-[44px] flex-1 items-center justify-center rounded-control bg-forest px-6 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60 sm:flex-initial"
               >
                 {submitting
                   ? isEditMode

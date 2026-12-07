@@ -64,15 +64,13 @@ export function Layout({ children }) {
   const navLinkClass = ({ isActive }) =>
     `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-all ${
       isActive
-        ? "bg-sage text-forest shadow-sm dark:text-campus font-semibold"
+        ? "bg-sage text-campus shadow-sm font-semibold"
         : "text-charcoal/80 hover:bg-surface hover:text-charcoal"
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
     `flex min-h-[44px] items-center gap-2.5 rounded-control px-3 py-2.5 text-sm font-medium ${
-      isActive
-        ? "bg-sage text-forest dark:text-campus font-semibold"
-        : "text-charcoal hover:bg-elevated"
+      isActive ? "bg-sage text-campus font-semibold" : "text-charcoal hover:bg-elevated"
     }`;
 
   return (
@@ -91,7 +89,7 @@ export function Layout({ children }) {
         </div>
       )}
 
-      <header className="sticky top-0 z-40 overflow-x-clip border-b border-border/75 bg-surface/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 overflow-x-clip border-b border-border/75 bg-ivory/85 backdrop-blur-xl">
         {/* Global scroll progress hairline */}
         <div className="h-[2px] w-full bg-transparent" aria-hidden="true">
           <div
@@ -140,19 +138,13 @@ export function Layout({ children }) {
               ) : (
                 <>
                   <NavLink to="/explore" className={navLinkClass}>
-                    Find a Ride
+                    Find a ride
                   </NavLink>
-                  <a
-                    href="/#journey"
-                    className="inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-charcoal/80 transition-all hover:bg-surface hover:text-charcoal"
-                  >
-                    The Journey
-                  </a>
                   <a
                     href="/#live-rides"
                     className="inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-charcoal/80 transition-all hover:bg-surface hover:text-charcoal"
                   >
-                    Active Departures
+                    Upcoming rides
                   </a>
                 </>
               )}
@@ -170,7 +162,7 @@ export function Layout({ children }) {
               {isDark ? (
                 <Sun className="h-4 w-4 text-amberbrand" aria-hidden="true" />
               ) : (
-                <Moon className="h-4 w-4 text-forest" aria-hidden="true" />
+                <Moon className="h-4 w-4 text-campus" aria-hidden="true" />
               )}
             </button>
 
@@ -198,7 +190,7 @@ export function Layout({ children }) {
                 </Link>
                 <Link
                   to="/register"
-                  className="btn-press inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+                  className="btn-press inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
                 >
                   Create account
                 </Link>
@@ -216,7 +208,7 @@ export function Layout({ children }) {
               {isDark ? (
                 <Sun className="h-5 w-5 text-amberbrand" aria-hidden="true" />
               ) : (
-                <Moon className="h-5 w-5 text-forest" aria-hidden="true" />
+                <Moon className="h-5 w-5 text-campus" aria-hidden="true" />
               )}
             </button>
             <button
@@ -299,11 +291,11 @@ export function Layout({ children }) {
                     Find a ride
                   </NavLink>
                   <a
-                    href="/#journey"
+                    href="/#live-rides"
                     className="flex min-h-[44px] items-center rounded-control px-3 py-2.5 text-sm font-medium text-charcoal hover:bg-elevated"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    The Journey
+                    Upcoming rides
                   </a>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <Link
@@ -316,7 +308,7 @@ export function Layout({ children }) {
                     <Link
                       to="/register"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-4 text-sm font-semibold text-white"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-4 text-sm font-semibold text-onforest"
                     >
                       Create account
                     </Link>

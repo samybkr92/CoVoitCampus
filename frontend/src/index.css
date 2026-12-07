@@ -3,57 +3,59 @@
 @tailwind utilities;
 
 :root {
-  --color-ivory: 245 244 239;
+  --color-ivory: 253 249 251;
   --color-surface: 255 255 255;
-  --color-elevated: 235 239 233;
-  --color-charcoal: 15 24 20;
-  --color-muted: 80 96 89;
-  --color-border: 205 216 208;
-  --color-forest: 12 63 49;
-  --color-forest-hover: 8 47 36;
-  --color-campus: 18 118 90;
-  --color-campus-hover: 14 94 71;
-  --color-sage: 224 239 231;
-  --color-sage-strong: 196 222 208;
-  --color-amber: 217 125 32;
-  --color-amber-soft: 254 242 223;
-  --color-danger: 185 56 45;
-  --color-danger-soft: 253 236 234;
-  --color-success: 20 128 90;
-  --color-success-soft: 224 246 237;
+  --color-elevated: 247 238 242;
+  --color-charcoal: 18 13 17;
+  --color-muted: 108 94 103;
+  --color-border: 230 214 222;
+  --color-forest: 245 182 206;
+  --color-forest-hover: 249 199 218;
+  --color-on-forest: 12 8 11;
+  --color-campus: 194 78 124;
+  --color-campus-hover: 164 58 100;
+  --color-sage: 252 232 240;
+  --color-sage-strong: 247 209 224;
+  --color-amber: 224 142 69;
+  --color-amber-soft: 254 242 232;
+  --color-danger: 217 64 96;
+  --color-danger-soft: 253 236 240;
+  --color-success: 194 78 124;
+  --color-success-soft: 252 232 240;
   --shadow-window:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 3px 10px rgba(12, 63, 49, 0.06),
-    0 20px 44px -14px rgba(15, 24, 20, 0.12);
+    0 1px 0 rgba(255, 255, 255, 0.92) inset, 0 4px 12px rgba(194, 78, 124, 0.08),
+    0 20px 44px -14px rgba(18, 13, 17, 0.11);
   --shadow-window-lg:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 10px 24px rgba(12, 63, 49, 0.11),
-    0 32px 68px -16px rgba(15, 24, 20, 0.19);
+    0 1px 0 rgba(255, 255, 255, 0.96) inset, 0 10px 26px rgba(194, 78, 124, 0.12),
+    0 32px 68px -16px rgba(18, 13, 17, 0.16);
 }
 
 .dark {
-  --color-ivory: 6 11 9;
-  --color-surface: 13 21 18;
-  --color-elevated: 19 31 27;
-  --color-charcoal: 241 246 243;
-  --color-muted: 146 168 158;
-  --color-border: 34 52 45;
-  --color-forest: 15 98 75;
-  --color-forest-hover: 20 124 96;
-  --color-campus: 52 211 153;
-  --color-campus-hover: 110 231 183;
-  --color-sage: 18 43 35;
-  --color-sage-strong: 26 59 48;
-  --color-amber: 245 158 11;
-  --color-amber-soft: 56 38 14;
-  --color-danger: 248 113 113;
-  --color-danger-soft: 64 23 23;
-  --color-success: 52 211 153;
-  --color-success-soft: 16 54 41;
+  --color-ivory: 0 0 0;
+  --color-surface: 10 10 12;
+  --color-elevated: 18 17 21;
+  --color-charcoal: 248 244 246;
+  --color-muted: 164 156 162;
+  --color-border: 42 33 39;
+  --color-forest: 245 182 206;
+  --color-forest-hover: 251 206 223;
+  --color-on-forest: 10 7 9;
+  --color-campus: 248 194 214;
+  --color-campus-hover: 253 224 235;
+  --color-sage: 38 19 29;
+  --color-sage-strong: 58 28 44;
+  --color-amber: 246 184 122;
+  --color-amber-soft: 48 31 18;
+  --color-danger: 251 113 133;
+  --color-danger-soft: 56 18 28;
+  --color-success: 245 182 206;
+  --color-success-soft: 38 19 29;
   --shadow-window:
-    0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 6px 16px rgba(0, 0, 0, 0.45),
-    0 22px 48px -14px rgba(0, 0, 0, 0.72);
+    0 1px 0 rgba(248, 194, 214, 0.08) inset, 0 8px 20px rgba(0, 0, 0, 0.72),
+    0 24px 52px -14px rgba(0, 0, 0, 0.92);
   --shadow-window-lg:
-    0 1px 0 rgba(255, 255, 255, 0.11) inset, 0 12px 28px rgba(0, 0, 0, 0.58),
-    0 34px 72px -16px rgba(0, 0, 0, 0.85);
+    0 1px 0 rgba(248, 194, 214, 0.12) inset, 0 14px 32px rgba(0, 0, 0, 0.8),
+    0 36px 76px -16px rgba(0, 0, 0, 0.95);
 }
 
 html {
@@ -85,12 +87,12 @@ h4,
     sans-serif;
 }
 
-/* Architectural coordinate grid + subtle horizon depth */
+/* Subtle architectural grid */
 .bg-architectural-grid {
   background-image:
-    radial-gradient(ellipse 75% 55% at 72% 18%, rgba(18, 118, 90, 0.08), transparent 70%),
-    linear-gradient(to right, rgba(18, 118, 90, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(18, 118, 90, 0.045) 1px, transparent 1px);
+    radial-gradient(ellipse 75% 55% at 50% 0%, rgba(245, 182, 206, 0.09), transparent 70%),
+    linear-gradient(to right, rgba(245, 182, 206, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 182, 206, 0.04) 1px, transparent 1px);
   background-size:
     100% 100%,
     48px 48px,
@@ -99,43 +101,41 @@ h4,
 
 .dark .bg-architectural-grid {
   background-image:
-    radial-gradient(ellipse 75% 55% at 72% 18%, rgba(52, 211, 153, 0.1), transparent 70%),
-    linear-gradient(to right, rgba(52, 211, 153, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(52, 211, 153, 0.045) 1px, transparent 1px);
+    radial-gradient(ellipse 75% 55% at 50% 0%, rgba(245, 182, 206, 0.08), transparent 70%),
+    linear-gradient(to right, rgba(248, 194, 214, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 194, 214, 0.035) 1px, transparent 1px);
 }
 
-/* Bespoke Asymmetric Architectural Window Shapes (replaces generic uniform boxes) */
 .window-shell {
   background-color: rgb(var(--color-surface));
   border: 1px solid rgb(var(--color-border));
   box-shadow: var(--shadow-window);
-  border-radius: 26px 6px 26px 6px;
+  border-radius: 24px 8px 24px 8px;
 }
 
 .window-glass {
-  background-color: rgb(var(--color-surface) / 0.8);
+  background-color: rgb(var(--color-surface) / 0.78);
   border: 1px solid rgb(var(--color-border) / 0.9);
   box-shadow: var(--shadow-window-lg);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border-radius: 28px 8px 28px 8px;
+  border-radius: 26px 10px 26px 10px;
 }
 
 .window-capsule {
-  background-color: rgb(var(--color-surface) / 0.86);
-  border: 1px solid rgb(var(--color-border) / 0.9);
+  background-color: rgb(var(--color-surface) / 0.84);
+  border: 1px solid rgb(var(--color-border) / 0.92);
   box-shadow: var(--shadow-window-lg);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
   border-radius: 22px;
 }
 
 .window-titlebar {
-  background-color: rgb(var(--color-elevated) / 0.62);
+  background-color: rgb(var(--color-elevated) / 0.65);
   border-bottom: 1px solid rgb(var(--color-border) / 0.75);
 }
 
-/* Tactile hover & press polish */
 .card-interactive {
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -160,7 +160,6 @@ h4,
   transform: scale(0.975);
 }
 
-/* Leaflet map container tweaks */
 .leaflet-container {
   font-family:
     "DM Sans",
@@ -172,16 +171,16 @@ h4,
 }
 
 .dark .leaflet-tile-pane {
-  filter: invert(92%) hue-rotate(155deg) brightness(92%) contrast(92%) saturate(85%);
+  filter: invert(94%) hue-rotate(195deg) brightness(90%) contrast(94%) saturate(75%);
 }
 
 .dark .leaflet-control-attribution {
-  background: rgba(13, 21, 18, 0.88) !important;
-  color: #92a89e !important;
+  background: rgba(10, 10, 12, 0.9) !important;
+  color: #a49ca2 !important;
 }
 
 .dark .leaflet-control-attribution a {
-  color: #34d399 !important;
+  color: #f8c2d6 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

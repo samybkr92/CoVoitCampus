@@ -49,7 +49,7 @@ export function RideCard({ ride }) {
                   className="h-7 w-7 rounded-full border border-border object-cover"
                 />
               ) : (
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage text-xs font-bold text-forest dark:text-campus">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage text-xs font-bold text-campus">
                   {getInitials(ride.driver?.display_name)}
                 </span>
               )}
@@ -70,7 +70,7 @@ export function RideCard({ ride }) {
             </span>
 
             {ride.comfort_available && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-campus/25 bg-sage/75 px-2.5 py-0.5 text-xs font-medium text-forest dark:text-campus">
+              <span className="inline-flex items-center gap-1 rounded-full border border-campus/25 bg-sage/75 px-2.5 py-0.5 text-xs font-medium text-campus">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Front Comfort (+{formatDzd(ride.comfort_surcharge_preview_dzd)})
               </span>
@@ -81,14 +81,14 @@ export function RideCard({ ride }) {
         {/* Right Ticket Stub Column (Perforated architectural split) */}
         <div className="flex items-center justify-between gap-4 border-t border-dashed border-border bg-elevated/45 px-5 py-4 sm:w-52 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0">
           <div className="text-left sm:text-right">
-            <p className="font-mono text-2xl font-semibold text-forest dark:text-campus">
+            <p className="font-mono text-2xl font-semibold text-campus">
               {formatDzd(ride.base_fare_dzd)}
             </p>
             <p className="text-xs text-muted">per seat</p>
           </div>
           <Link
             to={`/rides/${ride.id}`}
-            className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-5 py-2 text-sm font-semibold text-white hover:bg-forest-hover sm:w-full"
+            className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-5 py-2 text-sm font-semibold text-onforest hover:bg-forest-hover sm:w-full"
           >
             Reserve seat
           </Link>

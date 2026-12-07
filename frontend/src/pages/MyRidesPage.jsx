@@ -135,7 +135,7 @@ export function MyRidesPage() {
         </div>
         <Link
           to="/publish"
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-hover"
+          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-onforest hover:bg-forest-hover"
         >
           <PlusCircle className="h-4 w-4" aria-hidden="true" />
           Publish a ride
@@ -154,7 +154,7 @@ export function MyRidesPage() {
             onClick={() => setTab(item.key)}
             className={`min-h-[40px] rounded-control px-4 text-sm font-medium transition-colors ${
               tab === item.key
-                ? "bg-sage text-forest dark:text-campus font-semibold"
+                ? "bg-sage text-campus font-semibold"
                 : "text-muted hover:bg-surface hover:text-charcoal"
             }`}
           >
@@ -195,7 +195,7 @@ export function MyRidesPage() {
             {tab === "upcoming" && (
               <Link
                 to="/publish"
-                className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-white"
+                className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest"
               >
                 Publish your first ride
               </Link>
@@ -238,7 +238,7 @@ export function MyRidesPage() {
                         <Users className="h-4 w-4 text-campus" aria-hidden="true" />
                         {ride.available_seats} / {ride.initial_capacity} seats left
                       </span>
-                      <span className="font-mono font-bold text-forest dark:text-campus">
+                      <span className="font-mono font-bold text-campus">
                         {formatDzd(ride.base_fare_dzd)} / seat
                       </span>
                       {ride.pending_requests_count > 0 && (
@@ -302,7 +302,7 @@ export function MyRidesPage() {
                           >
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage text-xs font-bold text-forest dark:text-campus">
+                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage text-xs font-bold text-campus">
                                   {getInitials(b.passenger?.display_name)}
                                 </span>
                                 <span className="font-semibold text-charcoal">
@@ -315,7 +315,7 @@ export function MyRidesPage() {
                                 <span className="font-mono">
                                   {b.seat_count} seat{b.seat_count > 1 ? "s" : ""}
                                 </span>
-                                <span className="font-mono font-bold text-forest dark:text-campus">
+                                <span className="font-mono font-bold text-campus">
                                   Total: {formatDzd(b.total_fare_snapshot_dzd)}
                                 </span>
                                 {b.front_seat_comfort && (
@@ -354,7 +354,7 @@ export function MyRidesPage() {
                                       ? "Not enough seats remaining"
                                       : "Accept request and reserve seats"
                                   }
-                                  className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-control bg-forest px-4 text-xs font-semibold text-white hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-control bg-forest px-4 text-xs font-semibold text-onforest hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                   {actionBusyId === b.id ? "Updating…" : "Accept"}

@@ -217,7 +217,7 @@ export function ExploreRidesPage() {
             </p>
             <h1 className="mt-1 font-heading text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl">
               Find a{" "}
-              <span className="font-serif text-[1.12em] font-normal italic text-forest dark:text-campus">
+              <span className="font-serif text-[1.12em] font-normal italic text-campus">
                 campus
               </span>{" "}
               ride
@@ -229,7 +229,7 @@ export function ExploreRidesPage() {
           <div className="flex items-center gap-2">
             <Link
               to="/publish"
-              className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+              className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
             >
               Offer a ride
             </Link>
@@ -245,14 +245,14 @@ export function ExploreRidesPage() {
               aria-expanded={filtersOpen}
               className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold ${
                 filtersOpen
-                  ? "border-campus bg-sage text-forest dark:text-campus"
+                  ? "border-campus bg-sage text-campus"
                   : "border-border bg-elevated/70 text-charcoal hover:bg-elevated"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{filtersOpen ? "Hide filters" : "Route & time filters"}</span>
               {activeFilters.length > 0 && (
-                <span className="ml-0.5 rounded-full bg-forest px-1.5 py-0.5 font-mono text-[10px] text-white">
+                <span className="ml-0.5 rounded-full bg-forest px-1.5 py-0.5 font-mono text-[10px] text-onforest">
                   {activeFilters.length}
                 </span>
               )}
@@ -263,7 +263,7 @@ export function ExploreRidesPage() {
               onClick={toggleQuickComfort}
               className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium ${
                 comfortOnly
-                  ? "border-campus bg-sage text-forest dark:text-campus font-semibold"
+                  ? "border-campus bg-sage text-campus font-semibold"
                   : "border-border bg-surface text-charcoal hover:bg-elevated"
               }`}
             >
@@ -276,7 +276,7 @@ export function ExploreRidesPage() {
               onClick={toggleUnder200}
               className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-medium ${
                 maxPrice === "200"
-                  ? "border-campus bg-sage text-forest dark:text-campus font-semibold"
+                  ? "border-campus bg-sage text-campus font-semibold"
                   : "border-border bg-surface text-charcoal hover:bg-elevated"
               }`}
             >
@@ -425,7 +425,7 @@ export function ExploreRidesPage() {
                         type="checkbox"
                         checked={comfortOnly}
                         onChange={(e) => setComfortOnly(e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-forest focus:ring-campus"
+                        className="h-4 w-4 rounded border-border accent-campus focus:ring-campus"
                       />
                       Front Seat Comfort offered
                     </label>
@@ -443,7 +443,7 @@ export function ExploreRidesPage() {
                   </button>
                   <button
                     type="submit"
-                    className="btn-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+                    className="btn-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
                   >
                     <Search className="h-4 w-4" aria-hidden="true" />
                     Apply filters
@@ -466,7 +466,7 @@ export function ExploreRidesPage() {
               key={f.key}
               type="button"
               onClick={() => clearSingleFilter(f.key)}
-              className="inline-flex items-center gap-1 rounded-full border border-campus/30 bg-sage px-2.5 py-1 text-xs font-medium text-forest hover:bg-sage-strong dark:text-campus"
+              className="inline-flex items-center gap-1 rounded-full border border-campus/30 bg-sage px-2.5 py-1 text-xs font-medium text-campus hover:bg-sage-strong"
             >
               <span>{f.label}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -506,7 +506,7 @@ export function ExploreRidesPage() {
               <button
                 type="button"
                 onClick={() => fetchRides()}
-                className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-forest px-4 text-sm font-semibold text-white"
+                className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-forest px-4 text-sm font-semibold text-onforest"
               >
                 Try again
               </button>
@@ -525,7 +525,7 @@ export function ExploreRidesPage() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-white"
+                    className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-onforest"
                   >
                     Reset all filters
                   </button>

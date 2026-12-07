@@ -3,7 +3,7 @@ import { CheckCircle2, Clock, Slash, Users, XCircle } from "lucide-react";
 const RIDE_STATUS_META = {
   PUBLISHED: {
     label: "Open",
-    classes: "bg-sage text-forest dark:text-campus border-campus/30",
+    classes: "bg-sage text-campus border-campus/30",
     Icon: CheckCircle2,
   },
   FULL: {

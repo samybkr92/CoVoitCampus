@@ -148,7 +148,7 @@ export function RegisterPage() {
                   type="checkbox"
                   checked={canRide}
                   onChange={(e) => setCanRide(e.target.checked)}
-                  className="h-4 w-4 rounded border-border text-forest"
+                  className="h-4 w-4 rounded border-border accent-campus"
                 />
                 Request seats (Passenger)
               </label>
@@ -157,7 +157,7 @@ export function RegisterPage() {
                   type="checkbox"
                   checked={canDrive}
                   onChange={(e) => setCanDrive(e.target.checked)}
-                  className="h-4 w-4 rounded border-border text-forest"
+                  className="h-4 w-4 rounded border-border accent-campus"
                 />
                 Offer rides (Driver)
               </label>
@@ -167,7 +167,7 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover disabled:opacity-60"
+            className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60"
           >
             {submitting ? "Creating account…" : "Create account"}
           </button>
