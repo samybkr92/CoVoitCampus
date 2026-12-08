@@ -628,7 +628,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const loader = new GLTFLoader();
     let disposed = false;
     loader.load(
-      "/models/covoit_route.glb?v=5",
+      "/models/covoit_route.glb?v=6",
       (gltf) => {
         if (disposed) return;
         const root = gltf.scene;
@@ -674,7 +674,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
                 if (c.isMesh) {
                   c.castShadow = true;
                   c.receiveShadow = true;
-                  if (c.material) c.material.envMapIntensity = 0.95;
+                  if (c.material) c.material.envMapIntensity = 1.5;
                 }
               });
               hub.add(w);
@@ -684,12 +684,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Act I Highlight: 3D Sculpted Map of Algeria Landmark beside on-ramp!
+        // Act I Highlight: Upright Sculpted 139-pt Map of Algeria Monument beside on-ramp
         if (mapNode) {
           algeriaMap = mapNode;
-          algeriaMap.position.set(-25.4, 0.42, -7.6);
-          algeriaMap.rotation.y = 0.2;
-          algeriaMap.scale.setScalar(1.42);
+          algeriaMap.position.set(-25.4, 0.0, -7.8);
+          algeriaMap.rotation.y = 0.25;
+          algeriaMap.scale.setScalar(1.24);
           tuneMatteEnv(algeriaMap, 0.32);
           algeriaMap.traverse((c) => {
             if (c.isMesh) {
@@ -732,9 +732,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           scene.add(campusBeacon);
         }
 
-        // Twin-arm Autoroute median mast lights along the entire 72m highway
+        // Twin-arm Autoroute median mast lights (first pole clear east of Algeria monument)
         if (lampNode) {
-          [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.94].forEach((t, idx) => {
+          [0.19, 0.28, 0.38, 0.5, 0.62, 0.74, 0.85, 0.94].forEach((t, idx) => {
             const pt = routeCurve.getPointAt(t);
             const tan = routeCurve.getTangentAt(t).normalize();
             const lampClone = lampNode.clone();
@@ -899,7 +899,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         particleMat.color.setHex(0xf9c5d8);
         if (valleyTerrain) {
           valleyTerrain.traverse((c) => {
-            if (c.isMesh && c.material) c.material.color.setHex(0x0a080d);
+            if (c.isMesh && c.material) c.material.color.setHex(0x16141d);
           });
         }
       } else {
@@ -1102,7 +1102,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
       // 4-Act Cinematic Camera Choreography across unobstructed +Z side of 72m Autoroute
       const endCampusPt = routePoints[routePoints.length - 1];
-      const act1Pos = new THREE.Vector3(-29.2, compact ? 5.6 : 4.2, compact ? 13.6 : 11.4);
+      const act1Pos = new THREE.Vector3(-28.4, compact ? 4.4 : 3.2, compact ? 13.6 : 11.4);
       const act2Pos = carPos
         .clone()
         .addScaledVector(tangent, -7.2)
@@ -1119,7 +1119,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         endCampusPt.z + (compact ? 12.2 : 10.2)
       );
 
-      const act1Target = new THREE.Vector3(-26.0, 1.35, -3.4);
+      const act1Target = new THREE.Vector3(-26.4, 2.05, -3.8);
       const act2Target = carPos
         .clone()
         .lerp(lookTarget, 0.45)

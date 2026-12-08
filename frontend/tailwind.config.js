@@ -38,11 +38,10 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Syne"', '"Plus Jakarta Sans"', "sans-serif"],
-        heading: ['"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"],
-        serif: ['"Instrument Serif"', "Georgia", "serif"],
-        sans: ['"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ['"Archivo"', "system-ui", "-apple-system", "sans-serif"],
+        heading: ['"Archivo"', "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Archivo"', "system-ui", "-apple-system", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
         window: "var(--shadow-window)",

@@ -280,10 +280,10 @@ export function LandingPage() {
             className="pointer-events-none relative z-[1] flex select-none justify-center overflow-hidden px-4 pt-8 sm:pt-11"
           >
             <span
-              className="font-display whitespace-nowrap text-[clamp(2.1rem,8.4vw,7.4rem)] font-bold uppercase leading-none tracking-[0.04em]"
+              className="font-display whitespace-nowrap text-[clamp(2rem,8.2vw,7.4rem)] font-extrabold uppercase leading-none tracking-[0.02em]"
               style={{
-                color: "rgba(18, 14, 20, 0.24)",
-                WebkitTextStroke: "1.5px rgba(248, 194, 214, 0.42)",
+                color: "rgba(9, 9, 12, 0.62)",
+                WebkitTextStroke: "1.4px rgba(248, 194, 214, 0.34)",
               }}
             >
               COVOIT_CAMPUS
