@@ -530,6 +530,12 @@ export function Layout({ children }) {
               Explore
             </NavLink>
             <a
+              href="/#algeria-map"
+              className="inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-all hover:text-charcoal"
+            >
+              Corridors
+            </a>
+            <a
               href="/#steps"
               className="inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-all hover:text-charcoal"
             >
@@ -540,14 +546,6 @@ export function Layout({ children }) {
               className="inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-all hover:text-charcoal"
             >
               Departures
-            </a>
-            <a
-              href={`${api.baseUrl}/docs`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-all hover:text-charcoal"
-            >
-              API Docs
             </a>
           </nav>
 

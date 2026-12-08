@@ -215,12 +215,8 @@ export function ExploreRidesPage() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-campus">
               Live Campus Directory
             </p>
-            <h1 className="mt-1 font-heading text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl">
-              Find a{" "}
-              <span className="font-serif text-[1.12em] font-normal italic text-campus">
-                campus
-              </span>{" "}
-              ride
+            <h1 className="mt-1 font-heading text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+              Find a <span className="text-campus">campus</span> ride
             </h1>
             <p className="mt-1 text-sm text-muted">
               Compare student carpools by municipality, campus hub, departure window, and DZD fare.

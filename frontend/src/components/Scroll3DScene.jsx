@@ -3,87 +3,83 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { useTheme } from "../context/ThemeContext";
 
-function makeRadialGlowTexture(innerRgba, midRgba) {
+function makeRadialGlowTexture(innerRgba, outerRgba) {
   const canvas = document.createElement("canvas");
   canvas.width = 128;
   canvas.height = 128;
   const ctx = canvas.getContext("2d");
-  const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
-  grad.addColorStop(0, innerRgba);
-  grad.addColorStop(0.45, midRgba);
-  grad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = grad;
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  g.addColorStop(0, innerRgba);
+  g.addColorStop(0.38, outerRgba);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(canvas);
-  tex.needsUpdate = true;
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function makeStudioEnvTexture(darkMode) {
+function makeStudioEnvTexture(isDark) {
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 128;
+  canvas.width = 512;
+  canvas.height = 256;
   const ctx = canvas.getContext("2d");
-
-  const grad = ctx.createLinearGradient(0, 0, 0, 128);
-  if (darkMode) {
-    grad.addColorStop(0, "#050406");
-    grad.addColorStop(0.4, "#241620");
-    grad.addColorStop(0.52, "#f8c2d6");
-    grad.addColorStop(0.62, "#140d12");
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  if (isDark) {
+    grad.addColorStop(0, "#1c1322");
+    grad.addColorStop(0.45, "#0d0911");
+    grad.addColorStop(0.55, "#421e33");
     grad.addColorStop(1, "#000000");
   } else {
-    grad.addColorStop(0, "#f9eff3");
-    grad.addColorStop(0.44, "#ffffff");
-    grad.addColorStop(0.56, "#e8cbd6");
-    grad.addColorStop(1, "#6f5b65");
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.48, "#e6ecf7");
+    grad.addColorStop(0.55, "#f7dbe6");
+    grad.addColorStop(1, "#cbd5e1");
   }
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 128);
-
-  ctx.fillStyle = darkMode ? "rgba(255, 224, 236, 0.8)" : "rgba(255, 255, 255, 0.92)";
-  ctx.fillRect(28, 18, 92, 12);
-  ctx.fillRect(156, 24, 68, 10);
-
+  ctx.fillRect(0, 0, 512, 256);
+  ctx.fillStyle = isDark ? "rgba(248, 187, 208, 0.55)" : "rgba(255, 255, 255, 0.9)";
+  ctx.fillRect(72, 28, 175, 24);
+  ctx.fillStyle = "rgba(255, 214, 232, 0.42)";
+  ctx.fillRect(300, 36, 130, 18);
   const tex = new THREE.CanvasTexture(canvas);
   tex.mapping = THREE.EquirectangularReflectionMapping;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
   return tex;
 }
 
-function createProceduralFallbackCar() {
+function createFallbackFastback() {
   const car = new THREE.Group();
   const paint = new THREE.MeshStandardMaterial({
-    color: 0xf4b0c8,
-    roughness: 0.18,
-    metalness: 0.58,
+    color: 0xf5b6ce,
+    roughness: 0.2,
+    metalness: 0.6,
   });
   const glass = new THREE.MeshStandardMaterial({
-    color: 0x0c0a0d,
-    roughness: 0.06,
-    metalness: 0.25,
+    color: 0x0b0c10,
+    roughness: 0.08,
+    metalness: 0.35,
   });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.54, 3.8), paint);
-  body.position.y = 0.52;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.52, 4.1), paint);
+  body.position.y = 0.5;
   car.add(body);
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.48, 2.05), glass);
-  cabin.position.set(0, 0.96, 0.1);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.46, 2.2), glass);
+  cabin.position.set(0, 0.94, 0.08);
   car.add(cabin);
   return car;
 }
 
-const SKY_DAY_TOP = new THREE.Color(0x285699);
-const SKY_DAY_MID = new THREE.Color(0x5c91c9);
-const SKY_DAY_HORIZON = new THREE.Color(0xf7cade);
+const SKY_DAY_TOP = new THREE.Color(0x285ba3);
+const SKY_DAY_MID = new THREE.Color(0x649bd4);
+const SKY_DAY_HORIZON = new THREE.Color(0xf9d6e4);
 
-const SKY_SUNSET_TOP = new THREE.Color(0x130812);
-const SKY_SUNSET_MID = new THREE.Color(0x6c213f);
-const SKY_SUNSET_HORIZON = new THREE.Color(0xf58fa8);
+const SKY_SUNSET_TOP = new THREE.Color(0x140812);
+const SKY_SUNSET_MID = new THREE.Color(0x702242);
+const SKY_SUNSET_HORIZON = new THREE.Color(0xf99ab4);
 
 const SKY_NIGHT_TOP = new THREE.Color(0x000000);
 const SKY_NIGHT_MID = new THREE.Color(0x030206);
-const SKY_NIGHT_HORIZON = new THREE.Color(0x160a13);
+const SKY_NIGHT_HORIZON = new THREE.Color(0x180a14);
 
 const LIGHT_SKY_DAY_TOP = new THREE.Color(0x6995cb);
 const LIGHT_SKY_DAY_HORIZON = new THREE.Color(0xfde8ef);
@@ -95,14 +91,14 @@ const KEY_DAY_COL = new THREE.Color(0xfff5ea);
 const KEY_SET_COL = new THREE.Color(0xffa794);
 const KEY_NIGHT_COL = new THREE.Color(0xd2d8ff);
 
-const FOG_DAY = new THREE.Color(0x4a6994);
-const FOG_SUNSET = new THREE.Color(0x240f1b);
+const FOG_DAY = new THREE.Color(0x5276a6);
+const FOG_SUNSET = new THREE.Color(0x26101c);
 const FOG_NIGHT = new THREE.Color(0x000000);
 const FOG_LIGHT_DAY = new THREE.Color(0xf6e9ee);
 
 const CLOUD_DAY_COL = new THREE.Color(0xfdf2f6);
 const CLOUD_SUNSET_COL = new THREE.Color(0xf5a1b6);
-const CLOUD_NIGHT_COL = new THREE.Color(0x241c2c);
+const CLOUD_NIGHT_COL = new THREE.Color(0x1b1521);
 
 export default function Scroll3DScene({ scrollProgress = 0, className = "", compact = false }) {
   const containerRef = useRef(null);
@@ -146,33 +142,33 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.08;
     container.innerHTML = "";
     renderer.domElement.style.display = "block";
     renderer.domElement.style.maxWidth = "100%";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050407, 0.01);
+    scene.fog = new THREE.FogExp2(0x050407, 0.0085);
 
     let envTex = makeStudioEnvTexture(isDarkRef.current);
     scene.environment = envTex;
 
     const skyUniforms = {
-      uTopColor: { value: new THREE.Color(0x1f365c) },
-      uMidColor: { value: new THREE.Color(0x52739e) },
-      uHorizonColor: { value: new THREE.Color(0xf6cedc) },
-      uSunDir: { value: new THREE.Vector3(0.4, 0.55, -0.7).normalize() },
+      uTopColor: { value: new THREE.Color(0x285ba3) },
+      uMidColor: { value: new THREE.Color(0x649bd4) },
+      uHorizonColor: { value: new THREE.Color(0xf9d6e4) },
+      uSunDir: { value: new THREE.Vector3(0.4, 0.35, -0.82).normalize() },
       uSunColor: { value: new THREE.Color(0xfff1d6) },
       uSunIntensity: { value: 1.0 },
-      uMoonDir: { value: new THREE.Vector3(-0.45, 0.2, -0.8).normalize() },
+      uMoonDir: { value: new THREE.Vector3(-0.45, 0.25, -0.82).normalize() },
       uMoonOpacity: { value: 0.0 },
       uNightFactor: { value: 0.0 },
       uTime: { value: 0.0 },
     };
 
     const skyDome = new THREE.Mesh(
-      new THREE.SphereGeometry(110, 40, 24),
+      new THREE.SphereGeometry(150, 44, 28),
       new THREE.ShaderMaterial({
         uniforms: skyUniforms,
         side: THREE.BackSide,
@@ -219,41 +215,31 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
             vec3 dir = normalize(vWorldDir);
             float h = clamp(dir.y, 0.0, 1.0);
 
-            vec3 sky = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));
-            sky = mix(sky, uTopColor, smoothstep(0.18, 0.78, h));
+            vec3 sky = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.25, h));
+            sky = mix(sky, uTopColor, smoothstep(0.16, 0.72, h));
 
-            // Atmospheric sunset/day cloud wisps
+            // Atmospheric wind wisps
             if (dir.y > 0.02) {
-              vec2 cloudUv = dir.xz / (dir.y + 0.22) * 1.45 + vec2(uTime * 0.014, 0.0);
-              float c1 = noise2(cloudUv * 1.6);
-              float c2 = noise2(cloudUv * 3.4 - vec2(uTime * 0.009, 1.2));
-              float cloud = smoothstep(0.52, 0.82, c1 * 0.68 + c2 * 0.32);
-              float cloudMask = cloud * smoothstep(0.02, 0.2, dir.y) * (1.0 - uNightFactor * 0.85);
+              vec2 cloudUv = dir.xz / (dir.y + 0.24) * 1.45 + vec2(uTime * 0.012, 0.0);
+              float c1 = noise2(cloudUv * 1.5);
+              float c2 = noise2(cloudUv * 3.1 - vec2(uTime * 0.008, 1.1));
+              float cloud = smoothstep(0.54, 0.84, c1 * 0.68 + c2 * 0.32);
+              float cloudMask = cloud * smoothstep(0.02, 0.18, dir.y) * (1.0 - uNightFactor * 0.9);
               vec3 cloudCol = mix(uHorizonColor, uSunColor, 0.55);
-              sky = mix(sky, cloudCol, cloudMask * 0.42);
+              sky = mix(sky, cloudCol, cloudMask * 0.36);
             }
 
-            // Sun halo & disc
+            // Sun disc & glow
             float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-            float sunHalo = pow(sunDot, 10.0) * 0.45 * uSunIntensity;
-            float sunCore = smoothstep(0.9965, 0.9992, sunDot) * 1.4 * uSunIntensity;
+            float sunHalo = pow(sunDot, 12.0) * 0.44 * uSunIntensity;
+            float sunCore = smoothstep(0.9968, 0.9993, sunDot) * 1.35 * uSunIntensity;
             sky += uSunColor * (sunHalo + sunCore);
 
-            // Moon glow & disc during twilight / night
+            // Moon glow & disc during starry night
             float moonDot = max(dot(dir, normalize(uMoonDir)), 0.0);
-            float moonGlow = pow(moonDot, 42.0) * 0.35 * uMoonOpacity;
-            float moonDisc = smoothstep(0.9982, 0.9994, moonDot) * 1.15 * uMoonOpacity;
+            float moonGlow = pow(moonDot, 44.0) * 0.36 * uMoonOpacity;
+            float moonDisc = smoothstep(0.9984, 0.9995, moonDot) * 1.15 * uMoonOpacity;
             sky += vec3(0.98, 0.86, 0.92) * (moonGlow + moonDisc);
-
-            // Twinkling procedural starfield at night
-            if (uNightFactor > 0.05 && dir.y > 0.05) {
-              vec2 starUv = floor(dir.xz / (dir.y + 0.35) * 110.0);
-              float starSeed = hash21(starUv);
-              if (starSeed > 0.991) {
-                float twinkle = 0.55 + 0.45 * sin(uTime * 2.4 + starSeed * 60.0);
-                sky += vec3(0.99, 0.88, 0.93) * twinkle * uNightFactor * smoothstep(0.05, 0.24, dir.y);
-              }
-            }
 
             gl_FragColor = vec4(sky, 1.0);
             #include <tonemapping_fragment>
@@ -264,53 +250,56 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     );
     scene.add(skyDome);
 
-    // Physical pinpoint star points dome for depth on night arrival
-    const starCount = 320;
+    // Fine pinpoint WebGL starfield (using round additive glow texture so stars never look blocky)
+    const starCount = 520;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i += 1) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(0.14 + Math.random() * 0.84);
-      const r = 92;
+      const r = 128;
       starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       starPositions[i * 3 + 1] = r * Math.cos(phi);
       starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
     }
+    const starDotTex = makeRadialGlowTexture("rgba(255,235,244,0.95)", "rgba(248,187,208,0.22)");
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
     const starMat = new THREE.PointsMaterial({
-      color: 0xfde2ec,
-      size: 0.42,
+      color: 0xffffff,
+      map: starDotTex,
+      size: 0.72,
       transparent: true,
       opacity: 0.0,
+      blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const starPoints = new THREE.Points(starGeo, starMat);
     scene.add(starPoints);
 
-    // Sculpted stylized low-poly 3D cloud bands inspired by architectural dusk illustration
+    // Sculpted drifting 3D cloud clusters
     const cloudMat = new THREE.MeshBasicMaterial({
       color: 0xfdf2f6,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.74,
       fog: false,
     });
     const cloudGroup = new THREE.Group();
     const cloudDefs = [
-      { x: -18, y: 11.2, z: -18, s: 1.4, spd: 0.18 },
-      { x: -6, y: 13.0, z: -22, s: 1.65, spd: 0.12 },
-      { x: 9, y: 10.6, z: -19, s: 1.35, spd: 0.2 },
-      { x: 22, y: 12.4, z: -24, s: 1.7, spd: 0.15 },
-      { x: -25, y: 9.8, z: -15, s: 1.2, spd: 0.22 },
-      { x: 3, y: 11.6, z: -16, s: 1.15, spd: 0.17 },
+      { x: -28, y: 12.2, z: -22, s: 1.65, spd: 0.16 },
+      { x: -12, y: 14.0, z: -26, s: 1.9, spd: 0.11 },
+      { x: 6, y: 11.4, z: -21, s: 1.5, spd: 0.19 },
+      { x: 24, y: 13.4, z: -25, s: 1.8, spd: 0.14 },
+      { x: -34, y: 10.6, z: -18, s: 1.35, spd: 0.21 },
+      { x: 14, y: 12.6, z: -19, s: 1.3, spd: 0.15 },
     ];
     const cloudPuffs = [];
-    const puffGeo = new THREE.SphereGeometry(1, 10, 8);
+    const puffGeo = new THREE.SphereGeometry(1, 12, 9);
     cloudDefs.forEach((c) => {
       const cluster = new THREE.Group();
       [
-        [0, 0.15, 0, 1.55, 0.42, 0.75],
-        [-1.05, -0.05, 0.1, 1.1, 0.34, 0.65],
-        [1.1, -0.04, -0.08, 1.15, 0.35, 0.65],
+        [0, 0.15, 0, 1.6, 0.42, 0.78],
+        [-1.08, -0.05, 0.1, 1.15, 0.34, 0.65],
+        [1.12, -0.04, -0.08, 1.18, 0.35, 0.65],
       ].forEach(([px, py, pz, sx, sy, sz]) => {
         const m = new THREE.Mesh(puffGeo, cloudMat);
         m.position.set(px, py, pz);
@@ -324,10 +313,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     });
     scene.add(cloudGroup);
 
-    const camera = new THREE.PerspectiveCamera(compact ? 45 : 40, width / height, 0.1, 240);
-    camera.position.set(-14.5, compact ? 3.6 : 2.35, compact ? 15.0 : 14.2);
+    const camera = new THREE.PerspectiveCamera(compact ? 45 : 40, width / height, 0.1, 300);
+    camera.position.set(-29.5, compact ? 4.4 : 3.2, compact ? 13.0 : 11.4);
 
-    const hemiLight = new THREE.HemisphereLight(0xfde2ec, 0x09070a, 0.9);
+    const hemiLight = new THREE.HemisphereLight(0xfde2ec, 0x09070a, 0.95);
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xfff5ea, 2.2);
@@ -338,36 +327,38 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     keyLight.shadow.bias = -0.0004;
     keyLight.shadow.normalBias = 0.045;
     keyLight.shadow.camera.near = 4;
-    keyLight.shadow.camera.far = 85;
-    keyLight.shadow.camera.left = -32;
-    keyLight.shadow.camera.right = 32;
-    keyLight.shadow.camera.top = 28;
-    keyLight.shadow.camera.bottom = -28;
+    keyLight.shadow.camera.far = 110;
+    keyLight.shadow.camera.left = -46;
+    keyLight.shadow.camera.right = 46;
+    keyLight.shadow.camera.top = 34;
+    keyLight.shadow.camera.bottom = -34;
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0xf4a8c5, 1.35);
-    rimLight.position.set(-20, 12, -16);
+    rimLight.position.set(-24, 14, -18);
     scene.add(rimLight);
 
-    const routePoints = [
-      new THREE.Vector3(-19.0, 0.08, 4.6),
-      new THREE.Vector3(-12.0, 0.56, 1.2),
-      new THREE.Vector3(-4.5, 1.52, -2.5),
-      new THREE.Vector3(2.8, 1.58, -0.3),
-      new THREE.Vector3(10.2, 0.76, 2.6),
-      new THREE.Vector3(19.0, 0.16, -1.5),
-    ];
+    // =========================================================================
+    // GROUND-LEVEL 4-LANE DIVIDED AUTOROUTE (ZERO BRIDGE / ZERO FLOATING DECK)
+    // =========================================================================
+    const routePoints = [];
+    for (let i = 0; i <= 24; i += 1) {
+      const x = -36 + (i / 24) * 72;
+      const z = -Math.sin(x * 0.08) * 3.2;
+      routePoints.push(new THREE.Vector3(x, 0.0, z));
+    }
     const routeCurve = new THREE.CatmullRomCurve3(routePoints);
 
-    const segments = 200;
-    const roadHalfWidth = 1.28;
-    const deckHalfWidth = 1.5;
+    const segments = 240;
+    const roadHalfWidth = 3.15; // Wide 4-lane Autoroute with shoulders
+    const shoulderHalfWidth = 3.65;
     const roadPos = [];
     const roadIdx = [];
-    const deckPos = [];
-    const deckIdx = [];
-    const leftRailPts = [];
-    const rightRailPts = [];
+    const apronPos = [];
+    const apronIdx = [];
+    const leftBarrierPts = [];
+    const rightBarrierPts = [];
+    const centerMedianPts = [];
     const up = new THREE.Vector3(0, 1, 0);
 
     for (let i = 0; i <= segments; i += 1) {
@@ -376,33 +367,26 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const tan = routeCurve.getTangentAt(t).normalize();
       const side = new THREE.Vector3().crossVectors(up, tan).normalize();
 
-      const lRoad = pt.clone().addScaledVector(side, roadHalfWidth);
-      const rRoad = pt.clone().addScaledVector(side, -roadHalfWidth);
-      roadPos.push(lRoad.x, lRoad.y, lRoad.z, rRoad.x, rRoad.y, rRoad.z);
+      const rl = pt.clone().addScaledVector(side, roadHalfWidth);
+      const rr = pt.clone().addScaledVector(side, -roadHalfWidth);
+      roadPos.push(rl.x, 0.015, rl.z, rr.x, 0.015, rr.z);
 
-      const lDeck = pt.clone().addScaledVector(side, deckHalfWidth);
-      const rDeck = pt.clone().addScaledVector(side, -deckHalfWidth);
-      deckPos.push(lDeck.x, lDeck.y - 0.07, lDeck.z, rDeck.x, rDeck.y - 0.07, rDeck.z);
+      const al = pt.clone().addScaledVector(side, shoulderHalfWidth);
+      const ar = pt.clone().addScaledVector(side, -shoulderHalfWidth);
+      apronPos.push(al.x, 0.005, al.z, ar.x, 0.005, ar.z);
 
       if (i % 4 === 0) {
-        leftRailPts.push(
-          pt
-            .clone()
-            .addScaledVector(side, 1.38)
-            .add(new THREE.Vector3(0, 0.24, 0))
-        );
-        rightRailPts.push(
-          pt
-            .clone()
-            .addScaledVector(side, -1.38)
-            .add(new THREE.Vector3(0, 0.24, 0))
-        );
+        centerMedianPts.push(new THREE.Vector3(pt.x, 0.21, pt.z));
+        const lb = pt.clone().addScaledVector(side, roadHalfWidth + 0.14);
+        const rb = pt.clone().addScaledVector(side, -(roadHalfWidth + 0.14));
+        leftBarrierPts.push(new THREE.Vector3(lb.x, 0.34, lb.z));
+        rightBarrierPts.push(new THREE.Vector3(rb.x, 0.34, rb.z));
       }
 
       if (i < segments) {
         const b = i * 2;
         roadIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-        deckIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        apronIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
       }
     }
 
@@ -411,164 +395,172 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     roadGeo.setIndex(roadIdx);
     roadGeo.computeVertexNormals();
     const roadMat = new THREE.MeshStandardMaterial({
-      color: 0x111115,
-      roughness: 0.78,
+      color: 0x0e0e12,
+      roughness: 0.76,
       metalness: 0.12,
-      envMapIntensity: 0.25,
+      envMapIntensity: 0.28,
       side: THREE.DoubleSide,
     });
     const roadMesh = new THREE.Mesh(roadGeo, roadMat);
     roadMesh.receiveShadow = true;
     scene.add(roadMesh);
 
-    const deckGeo = new THREE.BufferGeometry();
-    deckGeo.setAttribute("position", new THREE.Float32BufferAttribute(deckPos, 3));
-    deckGeo.setIndex(deckIdx);
-    deckGeo.computeVertexNormals();
-    const deckMat = new THREE.MeshStandardMaterial({
-      color: 0x1b141a,
-      roughness: 0.55,
-      metalness: 0.28,
-      envMapIntensity: 0.35,
+    const apronGeo = new THREE.BufferGeometry();
+    apronGeo.setAttribute("position", new THREE.Float32BufferAttribute(apronPos, 3));
+    apronGeo.setIndex(apronIdx);
+    apronGeo.computeVertexNormals();
+    const apronMat = new THREE.MeshStandardMaterial({
+      color: 0x171218,
+      roughness: 0.88,
+      metalness: 0.08,
+      envMapIntensity: 0.15,
       side: THREE.DoubleSide,
     });
-    const deckMesh = new THREE.Mesh(deckGeo, deckMat);
-    deckMesh.castShadow = true;
-    deckMesh.receiveShadow = true;
-    scene.add(deckMesh);
+    const apronMesh = new THREE.Mesh(apronGeo, apronMat);
+    apronMesh.receiveShadow = true;
+    scene.add(apronMesh);
+
+    // Concrete center New-Jersey Autoroute median barrier + glowing pink cat's eyes
+    const medianMat = new THREE.MeshStandardMaterial({
+      color: 0x262229,
+      roughness: 0.72,
+      metalness: 0.18,
+    });
+    const medianCurve = new THREE.CatmullRomCurve3(centerMedianPts);
+    const medianMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(medianCurve, 180, 0.18, 6, false),
+      medianMat
+    );
+    medianMesh.scale.y = 1.15;
+    medianMesh.castShadow = true;
+    medianMesh.receiveShadow = true;
+    scene.add(medianMesh);
 
     const railSteelMat = new THREE.MeshStandardMaterial({
-      color: 0x9c8e96,
-      roughness: 0.35,
-      metalness: 0.8,
-      envMapIntensity: 0.6,
+      color: 0x8e848d,
+      roughness: 0.34,
+      metalness: 0.78,
+      envMapIntensity: 0.65,
     });
-    [leftRailPts, rightRailPts].forEach((pts) => {
-      const railCurve = new THREE.CatmullRomCurve3(pts);
-      const railMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(railCurve, 120, 0.032, 6, false),
+    const trimGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xf4b0c8,
+      emissive: 0xf5b6ce,
+      emissiveIntensity: 0.55,
+      roughness: 0.3,
+    });
+    [leftBarrierPts, rightBarrierPts].forEach((pts) => {
+      const barCurve = new THREE.CatmullRomCurve3(pts);
+      const barMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(barCurve, 160, 0.055, 6, false),
         railSteelMat
       );
-      railMesh.castShadow = true;
-      scene.add(railMesh);
+      barMesh.castShadow = true;
+      scene.add(barMesh);
     });
 
-    const postGeo = new THREE.BoxGeometry(0.05, 0.3, 0.05);
-    for (let i = 2; i < 60; i += 1) {
-      const t = i / 60;
+    const postGeo = new THREE.BoxGeometry(0.06, 0.38, 0.06);
+    for (let i = 2; i < 84; i += 1) {
+      const t = i / 84;
       const pt = routeCurve.getPointAt(t);
       const tan = routeCurve.getTangentAt(t).normalize();
       const side = new THREE.Vector3().crossVectors(up, tan).normalize();
-      [-1.38, 1.38].forEach((offsetSign) => {
+      [-(roadHalfWidth + 0.14), roadHalfWidth + 0.14].forEach((offsetSign) => {
         const p = pt.clone().addScaledVector(side, offsetSign);
         const post = new THREE.Mesh(postGeo, railSteelMat);
-        post.position.set(p.x, p.y + 0.12, p.z);
+        post.position.set(p.x, 0.18, p.z);
         post.rotation.y = Math.atan2(tan.x, tan.z);
         scene.add(post);
       });
     }
 
-    const pierMat = new THREE.MeshStandardMaterial({
-      color: 0x19151a,
-      roughness: 0.82,
-      metalness: 0.1,
-      envMapIntensity: 0.2,
+    // Dual lane broken lines (+1.45 & -1.45) + continuous edge shoulder lines (±2.65)
+    const dashGeo = new THREE.BoxGeometry(0.09, 0.015, 0.72);
+    const dashMat = new THREE.MeshStandardMaterial({
+      color: 0xfce7f3,
+      emissive: 0xf472b6,
+      emissiveIntensity: 0.65,
+      roughness: 0.3,
     });
-    [0.24, 0.36, 0.48, 0.6, 0.72].forEach((t) => {
+    for (let i = 1; i < 82; i += 1) {
+      const t = i / 82;
       const pt = routeCurve.getPointAt(t);
-      const pierH = Math.max(0.65, pt.y + 0.75);
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.46, pierH, 2.05), pierMat);
-      const tan = routeCurve.getTangentAt(t);
-      pier.position.set(pt.x, pt.y - pierH / 2 - 0.28, pt.z);
-      pier.rotation.y = Math.atan2(tan.x, tan.z);
-      pier.castShadow = true;
-      pier.receiveShadow = true;
-      scene.add(pier);
-    });
+      const tan = routeCurve.getTangentAt(t).normalize();
+      const side = new THREE.Vector3().crossVectors(up, tan).normalize();
+      [-1.42, 1.42].forEach((laneOff) => {
+        const dp = pt.clone().addScaledVector(side, laneOff);
+        const dash = new THREE.Mesh(dashGeo, dashMat);
+        dash.position.set(dp.x, 0.024, dp.z);
+        dash.rotation.y = Math.atan2(tan.x, tan.z);
+        scene.add(dash);
+      });
 
-    // Clean architectural pink trim rails along viaduct deck (unobstructed horizon view)
-    const archMat = new THREE.MeshStandardMaterial({
-      color: 0xf4b0c8,
-      roughness: 0.28,
-      metalness: 0.72,
-      emissive: 0x4b1830,
-      emissiveIntensity: 0.42,
-      envMapIntensity: 0.75,
-    });
-    [-1.44, 1.44].forEach((sideOffset) => {
-      const curbPts = [];
-      for (let k = 0; k <= 36; k += 1) {
-        const t = k / 36;
+      if (i % 3 === 0) {
+        const stud = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.18), trimGlowMat);
+        stud.position.set(pt.x, 0.42, pt.z);
+        stud.rotation.y = Math.atan2(tan.x, tan.z);
+        scene.add(stud);
+      }
+    }
+
+    [-2.7, 2.7].forEach((edgeOff) => {
+      const edgePts = [];
+      for (let i = 0; i <= 72; i += 1) {
+        const t = i / 72;
         const pt = routeCurve.getPointAt(t);
         const tan = routeCurve.getTangentAt(t).normalize();
         const side = new THREE.Vector3().crossVectors(up, tan).normalize();
-        const basePt = pt.clone().addScaledVector(side, sideOffset);
-        curbPts.push(new THREE.Vector3(basePt.x, basePt.y + 0.34, basePt.z));
+        const ep = pt.clone().addScaledVector(side, edgeOff);
+        edgePts.push(new THREE.Vector3(ep.x, 0.022, ep.z));
       }
-      const curbCurve = new THREE.CatmullRomCurve3(curbPts);
-      const curbMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(curbCurve, 96, 0.036, 6, false),
-        archMat
+      const edgeLine = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts), 140, 0.032, 4, false),
+        trimGlowMat
       );
-      scene.add(curbMesh);
+      scene.add(edgeLine);
     });
 
-    const dashGeo = new THREE.BoxGeometry(0.08, 0.025, 0.52);
-    const dashMat = new THREE.MeshStandardMaterial({
-      color: 0xfbcfe8,
-      emissive: 0xf472b6,
-      emissiveIntensity: 0.78,
-      roughness: 0.32,
-    });
-    for (let i = 1; i < 52; i += 1) {
-      const t = i / 52;
-      const pt = routeCurve.getPointAt(t);
-      const tan = routeCurve.getTangentAt(t);
-      const dash = new THREE.Mesh(dashGeo, dashMat);
-      dash.position.set(pt.x, pt.y + 0.015, pt.z);
-      dash.rotation.y = Math.atan2(tan.x, tan.z);
-      scene.add(dash);
-    }
-
+    const fallbackGroundGeo = new THREE.PlaneGeometry(160, 120);
     const fallbackGroundMat = new THREE.MeshStandardMaterial({
       color: 0x060508,
       roughness: 0.96,
-      envMapIntensity: 0.1,
+      metalness: 0.02,
     });
-    const fallbackGround = new THREE.Mesh(new THREE.PlaneGeometry(130, 95), fallbackGroundMat);
+    const fallbackGround = new THREE.Mesh(fallbackGroundGeo, fallbackGroundMat);
     fallbackGround.rotation.x = -Math.PI / 2;
-    fallbackGround.position.y = -0.45;
+    fallbackGround.position.y = -0.04;
     fallbackGround.receiveShadow = true;
     scene.add(fallbackGround);
 
-    const particleCount = 85;
-    const pPos = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i += 1) {
-      pPos[i * 3] = (Math.random() - 0.5) * 56;
-      pPos[i * 3 + 1] = 1.0 + Math.random() * 7.2;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 28;
-    }
+    // Subtle floating atmosphere dust motes
+    const particleCount = 75;
     const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    const pPositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i += 1) {
+      pPositions[i * 3] = (Math.random() - 0.5) * 68;
+      pPositions[i * 3 + 1] = Math.random() * 8 + 0.6;
+      pPositions[i * 3 + 2] = (Math.random() - 0.5) * 28;
+    }
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
     const particleMat = new THREE.PointsMaterial({
       color: 0xf9c5d8,
-      size: 0.085,
+      size: 0.08,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.38,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
+    // Hero Fastback Rig + Fallback
     const carRig = new THREE.Group();
     const carBodyPivot = new THREE.Group();
     carRig.add(carBodyPivot);
 
-    const fallbackCar = createProceduralFallbackCar();
+    const fallbackCar = createFallbackFastback();
     carBodyPivot.add(fallbackCar);
 
-    const contactShadowTex = makeRadialGlowTexture("rgba(0,0,0,0.72)", "rgba(0,0,0,0.22)");
+    const contactShadowTex = makeRadialGlowTexture("rgba(0,0,0,0.88)", "rgba(0,0,0,0.35)");
     const contactShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.4, 2.6),
+      new THREE.PlaneGeometry(2.5, 4.3),
       new THREE.MeshBasicMaterial({
         map: contactShadowTex,
         transparent: true,
@@ -576,12 +568,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       })
     );
     contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.position.set(0, 0.025, 0);
+    contactShadow.position.set(0, 0.026, 0);
     carRig.add(contactShadow);
 
-    const headTex = makeRadialGlowTexture("rgba(255,244,248,0.52)", "rgba(248,187,208,0.18)");
+    const headTex = makeRadialGlowTexture("rgba(255,244,248,0.58)", "rgba(248,187,208,0.22)");
     const headDecal = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.4, 4.2),
+      new THREE.PlaneGeometry(2.8, 5.2),
       new THREE.MeshBasicMaterial({
         map: headTex,
         transparent: true,
@@ -590,12 +582,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       })
     );
     headDecal.rotation.x = -Math.PI / 2;
-    headDecal.position.set(0, 0.036, 3.1);
+    headDecal.position.set(0, 0.036, 3.6);
     carRig.add(headDecal);
 
-    const tailTex = makeRadialGlowTexture("rgba(244,63,94,0.48)", "rgba(225,29,72,0.15)");
+    const tailTex = makeRadialGlowTexture("rgba(244,63,94,0.48)", "rgba(225,29,72,0.16)");
     const tailDecal = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.6, 1.4),
+      new THREE.PlaneGeometry(1.7, 1.5),
       new THREE.MeshBasicMaterial({
         map: tailTex,
         transparent: true,
@@ -604,22 +596,23 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       })
     );
     tailDecal.rotation.x = -Math.PI / 2;
-    tailDecal.position.set(0, 0.036, -1.65);
+    tailDecal.position.set(0, 0.036, -1.85);
     carRig.add(tailDecal);
 
-    const headSpotLight = new THREE.PointLight(0xffeef4, 2.2, 9.0);
-    headSpotLight.position.set(0, 0.65, 2.1);
+    const headSpotLight = new THREE.PointLight(0xffeef4, 2.2, 11.0);
+    headSpotLight.position.set(0, 0.72, 2.3);
     carRig.add(headSpotLight);
 
     scene.add(carRig);
 
-    const lampGlowTex = makeRadialGlowTexture("rgba(253,213,228,0.85)", "rgba(245,182,206,0.18)");
+    const lampGlowTex = makeRadialGlowTexture("rgba(253,213,228,0.88)", "rgba(245,182,206,0.20)");
     const lampHaloSprites = [];
     const lampPointLights = [];
 
     const wheelNodes = [];
     const trafficRigs = [];
-    let townBeacon = null;
+    let algeriaMap = null;
+    let algeriaPinGlowMat = null;
     let campusBeacon = null;
     let campusGlassMat = null;
     let valleyTerrain = null;
@@ -635,12 +628,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const loader = new GLTFLoader();
     let disposed = false;
     loader.load(
-      "/models/covoit_route.glb?v=3",
+      "/models/covoit_route.glb?v=5",
       (gltf) => {
         if (disposed) return;
         const root = gltf.scene;
         const bodyNode = root.getObjectByName("HeroCarBody");
-        const townNode = root.getObjectByName("TownBeacon");
+        const mapNode = root.getObjectByName("AlgeriaMap");
         const campusNode = root.getObjectByName("CampusBeacon");
         const terrainNode = root.getObjectByName("ValleyTerrain");
         const lampNode = root.getObjectByName("StreetLamp");
@@ -651,7 +644,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         const palmNode = root.getObjectByName("PalmTree");
         const trafficNode = root.getObjectByName("TrafficCar");
 
-        const carScale = 0.54;
+        const carScale = 0.62;
         if (bodyNode) {
           carBodyPivot.remove(fallbackCar);
           bodyNode.position.set(0, 0, 0);
@@ -661,7 +654,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
             if (c.isMesh) {
               c.castShadow = true;
               c.receiveShadow = true;
-              if (c.material) c.material.envMapIntensity = 1.35;
+              if (c.material) c.material.envMapIntensity = 1.4;
             }
           });
           carBodyPivot.add(bodyNode);
@@ -673,7 +666,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
               const by = w.position.y * carScale;
               const bz = w.position.z * carScale;
               const hub = new THREE.Group();
-              hub.position.set(-bx, by, bz);
+              hub.position.set(-bx, by, -bz);
               w.position.set(0, 0, 0);
               w.rotation.set(0, Math.PI, 0);
               w.scale.setScalar(carScale);
@@ -681,7 +674,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
                 if (c.isMesh) {
                   c.castShadow = true;
                   c.receiveShadow = true;
-                  if (c.material) c.material.envMapIntensity = 0.9;
+                  if (c.material) c.material.envMapIntensity = 0.95;
                 }
               });
               hub.add(w);
@@ -691,27 +684,33 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        if (townNode) {
-          townBeacon = townNode;
-          townBeacon.position.set(routePoints[0].x - 4.4, -0.08, routePoints[0].z - 3.6);
-          townBeacon.scale.setScalar(0.64);
-          tuneMatteEnv(townBeacon, 0.22);
-          townBeacon.traverse((c) => {
+        // Act I Highlight: 3D Sculpted Map of Algeria Landmark beside on-ramp!
+        if (mapNode) {
+          algeriaMap = mapNode;
+          algeriaMap.position.set(-25.4, 0.42, -7.6);
+          algeriaMap.rotation.y = 0.2;
+          algeriaMap.scale.setScalar(1.42);
+          tuneMatteEnv(algeriaMap, 0.32);
+          algeriaMap.traverse((c) => {
             if (c.isMesh) {
               c.castShadow = true;
               c.receiveShadow = true;
+              if (c.material?.name === "AlgeriaCityPin") {
+                algeriaPinGlowMat = c.material;
+              }
             }
           });
-          scene.add(townBeacon);
+          scene.add(algeriaMap);
         }
 
+        // Act IV Destination: Modernist Algerian Campus Arrival Pavilion + Palms
         if (campusNode) {
           campusBeacon = campusNode;
           const endPt = routePoints[routePoints.length - 1];
-          campusBeacon.position.set(endPt.x + 1.4, -0.02, endPt.z - 2.4);
-          campusBeacon.rotation.y = -0.35;
-          campusBeacon.scale.setScalar(1.06);
-          tuneMatteEnv(campusBeacon, 0.28);
+          campusBeacon.position.set(endPt.x - 5.4, 0.02, endPt.z - 8.2);
+          campusBeacon.rotation.y = -0.18;
+          campusBeacon.scale.setScalar(1.18);
+          tuneMatteEnv(campusBeacon, 0.3);
           campusBeacon.traverse((c) => {
             if (c.isMesh) {
               c.castShadow = true;
@@ -721,71 +720,76 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
                 c.material.emissiveIntensity = 0.25;
                 campusGlassMat = c.material;
               } else if (c.material?.name === "CampusWater") {
-                c.material.roughness = 0.14;
-                c.material.metalness = 0.45;
-                c.material.envMapIntensity = 0.9;
-              } else if (c.material?.name === "CampusLED") {
+                c.material.roughness = 0.12;
+                c.material.metalness = 0.55;
+                c.material.envMapIntensity = 0.95;
+              } else if (c.material?.name === "GantryLED") {
                 c.material.emissive = new THREE.Color(0xf5b6ce);
-                c.material.emissiveIntensity = 1.1;
+                c.material.emissiveIntensity = 1.25;
               }
             }
           });
           scene.add(campusBeacon);
         }
 
+        // Twin-arm Autoroute median mast lights along the entire 72m highway
         if (lampNode) {
-          [0.12, 0.24, 0.42, 0.62, 0.78, 0.9].forEach((t, idx) => {
+          [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.94].forEach((t, idx) => {
             const pt = routeCurve.getPointAt(t);
             const tan = routeCurve.getTangentAt(t).normalize();
-            const side = new THREE.Vector3().crossVectors(up, tan).normalize();
             const lampClone = lampNode.clone();
-            const offset = pt.clone().addScaledVector(side, -1.62);
-            lampClone.position.set(offset.x, pt.y - 0.04, offset.z);
-            lampClone.scale.setScalar(0.76);
-            lampClone.rotation.y = Math.atan2(tan.x, tan.z) - Math.PI / 2;
-            tuneMatteEnv(lampClone, 0.35);
+            lampClone.position.set(pt.x, 0.0, pt.z);
+            lampClone.scale.setScalar(0.88);
+            // Cross-arms align perpendicular to road tangent
+            lampClone.rotation.y = Math.atan2(tan.x, tan.z);
+            tuneMatteEnv(lampClone, 0.38);
             lampClone.traverse((c) => {
               if (c.isMesh) c.castShadow = true;
             });
             scene.add(lampClone);
 
-            const haloMat = new THREE.SpriteMaterial({
-              map: lampGlowTex,
-              color: 0xfad4e3,
-              transparent: true,
-              opacity: 0.25,
-              blending: THREE.AdditiveBlending,
-              depthWrite: false,
+            [-1.08, 1.08].forEach((armOff) => {
+              const side = new THREE.Vector3().crossVectors(up, tan).normalize();
+              const hp = pt.clone().addScaledVector(side, armOff);
+              const haloMat = new THREE.SpriteMaterial({
+                map: lampGlowTex,
+                color: 0xfad4e3,
+                transparent: true,
+                opacity: 0.2,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+              });
+              const halo = new THREE.Sprite(haloMat);
+              halo.position.set(hp.x, 3.55, hp.z);
+              halo.scale.set(2.3, 2.3, 1);
+              scene.add(halo);
+              lampHaloSprites.push(halo);
             });
-            const halo = new THREE.Sprite(haloMat);
-            halo.position.set(offset.x, pt.y + 2.45, offset.z);
-            halo.scale.set(2.2, 2.2, 1);
-            scene.add(halo);
-            lampHaloSprites.push(halo);
 
             if (idx % 2 === 0) {
-              const pLight = new THREE.PointLight(0xf8bfd4, 0.6, 8.5);
-              pLight.position.set(offset.x, pt.y + 2.3, offset.z);
+              const pLight = new THREE.PointLight(0xf8bfd4, 0.6, 12.0);
+              pLight.position.set(pt.x, 3.4, pt.z);
               scene.add(pLight);
               lampPointLights.push(pLight);
             }
           });
         }
 
+        // 4-lane spanning Autoroute overhead signage portals
         if (gantryNode) {
-          [0.2, 0.74].forEach((t) => {
+          [0.32, 0.65].forEach((t) => {
             const pt = routeCurve.getPointAt(t);
             const tan = routeCurve.getTangentAt(t).normalize();
             const gClone = gantryNode.clone();
-            gClone.position.set(pt.x, pt.y - 0.05, pt.z);
-            gClone.scale.set(1.12, 0.95, 1.0);
+            gClone.position.set(pt.x, 0.0, pt.z);
+            gClone.scale.set(1.02, 1.0, 1.0);
             gClone.rotation.y = Math.atan2(tan.x, tan.z);
             tuneMatteEnv(gClone, 0.35);
             gClone.traverse((c) => {
               if (c.isMesh) {
                 c.castShadow = true;
                 if (c.material?.name === "GantryBoard") {
-                  c.material.color.setHex(0x100d13);
+                  c.material.color.setHex(0x0c0a0f);
                 } else if (c.material?.name === "GantryLED") {
                   c.material.color.setHex(0xf9c5d8);
                   if (c.material.emissive) c.material.emissive.setHex(0xf5b6ce);
@@ -796,43 +800,39 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Rich multi-species Blender forest along the corridor (Broadleaf, Cypress, Blossom, Palm)
+        // Smooth Mediterranean palms, pines, olive broadleafs & blossoms framing background hills
         const speciesTemplates = [broadleafNode, pineNode, blossomNode, palmNode].filter(Boolean);
         if (speciesTemplates.length > 0) {
           const treePlacements = [
-            [-18.8, 2.4, 1.18, 3, 0.4],
-            [-16.2, -3.2, 1.05, 1, 1.2],
-            [-14.2, -4.6, 1.12, 2, 2.1],
-            [-11.2, -4.8, 1.22, 0, 0.9],
-            [-9.5, -5.6, 0.98, 1, 1.7],
-            [-8.4, -6.5, 1.28, 2, 2.6],
-            [-5.8, -4.9, 1.1, 0, 0.5],
-            [-5.2, -7.8, 1.38, 1, 1.3],
-            [-3.4, -5.8, 1.18, 2, 2.0],
-            [-1.2, -5.6, 1.22, 3, 2.3],
-            [0.4, -5.4, 1.12, 1, 2.9],
-            [4.8, -7.2, 1.35, 2, 2.4],
-            [6.4, -4.8, 1.15, 1, 0.2],
-            [7.5, -5.6, 1.24, 3, 0.8],
-            [9.8, -5.6, 1.08, 2, 2.7],
-            [11.6, -4.2, 1.16, 1, 0.8],
-            [14.2, -6.8, 1.34, 0, 2.3],
-            [16.0, -4.8, 1.12, 1, 1.0],
-            [17.2, -5.8, 1.22, 3, 0.6],
-            [24.4, -5.2, 1.3, 3, 0.2],
-            [23.2, -0.4, 1.22, 3, 1.1],
-            [17.4, -5.4, 1.2, 2, 2.8],
-            [-17.2, -5.8, 1.25, 1, 0.7],
-            [-12.2, -7.8, 1.32, 2, 1.4],
-            [13.4, -9.0, 1.38, 1, 1.8],
+            // Western Algeria Map + On-ramp oasis palms
+            [-32.5, -5.8, 1.15, 3, 0.4],
+            [-21.2, -9.5, 1.18, 3, 1.3],
+            [-28.8, -11.2, 1.12, 1, 0.9],
+            [-18.5, -6.5, 1.08, 2, 2.2],
+            [-15.2, -7.8, 1.25, 0, 1.4],
+            [-11.8, -6.2, 1.18, 3, 0.6],
+            [-8.4, -8.5, 1.28, 1, 2.0],
+            [-4.6, -6.8, 1.12, 2, 1.1],
+            [-1.2, -9.2, 1.32, 0, 2.6],
+            [2.4, -7.2, 1.24, 3, 1.8],
+            [6.0, -8.4, 1.3, 1, 0.5],
+            [9.6, -6.8, 1.14, 2, 2.9],
+            [13.4, -8.8, 1.26, 0, 1.2],
+            [16.8, -6.4, 1.22, 3, 0.7],
+            [20.2, -9.4, 1.35, 1, 1.7],
+            // Eastern Campus Pavilion coastal palm frame (matching DiarCare sunset pavilion framing)
+            [22.4, -6.8, 1.26, 3, 0.3],
+            [25.6, -12.4, 1.18, 1, 2.1],
+            [34.8, -7.2, 1.34, 3, 1.5],
+            [37.2, -10.5, 1.22, 2, 0.8],
           ];
           treePlacements.forEach(([tx, tz, sc, speciesIdx, rotY]) => {
             const tmpl = speciesTemplates[speciesIdx % speciesTemplates.length];
             const tClone = tmpl.clone();
-            tClone.position.set(tx, -0.18, tz);
+            tClone.position.set(tx, -0.02, tz);
             tClone.rotation.y = rotY;
             tClone.scale.setScalar(sc);
-            tuneMatteEnv(tClone, 0.12);
+            tuneMatteEnv(tClone, 0.14);
             tClone.traverse((c) => {
               if (c.isMesh) {
                 c.castShadow = true;
@@ -843,14 +843,20 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
+        // Westbound (far lanes +sideVec) & Eastbound (near right lane) companion traffic
         if (trafficNode) {
-          [0.25, 0.56, 0.85].forEach((startT, idx) => {
+          [
+            { t: 0.24, lane: 1.45, dir: -1, speed: 0.018 },
+            { t: 0.56, lane: 1.95, dir: -1, speed: 0.024 },
+            { t: 0.84, lane: 1.25, dir: -1, speed: 0.02 },
+            { t: 0.44, lane: -2.15, dir: 1, speed: 0.014 },
+          ].forEach((cfg) => {
             const rig = new THREE.Group();
             const clone = trafficNode.clone();
             clone.position.set(0, 0, 0);
             clone.rotation.set(0, Math.PI, 0);
-            clone.scale.setScalar(0.5);
-            tuneMatteEnv(clone, 0.95);
+            clone.scale.setScalar(0.56);
+            tuneMatteEnv(clone, 1.0);
             clone.traverse((c) => {
               if (c.isMesh) {
                 c.castShadow = true;
@@ -859,14 +865,14 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
             });
             rig.add(clone);
             scene.add(rig);
-            trafficRigs.push({ rig, offsetT: startT, speed: 0.02 + idx * 0.004 });
+            trafficRigs.push({ rig, ...cfg });
           });
         }
 
         if (terrainNode) {
           valleyTerrain = terrainNode;
-          valleyTerrain.position.set(0, -0.32, 0);
-          valleyTerrain.scale.set(1.25, 0.56, 1.35);
+          valleyTerrain.position.set(0, 0.0, 0);
+          valleyTerrain.scale.set(1.0, 0.72, 1.0);
           tuneMatteEnv(valleyTerrain, 0.08);
           valleyTerrain.traverse((c) => {
             if (c.isMesh) c.receiveShadow = true;
@@ -887,20 +893,20 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
       if (darkMode) {
         fallbackGroundMat.color.setHex(0x060508);
-        roadMat.color.setHex(0x111115);
-        deckMat.color.setHex(0x1a1319);
-        pierMat.color.setHex(0x19151a);
+        roadMat.color.setHex(0x0e0e12);
+        apronMat.color.setHex(0x171218);
+        medianMat.color.setHex(0x262229);
         particleMat.color.setHex(0xf9c5d8);
         if (valleyTerrain) {
           valleyTerrain.traverse((c) => {
-            if (c.isMesh && c.material) c.material.color.setHex(0x08070a);
+            if (c.isMesh && c.material) c.material.color.setHex(0x0a080d);
           });
         }
       } else {
         fallbackGroundMat.color.setHex(0xe8dde2);
         roadMat.color.setHex(0x282328);
-        deckMat.color.setHex(0x3a2531);
-        pierMat.color.setHex(0x8e7c85);
+        apronMat.color.setHex(0xc8bac1);
+        medianMat.color.setHex(0x8e7c85);
         particleMat.color.setHex(0xc24e7c);
         if (valleyTerrain) {
           valleyTerrain.traverse((c) => {
@@ -952,12 +958,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const updateSkyAndLighting = (t, elapsed, darkMode) => {
       skyUniforms.uTime.value = elapsed;
 
-      // Scroll drives continuous time-of-day:
-      // 0.00 - 0.36: Crisp Morning -> Warm Afternoon
-      // 0.36 - 0.68: Golden Rose Sunset
-      // 0.68 - 1.00: Pitch-Black Starry Night
-      const sunsetMix = THREE.MathUtils.smoothstep(t, 0.22, 0.52);
-      const nightMix = THREE.MathUtils.smoothstep(t, 0.56, 0.86);
+      const sunsetMix = THREE.MathUtils.smoothstep(t, 0.36, 0.62);
+      const nightMix = THREE.MathUtils.smoothstep(t, 0.68, 0.92);
 
       if (darkMode) {
         skyUniforms.uTopColor.value
@@ -989,48 +991,47 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         scene.fog.color.copy(FOG_LIGHT_DAY).lerp(FOG_SUNSET, sunsetMix).lerp(FOG_NIGHT, nightMix);
       }
 
-      // Sun arcs across daytime sky cleanly into the sunset horizon
-      const sunElev = THREE.MathUtils.lerp(0.24, -0.14, THREE.MathUtils.smoothstep(t, 0.04, 0.78));
-      const sunAzim = THREE.MathUtils.lerp(0.52, -0.45, t);
+      const sunElev = THREE.MathUtils.lerp(0.28, -0.14, THREE.MathUtils.smoothstep(t, 0.08, 0.82));
+      const sunAzim = THREE.MathUtils.lerp(0.5, -0.45, t);
       skyUniforms.uSunDir.value.set(sunAzim, sunElev, -0.84).normalize();
       skyUniforms.uSunColor.value.copy(SUN_DAY_COL).lerp(SUN_SET_COL, sunsetMix);
       skyUniforms.uSunIntensity.value = (1.0 - nightMix) * (1.0 + sunsetMix * 0.45);
 
-      // Moon & stars rise cleanly as night settles
-      const moonElev = THREE.MathUtils.lerp(-0.18, 0.44, nightMix);
-      skyUniforms.uMoonDir.value.set(-0.42, moonElev, -0.82).normalize();
+      const moonElev = THREE.MathUtils.lerp(-0.18, 0.4, nightMix);
+      skyUniforms.uMoonDir.value.set(-0.38, moonElev, -0.82).normalize();
       skyUniforms.uMoonOpacity.value = nightMix;
       skyUniforms.uNightFactor.value = nightMix;
-      starMat.opacity = nightMix * 0.88;
+      starMat.opacity = nightMix * 0.9;
 
-      // Key light tracks celestial body
       keyLight.position.set(
-        skyUniforms.uSunDir.value.x * 32,
-        Math.max(8, skyUniforms.uSunDir.value.y * 36 + 10),
-        18
+        skyUniforms.uSunDir.value.x * 36,
+        Math.max(10, skyUniforms.uSunDir.value.y * 36 + 12),
+        22
       );
       keyLight.color.copy(KEY_DAY_COL).lerp(KEY_SET_COL, sunsetMix).lerp(KEY_NIGHT_COL, nightMix);
       keyLight.intensity = darkMode
-        ? THREE.MathUtils.lerp(2.2, 1.35, nightMix)
-        : THREE.MathUtils.lerp(2.5, 1.45, nightMix);
-      hemiLight.intensity = THREE.MathUtils.lerp(darkMode ? 0.95 : 1.2, 0.48, nightMix);
+        ? THREE.MathUtils.lerp(2.25, 1.3, nightMix)
+        : THREE.MathUtils.lerp(2.5, 1.4, nightMix);
+      hemiLight.intensity = THREE.MathUtils.lerp(darkMode ? 1.0 : 1.2, 0.48, nightMix);
       rimLight.intensity = THREE.MathUtils.lerp(1.05, 1.65, nightMix);
 
-      // Car beams, pavilion windows & streetlamps wake up cleanly from Sunset -> Night
       const glowLevel = Math.max(sunsetMix * 0.55, nightMix);
       if (campusGlassMat) {
-        campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.16, 1.05, glowLevel);
+        campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.2, 1.2, glowLevel);
+      }
+      if (algeriaPinGlowMat) {
+        algeriaPinGlowMat.emissiveIntensity = 1.8 + Math.sin(elapsed * 2.4) * 0.5;
       }
       cloudMat.color
         .copy(CLOUD_DAY_COL)
         .lerp(CLOUD_SUNSET_COL, sunsetMix)
         .lerp(CLOUD_NIGHT_COL, nightMix);
-      cloudMat.opacity = THREE.MathUtils.lerp(0.75, 0.32, nightMix);
-      headDecal.material.opacity = THREE.MathUtils.lerp(0.18, 0.86, glowLevel);
+      cloudMat.opacity = THREE.MathUtils.lerp(0.76, 0.28, nightMix);
+      headDecal.material.opacity = THREE.MathUtils.lerp(0.18, 0.88, glowLevel);
       tailDecal.material.opacity = THREE.MathUtils.lerp(0.2, 0.72, glowLevel);
-      headSpotLight.intensity = THREE.MathUtils.lerp(0.5, 3.2, glowLevel);
+      headSpotLight.intensity = THREE.MathUtils.lerp(0.45, 3.2, glowLevel);
       lampHaloSprites.forEach((sp) => {
-        sp.material.opacity = THREE.MathUtils.lerp(0.12, 0.82, glowLevel);
+        sp.material.opacity = THREE.MathUtils.lerp(0.1, 0.78, glowLevel);
       });
       lampPointLights.forEach((pl) => {
         pl.intensity = THREE.MathUtils.lerp(0.15, 1.35, glowLevel);
@@ -1050,12 +1051,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         smoothProgress = 0.35;
       } else {
         const desired = targetProgressRef.current;
-        smoothProgress += (desired - smoothProgress) * 0.11;
+        smoothProgress += (desired - smoothProgress) * 0.095;
       }
 
       const deltaP = smoothProgress - prevProgress;
       prevProgress = smoothProgress;
-      wheelAngle += deltaP * 115 + (prefersReducedMotion ? 0 : 0.015);
+      wheelAngle += deltaP * 145 + (prefersReducedMotion ? 0 : 0.02);
       wheelNodes.forEach((w) => {
         w.rotation.x = wheelAngle;
       });
@@ -1071,8 +1072,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const sideVec = new THREE.Vector3().crossVectors(up, tangent).normalize();
       const turnRate = tangent.x * nextTangent.z - tangent.z * nextTangent.x;
 
-      const carPos = basePt.clone().addScaledVector(sideVec, 0.55);
-      const lookTarget = baseLookPt.clone().addScaledVector(sideVec, 0.55);
+      // Fastback cruises in near Eastbound lane (-sideVec is unobstructed +Z highway side)
+      const carPos = basePt.clone().addScaledVector(sideVec, -1.18);
+      const lookTarget = baseLookPt.clone().addScaledVector(sideVec, -1.18);
 
       carRig.position.set(carPos.x, carPos.y, carPos.z);
       carRig.lookAt(lookTarget.x, lookTarget.y, lookTarget.z);
@@ -1084,50 +1086,62 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       carBodyPivot.position.y = prefersReducedMotion ? 0 : Math.sin(elapsed * 4.2) * 0.008;
 
       trafficRigs.forEach((item) => {
-        const tCur =
-          (1 + ((item.offsetT - (prefersReducedMotion ? 0 : elapsed * item.speed)) % 1)) % 1;
-        const safeT = Math.max(0.04, Math.min(0.96, tCur));
-        const tBack = Math.max(0.01, safeT - 0.02);
+        const rawT =
+          (1 + ((item.t + item.dir * (prefersReducedMotion ? 0 : elapsed * item.speed)) % 1)) % 1;
+        const safeT = Math.max(0.03, Math.min(0.97, rawT));
+        const targetStep = THREE.MathUtils.clamp(safeT + item.dir * 0.02, 0.01, 0.99);
         const ptA = routeCurve.getPointAt(safeT);
-        const ptB = routeCurve.getPointAt(tBack);
+        const ptB = routeCurve.getPointAt(targetStep);
         const tanA = routeCurve.getTangentAt(safeT).normalize();
         const sideA = new THREE.Vector3().crossVectors(up, tanA).normalize();
-        const lanePt = ptA.clone().addScaledVector(sideA, -0.58);
-        const laneTarget = ptB.clone().addScaledVector(sideA, -0.58);
+        const lanePt = ptA.clone().addScaledVector(sideA, item.lane);
+        const laneTarget = ptB.clone().addScaledVector(sideA, item.lane);
         item.rig.position.set(lanePt.x, lanePt.y, lanePt.z);
         item.rig.lookAt(laneTarget.x, laneTarget.y, laneTarget.z);
       });
 
+      // 4-Act Cinematic Camera Choreography across unobstructed +Z side of 72m Autoroute
+      const endCampusPt = routePoints[routePoints.length - 1];
+      const act1Pos = new THREE.Vector3(-29.2, compact ? 5.6 : 4.2, compact ? 13.6 : 11.4);
+      const act2Pos = carPos
+        .clone()
+        .addScaledVector(tangent, -7.2)
+        .addScaledVector(sideVec, -4.4)
+        .add(new THREE.Vector3(0, compact ? 2.9 : 2.15, 0));
+      const act3Pos = carPos
+        .clone()
+        .addScaledVector(sideVec, -7.8)
+        .addScaledVector(tangent, -0.6)
+        .add(new THREE.Vector3(0, compact ? 2.5 : 1.85, 0));
+      const act4Pos = new THREE.Vector3(
+        endCampusPt.x - 13.2,
+        compact ? 3.6 : 2.65,
+        endCampusPt.z + (compact ? 12.2 : 10.2)
+      );
+
+      const act1Target = new THREE.Vector3(-26.0, 1.35, -3.4);
+      const act2Target = carPos
+        .clone()
+        .lerp(lookTarget, 0.45)
+        .add(new THREE.Vector3(0, 1.05, 0));
+      const act3Target = carPos.clone().add(new THREE.Vector3(0, 1.25, 0));
+      const act4Target = new THREE.Vector3(endCampusPt.x - 5.2, 1.7, endCampusPt.z - 5.4);
+
       const desiredCamPos = new THREE.Vector3();
       const desiredLookAt = new THREE.Vector3();
 
-      const endCampusPt = routePoints[routePoints.length - 1];
-      const kf1 = new THREE.Vector3(-13.8, compact ? 3.5 : 2.35, compact ? 14.8 : 14.2);
-      const kf2 = carPos
-        .clone()
-        .addScaledVector(tangent, -5.4)
-        .addScaledVector(sideVec, 2.8)
-        .add(new THREE.Vector3(0, compact ? 2.6 : 1.95, 0));
-      const kf3 = carPos
-        .clone()
-        .addScaledVector(sideVec, 6.2)
-        .addScaledVector(tangent, 1.4)
-        .add(new THREE.Vector3(0, compact ? 2.4 : 1.85, 0));
-      const kf4 = new THREE.Vector3(
-        endCampusPt.x - 8.2,
-        compact ? 3.4 : 2.5,
-        endCampusPt.z + (compact ? 11.2 : 9.4)
-      );
-
       if (clampedT < 0.28) {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.05, 0.28);
-        desiredCamPos.lerpVectors(kf1, kf2, b);
-      } else if (clampedT < 0.62) {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.3, 0.62);
-        desiredCamPos.lerpVectors(kf2, kf3, b);
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.06, 0.28);
+        desiredCamPos.lerpVectors(act1Pos, act2Pos, b);
+        desiredLookAt.lerpVectors(act1Target, act2Target, b);
+      } else if (clampedT < 0.58) {
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.3, 0.58);
+        desiredCamPos.lerpVectors(act2Pos, act3Pos, b);
+        desiredLookAt.lerpVectors(act2Target, act3Target, b);
       } else {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.64, 0.92);
-        desiredCamPos.lerpVectors(kf3, kf4, b);
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.62, 0.88);
+        desiredCamPos.lerpVectors(act3Pos, act4Pos, b);
+        desiredLookAt.lerpVectors(act3Target, act4Target, b);
       }
 
       if (Math.abs(dragYaw) > 0.001) {
@@ -1135,25 +1149,17 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         rel.applyAxisAngle(up, dragYaw);
         desiredCamPos.copy(carPos.clone().add(rel));
       }
-      desiredCamPos.x += pointerX * 0.72;
-      desiredCamPos.y -= pointerY * 0.36;
+      desiredCamPos.x += pointerX * 0.68;
+      desiredCamPos.y -= pointerY * 0.34;
 
-      const heroLiftWeight = 1 - THREE.MathUtils.smoothstep(clampedT, 0.05, 0.32);
-      const heroSkyLift = compact ? 0.65 : THREE.MathUtils.lerp(0.85, 1.38, heroLiftWeight);
-      desiredLookAt.copy(carPos).lerp(lookTarget, 0.35);
-      if (!compact) {
-        desiredLookAt.x -= 0.85 * heroLiftWeight;
-      }
-      desiredLookAt.y += heroSkyLift;
-
-      camera.position.lerp(desiredCamPos, 0.11);
+      camera.position.lerp(desiredCamPos, 0.1);
       camera.lookAt(desiredLookAt);
 
       if (!prefersReducedMotion) {
-        particles.rotation.y = elapsed * 0.015;
-        starPoints.rotation.y = elapsed * 0.004;
+        particles.rotation.y = elapsed * 0.012;
+        starPoints.rotation.y = elapsed * 0.0035;
         cloudPuffs.forEach((cp) => {
-          cp.cluster.position.x = ((cp.baseX + elapsed * cp.speed + 35) % 70) - 35;
+          cp.cluster.position.x = ((cp.baseX + elapsed * cp.speed + 42) % 84) - 42;
         });
       }
 
@@ -1178,8 +1184,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      window.cancelAnimationFrame(rafId);
       container.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
       container.removeEventListener("pointermove", onPointerMove);
@@ -1188,29 +1194,42 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       headTex.dispose();
       tailTex.dispose();
       lampGlowTex.dispose();
+      starDotTex.dispose();
+      roadGeo.dispose();
+      apronGeo.dispose();
+      postGeo.dispose();
+      dashGeo.dispose();
+      fallbackGroundGeo.dispose();
+      particleGeo.dispose();
       starGeo.dispose();
-      starMat.dispose();
       puffGeo.dispose();
       cloudMat.dispose();
       renderer.dispose();
     };
   }, [compact]);
 
-  return (
-    <div className={`relative overflow-hidden ${className}`}>
-      {webglReady ? (
-        <div
-          ref={containerRef}
-          className="h-full w-full cursor-grab active:cursor-grabbing"
-          aria-label="Interactive 3D carpooling valley diorama"
-        />
-      ) : (
-        <div className="bg-architectural-grid flex h-full w-full flex-col items-center justify-center p-6 text-center">
-          <p className="font-heading text-base font-bold text-charcoal">
-            Inter-Municipality 3D Route Preview
+  if (!webglReady) {
+    return (
+      <div
+        className={`flex items-center justify-center bg-gradient-to-br from-[#0e0c12] to-[#000000] text-center text-white ${className}`}
+      >
+        <div className="max-w-md px-6 py-12">
+          <p className="font-mono text-xs uppercase tracking-widest text-campus">
+            Autoroute Est-Ouest · Algeria
+          </p>
+          <p className="mt-3 font-heading text-2xl font-bold">
+            Interactive 3D Corridor Ready in Supported Browsers
           </p>
         </div>
-      )}
-    </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className={`cursor-grab select-none active:cursor-grabbing ${className}`}
+      aria-label="Interactive 3D Autoroute Est-Ouest and Algeria university corridor"
+    />
   );
 }
