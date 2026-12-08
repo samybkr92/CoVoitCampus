@@ -25,10 +25,10 @@ import Scroll3DScene from "../components/Scroll3DScene";
 import { useAuth } from "../context/AuthContext";
 
 const SCENARIO_ACTS = [
-  { id: "dawn", label: "01 · Dawn", progress: 0.08, icon: Sun },
-  { id: "autoroute", label: "02 · Autoroute", progress: 0.34, icon: Car },
-  { id: "sunset", label: "03 · Sunset", progress: 0.62, icon: Sunrise },
-  { id: "night", label: "04 · Campus Night", progress: 0.88, icon: Moon },
+  { id: "night", label: "01 · Night", progress: 0.08, icon: Moon },
+  { id: "sunset", label: "02 · Sunset", progress: 0.36, icon: Sunrise },
+  { id: "dawn", label: "03 · Dawn", progress: 0.64, icon: Sun },
+  { id: "highway", label: "04 · Horizon", progress: 0.9, icon: Car },
 ];
 
 const TIMELINE_STEPS = [
@@ -162,7 +162,7 @@ export function LandingPage() {
   const [destination, setDestination] = useState("");
   const [date, setDate] = useState("");
   const [scrollProgress, setScrollProgress] = useState(0.08);
-  const [activeAct, setActiveAct] = useState("dawn");
+  const [activeAct, setActiveAct] = useState("night");
   const [featuredRides, setFeaturedRides] = useState([]);
   const [loadingRides, setLoadingRides] = useState(true);
 
@@ -200,10 +200,10 @@ export function LandingPage() {
       const mapped = Number((0.05 + ratio * 0.9).toFixed(4));
       setScrollProgress(mapped);
 
-      if (mapped < 0.24) setActiveAct("dawn");
-      else if (mapped < 0.5) setActiveAct("autoroute");
-      else if (mapped < 0.76) setActiveAct("sunset");
-      else setActiveAct("night");
+      if (mapped < 0.24) setActiveAct("night");
+      else if (mapped < 0.5) setActiveAct("sunset");
+      else if (mapped < 0.76) setActiveAct("dawn");
+      else setActiveAct("highway");
     };
 
     const onScroll = () => {
@@ -266,14 +266,7 @@ export function LandingPage() {
           <div className="absolute inset-0 z-0">
             <Scroll3DScene scrollProgress={scrollProgress} className="h-full w-full" />
             <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-44"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.14) 65%, rgba(0,0,0,0) 100%)",
-              }}
-            />
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-40"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-36"
               style={{
                 background:
                   "linear-gradient(0deg, #000000 0%, rgba(0,0,0,0.68) 45%, rgba(0,0,0,0) 100%)",
@@ -281,26 +274,8 @@ export function LandingPage() {
             />
           </div>
 
-          {/* Proper Centralized Hero Title in Unobstructed Upper Sky */}
-          <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pt-6 text-center sm:px-6 sm:pt-8">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 backdrop-blur-md">
-              <Compass className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white/90">
-                Algeria · University Carpooling
-              </span>
-            </div>
-
-            <h1 className="font-display text-3xl font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-[3.4rem]">
-              Share the Road <span className="text-forest">Across Algeria.</span>
-            </h1>
-
-            <p className="mx-auto mt-2.5 max-w-lg text-xs leading-relaxed text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-sm">
-              Verified student carpools from your Wilaya to campus along the Autoroute Est-Ouest.
-            </p>
-          </div>
-
-          {/* Open Middle Viewport Showcasing Ground Autoroute, Palms, Coupe & Coastal Horizon */}
-          <div className="min-h-[210px] flex-1 sm:min-h-[280px]" />
+          {/* Unobstructed full-bleed viewport showcasing Crescent Moon, Stars, Giant COVOITCAMPUS behind Palms/Pavilion & Autoroute */}
+          <div className="min-h-[420px] flex-1 sm:min-h-[500px]" />
 
           {/* Bottom Clean DiarCare Floating HUD Strip */}
           <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pb-6 sm:px-6 sm:pb-8">

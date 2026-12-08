@@ -69,17 +69,17 @@ function createFallbackFastback() {
   return car;
 }
 
-const SKY_DAY_TOP = new THREE.Color(0x285ba3);
-const SKY_DAY_MID = new THREE.Color(0x649bd4);
-const SKY_DAY_HORIZON = new THREE.Color(0xf9d6e4);
+const SKY_DAY_TOP = new THREE.Color(0x182442);
+const SKY_DAY_MID = new THREE.Color(0x6c5988);
+const SKY_DAY_HORIZON = new THREE.Color(0xf8bfd3);
 
-const SKY_SUNSET_TOP = new THREE.Color(0x140812);
-const SKY_SUNSET_MID = new THREE.Color(0x702242);
-const SKY_SUNSET_HORIZON = new THREE.Color(0xf99ab4);
+const SKY_SUNSET_TOP = new THREE.Color(0x0c040b);
+const SKY_SUNSET_MID = new THREE.Color(0x691e3c);
+const SKY_SUNSET_HORIZON = new THREE.Color(0xf59eb8);
 
 const SKY_NIGHT_TOP = new THREE.Color(0x000000);
-const SKY_NIGHT_MID = new THREE.Color(0x030206);
-const SKY_NIGHT_HORIZON = new THREE.Color(0x180a14);
+const SKY_NIGHT_MID = new THREE.Color(0x020104);
+const SKY_NIGHT_HORIZON = new THREE.Color(0x10050c);
 
 const LIGHT_SKY_DAY_TOP = new THREE.Color(0x6995cb);
 const LIGHT_SKY_DAY_HORIZON = new THREE.Color(0xfde8ef);
@@ -235,11 +235,20 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
             float sunCore = smoothstep(0.9968, 0.9993, sunDot) * 1.35 * uSunIntensity;
             sky += uSunColor * (sunHalo + sunCore);
 
-            // Moon glow & disc during starry night
-            float moonDot = max(dot(dir, normalize(uMoonDir)), 0.0);
-            float moonGlow = pow(moonDot, 44.0) * 0.36 * uMoonOpacity;
-            float moonDisc = smoothstep(0.9984, 0.9995, moonDot) * 1.15 * uMoonOpacity;
-            sky += vec3(0.98, 0.86, 0.92) * (moonGlow + moonDisc);
+            // Crisp geometric Crescent Moon + subtle atmospheric halo during night/twilight
+            float moonDot = dot(dir, normalize(uMoonDir));
+            float moonFront = step(0.0, moonDot);
+            vec3 mCenter = normalize(uMoonDir);
+            vec3 mWorldUp = abs(mCenter.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+            vec3 mRight = normalize(cross(mWorldUp, mCenter));
+            vec3 mUp = cross(mCenter, mRight);
+            float mdx = dot(dir, mRight);
+            float mdy = dot(dir, mUp);
+            float outerDisc = (1.0 - smoothstep(0.0355, 0.0385, length(vec2(mdx, mdy)))) * moonFront;
+            float innerMask = 1.0 - smoothstep(0.0315, 0.0345, length(vec2(mdx - 0.0155, mdy - 0.0125)));
+            float moonCrescent = clamp(outerDisc - innerMask, 0.0, 1.0) * uMoonOpacity;
+            float moonGlow = pow(max(moonDot, 0.0), 64.0) * 0.22 * uMoonOpacity;
+            sky += vec3(0.99, 0.90, 0.94) * (moonCrescent * 1.38 + moonGlow);
 
             gl_FragColor = vec4(sky, 1.0);
             #include <tonemapping_fragment>
@@ -267,7 +276,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const starMat = new THREE.PointsMaterial({
       color: 0xffffff,
       map: starDotTex,
-      size: 0.72,
+      size: 0.95,
       transparent: true,
       opacity: 0.0,
       blending: THREE.AdditiveBlending,
@@ -543,9 +552,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     particleGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
     const particleMat = new THREE.PointsMaterial({
       color: 0xf9c5d8,
-      size: 0.08,
+      map: starDotTex,
+      size: 0.14,
       transparent: true,
       opacity: 0.38,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
@@ -623,10 +635,29 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       });
     };
 
+    const texLoader = new THREE.TextureLoader();
+    const wordmarkTex = texLoader.load("/textures/hero_wordmark.png?v=2");
+    wordmarkTex.colorSpace = THREE.SRGBColorSpace;
+    wordmarkTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const wordmarkGeo = new THREE.PlaneGeometry(29.0, 5.8);
+    const wordmarkMat = new THREE.MeshBasicMaterial({
+      map: wordmarkTex,
+      transparent: true,
+      opacity: 0.98,
+      depthWrite: false,
+      depthTest: true,
+      fog: false,
+    });
+    const wordmarkMesh = new THREE.Mesh(wordmarkGeo, wordmarkMat);
+    wordmarkMesh.position.set(-25.0, compact ? 5.05 : 4.75, -10.5);
+    let currentViewW = width;
+    let currentViewH = height;
+    scene.add(wordmarkMesh);
+
     const loader = new GLTFLoader();
     let disposed = false;
     loader.load(
-      "/models/covoit_route.glb?v=7",
+      "/models/covoit_route.glb?v=8",
       (gltf) => {
         if (disposed) return;
         const root = gltf.scene;
@@ -678,12 +709,11 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Act IV Destination: Modernist Algerian Campus Arrival Pavilion + Palms
+        // Hero Horizon Landmark: Modernist Algerian Campus Pavilion anchored behind Opening Hero corridor
         if (campusNode) {
           campusBeacon = campusNode;
-          const endPt = routePoints[routePoints.length - 1];
-          campusBeacon.position.set(endPt.x - 5.4, 0.02, endPt.z - 8.2);
-          campusBeacon.rotation.y = -0.18;
+          campusBeacon.position.set(-24.8, 0.02, -7.8);
+          campusBeacon.rotation.y = 0.04;
           campusBeacon.scale.setScalar(1.18);
           tuneMatteEnv(campusBeacon, 0.3);
           campusBeacon.traverse((c) => {
@@ -707,9 +737,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           scene.add(campusBeacon);
         }
 
-        // Twin-arm Autoroute median mast lights spaced smoothly down center barrier
+        // Twin-arm Autoroute median mast lights flanking pavilion cleanly without blocking center facade
         if (lampNode) {
-          [0.14, 0.28, 0.42, 0.56, 0.7, 0.84, 0.96].forEach((t, idx) => {
+          [0.06, 0.24, 0.39, 0.54, 0.69, 0.84, 0.96].forEach((t, idx) => {
             const pt = routeCurve.getPointAt(t);
             const tan = routeCurve.getTangentAt(t).normalize();
             const lampClone = lampNode.clone();
@@ -750,16 +780,16 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Sleek Mediterranean palms & tall dark cypress spires framing the corridor cleanly
+        // Sleek Mediterranean palms & tall dark cypress spires framing the pavilion & COVOITCAMPUS letters in front (z > -10.5)
         const speciesTemplates = [cypressNode, palmNode].filter(Boolean);
         if (speciesTemplates.length > 0) {
           const treePlacements = [
-            [-32.5, -6.2, 1.12, 1, 0.4],
-            [-28.8, -8.4, 1.24, 0, 0.9],
-            [-23.2, -6.6, 1.18, 1, 1.3],
-            [-18.6, -7.5, 1.15, 0, 2.2],
-            [-14.4, -8.2, 1.22, 0, 1.4],
-            [-10.2, -6.4, 1.16, 1, 0.6],
+            [-32.2, -6.2, 1.34, 1, 0.4],
+            [-29.0, -7.6, 1.26, 0, 0.9],
+            [-19.0, -7.2, 1.26, 0, 1.3],
+            [-17.2, -6.2, 1.34, 1, 2.2],
+            [-13.4, -8.2, 1.22, 0, 1.4],
+            [-9.6, -6.4, 1.16, 1, 0.6],
             [-6.4, -7.8, 1.28, 0, 2.0],
             [-2.2, -6.9, 1.18, 0, 1.1],
             [2.4, -6.8, 1.22, 1, 1.8],
@@ -767,11 +797,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
             [10.2, -7.0, 1.15, 0, 2.4],
             [14.8, -6.4, 1.22, 1, 0.7],
             [19.2, -8.4, 1.3, 0, 1.7],
-            // Coastal Campus Pavilion framing matching DiarCare silhouette aesthetic
-            [22.2, -6.8, 1.22, 1, 0.3],
-            [24.4, -9.8, 1.2, 0, 2.1],
-            [34.8, -7.0, 1.28, 1, 1.5],
-            [36.8, -9.6, 1.22, 0, 0.8],
+            [22.4, -6.8, 1.22, 1, 0.3],
+            [25.2, -9.2, 1.2, 0, 2.1],
+            [33.8, -7.0, 1.28, 1, 1.5],
+            [36.8, -9.4, 1.22, 0, 0.8],
           ];
           treePlacements.forEach(([tx, tz, sc, speciesIdx, rotY]) => {
             const tmpl = speciesTemplates[speciesIdx % speciesTemplates.length];
@@ -905,8 +934,17 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const updateSkyAndLighting = (t, elapsed, darkMode) => {
       skyUniforms.uTime.value = elapsed;
 
-      const sunsetMix = THREE.MathUtils.smoothstep(t, 0.36, 0.62);
-      const nightMix = THREE.MathUtils.smoothstep(t, 0.68, 0.92);
+      const nightOpening = 1.0 - THREE.MathUtils.smoothstep(t, 0.14, 0.34);
+      const sunsetMix =
+        THREE.MathUtils.smoothstep(t, 0.16, 0.36) *
+        (1.0 - THREE.MathUtils.smoothstep(t, 0.42, 0.6));
+      const dawnMix =
+        THREE.MathUtils.smoothstep(t, 0.44, 0.64) *
+        (1.0 - THREE.MathUtils.smoothstep(t, 0.72, 0.88));
+      const horizonNight = THREE.MathUtils.smoothstep(t, 0.74, 0.92);
+      const nightMix = Math.max(nightOpening, horizonNight * 0.88);
+      const dayBlend = THREE.MathUtils.clamp(1.0 - sunsetMix - nightMix, 0.0, 1.0);
+      const warmGlow = Math.max(sunsetMix, dawnMix * 0.45);
 
       if (darkMode) {
         skyUniforms.uTopColor.value
@@ -921,34 +959,40 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           .copy(SKY_DAY_HORIZON)
           .lerp(SKY_SUNSET_HORIZON, sunsetMix)
           .lerp(SKY_NIGHT_HORIZON, nightMix);
-        scene.fog.color.copy(FOG_DAY).lerp(FOG_SUNSET, sunsetMix).lerp(FOG_NIGHT, nightMix);
+        scene.fog.color.copy(FOG_DAY).lerp(FOG_SUNSET, warmGlow).lerp(FOG_NIGHT, nightMix);
       } else {
         skyUniforms.uTopColor.value
           .copy(LIGHT_SKY_DAY_TOP)
-          .lerp(SKY_SUNSET_TOP, sunsetMix * 0.85)
+          .lerp(SKY_SUNSET_TOP, sunsetMix * 0.9)
           .lerp(SKY_NIGHT_TOP, nightMix);
         skyUniforms.uMidColor.value
           .copy(SKY_DAY_MID)
-          .lerp(SKY_SUNSET_MID, sunsetMix * 0.9)
+          .lerp(SKY_SUNSET_MID, sunsetMix * 0.92)
           .lerp(SKY_NIGHT_MID, nightMix);
         skyUniforms.uHorizonColor.value
           .copy(LIGHT_SKY_DAY_HORIZON)
           .lerp(SKY_SUNSET_HORIZON, sunsetMix)
           .lerp(SKY_NIGHT_HORIZON, nightMix);
-        scene.fog.color.copy(FOG_LIGHT_DAY).lerp(FOG_SUNSET, sunsetMix).lerp(FOG_NIGHT, nightMix);
+        scene.fog.color.copy(FOG_LIGHT_DAY).lerp(FOG_SUNSET, warmGlow).lerp(FOG_NIGHT, nightMix);
       }
 
-      const sunElev = THREE.MathUtils.lerp(0.26, -0.14, THREE.MathUtils.smoothstep(t, 0.08, 0.82));
-      const sunAzim = THREE.MathUtils.lerp(0.72, -0.58, t);
-      skyUniforms.uSunDir.value.set(sunAzim, sunElev, -0.84).normalize();
-      skyUniforms.uSunColor.value.copy(SUN_DAY_COL).lerp(SUN_SET_COL, sunsetMix);
-      skyUniforms.uSunIntensity.value = (1.0 - nightMix) * (1.0 + sunsetMix * 0.45);
+      const sunElev = THREE.MathUtils.lerp(0.02, 0.24, dawnMix) - nightMix * 0.22;
+      const sunAzim = THREE.MathUtils.lerp(-0.46, 0.42, t);
+      skyUniforms.uSunDir.value.set(sunAzim, sunElev, -0.86).normalize();
+      skyUniforms.uSunColor.value.copy(SUN_SET_COL).lerp(SUN_DAY_COL, dayBlend);
+      skyUniforms.uSunIntensity.value = (1.0 - nightMix) * (0.95 + sunsetMix * 0.55);
 
-      const moonElev = THREE.MathUtils.lerp(-0.18, 0.4, nightMix);
-      skyUniforms.uMoonDir.value.set(-0.38, moonElev, -0.82).normalize();
+      const isPortraitView = currentViewW / Math.max(currentViewH, 1) < 0.85;
+      skyUniforms.uMoonDir.value
+        .set(
+          isPortraitView ? 0.045 : 0.27,
+          THREE.MathUtils.lerp(0.24, isPortraitView ? 0.26 : 0.33, nightOpening),
+          -0.88
+        )
+        .normalize();
       skyUniforms.uMoonOpacity.value = nightMix;
       skyUniforms.uNightFactor.value = nightMix;
-      starMat.opacity = nightMix * 0.9;
+      starMat.opacity = Math.max(nightMix, sunsetMix * 0.26);
 
       keyLight.position.set(
         skyUniforms.uSunDir.value.x * 36,
@@ -957,20 +1001,20 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       );
       keyLight.color.copy(KEY_DAY_COL).lerp(KEY_SET_COL, sunsetMix).lerp(KEY_NIGHT_COL, nightMix);
       keyLight.intensity = darkMode
-        ? THREE.MathUtils.lerp(2.25, 1.3, nightMix)
+        ? THREE.MathUtils.lerp(2.25, 1.35, nightMix)
         : THREE.MathUtils.lerp(2.5, 1.4, nightMix);
-      hemiLight.intensity = THREE.MathUtils.lerp(darkMode ? 1.0 : 1.2, 0.48, nightMix);
-      rimLight.intensity = THREE.MathUtils.lerp(1.05, 1.65, nightMix);
+      hemiLight.intensity = THREE.MathUtils.lerp(darkMode ? 1.0 : 1.2, 0.44, nightMix);
+      rimLight.intensity = THREE.MathUtils.lerp(1.05, 1.72, nightMix);
 
-      const glowLevel = Math.max(sunsetMix * 0.55, nightMix);
+      const glowLevel = Math.max(sunsetMix * 0.65, nightMix);
       if (campusGlassMat) {
-        campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.2, 1.2, glowLevel);
+        campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.22, 1.35, glowLevel);
       }
       cloudMat.color
         .copy(CLOUD_DAY_COL)
         .lerp(CLOUD_SUNSET_COL, sunsetMix)
         .lerp(CLOUD_NIGHT_COL, nightMix);
-      cloudMat.opacity = THREE.MathUtils.lerp(0.76, 0.28, nightMix);
+      cloudMat.opacity = THREE.MathUtils.lerp(0.64, 0.0, Math.min(1.0, nightMix * 1.2));
       headDecal.material.opacity = THREE.MathUtils.lerp(0.18, 0.88, glowLevel);
       tailDecal.material.opacity = THREE.MathUtils.lerp(0.2, 0.72, glowLevel);
       headSpotLight.intensity = THREE.MathUtils.lerp(0.45, 3.2, glowLevel);
@@ -1044,50 +1088,56 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         item.rig.lookAt(laneTarget.x, laneTarget.y, laneTarget.z);
       });
 
-      // 4-Act Panoramic Autoroute Camera Framing (drops palm & horizon silhouettes cleanly below hero title)
+      // 4-Act Panoramic Autoroute Camera Framing:
+      // Act I opens straight onto the illuminated Campus Pavilion, Cypress/Palms, Crescent Moon & massive COVOITCAMPUS behind foliage
+      const isNarrow = currentViewW < 768;
       const endCampusPt = routePoints[routePoints.length - 1];
-      const act1Pos = new THREE.Vector3(-31.2, compact ? 3.5 : 2.55, compact ? 13.8 : 11.8);
+      const act1Pos = new THREE.Vector3(
+        isNarrow ? -25.4 : -26.2,
+        isNarrow ? 3.1 : 2.6,
+        isNarrow ? 19.8 : 13.4
+      );
       const act2Pos = carPos
         .clone()
-        .addScaledVector(tangent, -7.6)
-        .addScaledVector(sideVec, -4.4)
-        .add(new THREE.Vector3(0, compact ? 2.9 : 2.25, 0));
+        .addScaledVector(tangent, -7.8)
+        .addScaledVector(sideVec, -4.6)
+        .add(new THREE.Vector3(0, isNarrow ? 2.9 : 2.3, 0));
       const act3Pos = carPos
         .clone()
-        .addScaledVector(sideVec, -8.4)
+        .addScaledVector(sideVec, -8.8)
         .addScaledVector(tangent, -0.5)
-        .add(new THREE.Vector3(0, compact ? 2.5 : 1.9, 0));
+        .add(new THREE.Vector3(0, isNarrow ? 2.6 : 2.0, 0));
       const act4Pos = new THREE.Vector3(
-        endCampusPt.x - 13.6,
-        compact ? 3.4 : 2.5,
-        endCampusPt.z + (compact ? 12.2 : 10.6)
+        endCampusPt.x - 19.5,
+        isNarrow ? 3.5 : 2.85,
+        endCampusPt.z + (isNarrow ? 14.5 : 11.4)
       );
 
-      const act1Target = carPos.clone().add(new THREE.Vector3(3.6, compact ? 1.4 : 1.72, -2.4));
+      const act1Target = new THREE.Vector3(-25.0, isNarrow ? 2.95 : 3.25, -7.8);
       const act2Target = carPos
         .clone()
         .lerp(lookTarget, 0.48)
-        .add(new THREE.Vector3(0, compact ? 1.25 : 1.6, 0));
-      const act3Target = carPos.clone().add(new THREE.Vector3(0, compact ? 1.2 : 1.65, 0));
+        .add(new THREE.Vector3(0, isNarrow ? 1.45 : 1.85, -1.4));
+      const act3Target = carPos.clone().add(new THREE.Vector3(0, isNarrow ? 1.4 : 1.85, -1.6));
       const act4Target = new THREE.Vector3(
-        endCampusPt.x - 5.2,
-        compact ? 1.55 : 1.95,
-        endCampusPt.z - 5.4
+        endCampusPt.x - 10.5,
+        isNarrow ? 2.1 : 2.4,
+        endCampusPt.z - 3.8
       );
 
       const desiredCamPos = new THREE.Vector3();
       const desiredLookAt = new THREE.Vector3();
 
-      if (clampedT < 0.28) {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.06, 0.28);
+      if (clampedT < 0.32) {
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.14, 0.32);
         desiredCamPos.lerpVectors(act1Pos, act2Pos, b);
         desiredLookAt.lerpVectors(act1Target, act2Target, b);
-      } else if (clampedT < 0.58) {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.3, 0.58);
+      } else if (clampedT < 0.6) {
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.36, 0.6);
         desiredCamPos.lerpVectors(act2Pos, act3Pos, b);
         desiredLookAt.lerpVectors(act2Target, act3Target, b);
       } else {
-        const b = THREE.MathUtils.smoothstep(clampedT, 0.62, 0.88);
+        const b = THREE.MathUtils.smoothstep(clampedT, 0.66, 0.9);
         desiredCamPos.lerpVectors(act3Pos, act4Pos, b);
         desiredLookAt.lerpVectors(act3Target, act4Target, b);
       }
@@ -1102,6 +1152,33 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
       camera.position.lerp(desiredCamPos, 0.1);
       camera.lookAt(desiredLookAt);
+
+      const actMove = THREE.MathUtils.smoothstep(clampedT, 0.14, 0.36);
+      const wordmarkTargetX = THREE.MathUtils.lerp(-25.0, desiredLookAt.x, actMove);
+      const wordmarkTargetZ = THREE.MathUtils.lerp(-10.5, desiredLookAt.z - 12.0, actMove);
+      const distZ = Math.max(8, camera.position.z - wordmarkTargetZ);
+      const visH = 2 * distZ * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const visW = visH * (currentViewW / Math.max(currentViewH, 1));
+      const targetScale = THREE.MathUtils.clamp((visW * 0.95) / (29.0 * 0.88), 0.32, 1.06);
+      const baseWordmarkY = isNarrow ? 6.1 : 4.75;
+
+      wordmarkMesh.scale.setScalar(targetScale);
+      wordmarkMesh.position.x = THREE.MathUtils.lerp(
+        wordmarkMesh.position.x,
+        wordmarkTargetX,
+        0.24
+      );
+      wordmarkMesh.position.z = THREE.MathUtils.lerp(
+        wordmarkMesh.position.z,
+        wordmarkTargetZ,
+        0.24
+      );
+      wordmarkMesh.position.y = THREE.MathUtils.lerp(baseWordmarkY, 3.85, actMove);
+      wordmarkMat.opacity = THREE.MathUtils.lerp(
+        0.98,
+        0.78,
+        actMove * (1.0 - THREE.MathUtils.smoothstep(clampedT, 0.72, 0.92) * 0.35)
+      );
 
       if (!prefersReducedMotion) {
         particles.rotation.y = elapsed * 0.012;
@@ -1123,6 +1200,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       if (disposed || !container) return;
       const w = Math.max(container.clientWidth, 260);
       const h = Math.max(container.clientHeight, 220);
+      currentViewW = w;
+      currentViewH = h;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -1137,6 +1216,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       container.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
       container.removeEventListener("pointermove", onPointerMove);
+      wordmarkGeo.dispose();
+      wordmarkMat.dispose();
+      wordmarkTex.dispose();
       if (envTex) envTex.dispose();
       contactShadowTex.dispose();
       headTex.dispose();
