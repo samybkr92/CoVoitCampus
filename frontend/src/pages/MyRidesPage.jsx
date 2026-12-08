@@ -121,8 +121,7 @@ export function MyRidesPage() {
   );
   const cancelledRides = rides.filter((r) => r.status === "CANCELLED");
 
-  const visibleRides =
-    tab === "upcoming" ? upcomingRides : tab === "completed" ? completedRides : cancelledRides;
+  const historyRides = tab === "cancelled" ? cancelledRides : completedRides;
 
   const openSeatsTotal = upcomingRides.reduce((acc, r) => acc + Number(r.available_seats || 0), 0);
   const pendingRequestsTotal = upcomingRides.reduce(
@@ -135,28 +134,19 @@ export function MyRidesPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
-      {/* Header Row (Exact Screenshot 1 Dashboard Title & Subtitle) */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-heading text-[26px] font-bold tracking-[-0.025em] text-white sm:text-[28px]">
-            Dashboard
-          </h1>
-          <p className="mt-1 text-[13px] text-[#7E7E87]">
-            Here is what awaits your corridor departures and incoming seat requests.
-          </p>
-        </div>
-        <Link
-          to="/publish"
-          className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-black hover:bg-[#FCE0EB]"
-        >
-          <PlusCircle className="h-4 w-4" aria-hidden="true" />
-          Publish a ride
-        </Link>
+    <div className="mx-auto max-w-6xl px-6 py-8 lg:px-8">
+      {/* Header Row — Exact DiarCare Clean Wide Display Title + 1-line Subtitle */}
+      <div>
+        <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+          Dashboard
+        </h1>
+        <p className="mt-1 text-sm text-white/45">
+          Here is what awaits your corridor departures and incoming seat requests.
+        </p>
       </div>
 
-      {/* 4 KPI Stat Cards (Exact Screenshot 1 Proportions & Airy Spacing) */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* 4 KPI Stat Cards (Exact DiarCare #0E0E0E Rounded-3XL + Borderless Icon Chip + Wide Digit) */}
+      <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           { label: "Pending requests", value: pendingRequestsTotal, Icon: Inbox },
           { label: "Upcoming trips", value: upcomingRides.length, Icon: Car },
@@ -164,55 +154,43 @@ export function MyRidesPage() {
           { label: "Confirmed seats", value: acceptedSeatsTotal, Icon: Check },
         ].map(({ label, value, Icon }) => (
           <div key={label} className="window-shell p-5">
-            <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-[#8E8E97]">
+            <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-white/60">
               <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
             </span>
-            <p className="mt-7 font-heading text-[30px] font-bold leading-none tracking-tight text-white">
+            <p className="font-wide mt-7 text-[28px] font-semibold leading-none text-white">
               {loading ? "–" : value}
             </p>
-            <p className="mt-1.5 text-[12px] text-[#787882]">{label}</p>
+            <p className="mt-2 text-xs text-white/45">{label}</p>
           </div>
         ))}
       </div>
 
-      {/* Asymmetric 2-Column Bento Workspace (Exact Screenshot 1 Split) */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1.58fr_1fr] lg:items-start">
+      {/* Asymmetric 2-Column Bento Workspace (Exact DiarCare 2 Left Windows + 2 Right Windows) */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.62fr_1fr] lg:items-start">
         <div className="min-w-0 space-y-5">
-          <div className="window-shell p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-heading text-sm font-semibold text-white">Upcoming departures</h2>
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  { key: "upcoming", label: `Upcoming (${upcomingRides.length})` },
-                  { key: "completed", label: `Past (${completedRides.length})` },
-                  { key: "cancelled", label: `Cancelled (${cancelledRides.length})` },
-                ].map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => setTab(item.key)}
-                    className={`min-h-[30px] rounded-full px-3 text-[11.5px] font-medium transition-colors ${
-                      tab === item.key
-                        ? "border border-white/[0.1] bg-[#17171B] text-white"
-                        : "text-[#7E7E87] hover:text-white"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+          {/* Window 1: Upcoming departures (matches Nouvelles demandes) */}
+          <div className="window-shell p-6">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-medium text-white">Upcoming departures</h2>
+              <Link
+                to="/explore"
+                className="inline-flex items-center gap-1.5 text-xs text-white/50 transition-colors hover:text-[#F8C2D6]"
+              >
+                <span>All corridor trips</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
 
             {loading ? (
               <div className="space-y-3" aria-busy="true">
                 {[1, 2].map((n) => (
-                  <div key={n} className="window-row h-32 animate-pulse" />
+                  <div key={n} className="window-row h-28 animate-pulse" />
                 ))}
               </div>
             ) : error ? (
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-[14px] border border-danger/35 bg-danger-soft p-5 text-sm"
+                className="flex items-start gap-3 rounded-2xl border border-danger/35 bg-danger-soft p-5 text-sm"
               >
                 <AlertCircle className="mt-0.5 h-5 w-5 text-danger" aria-hidden="true" />
                 <div>
@@ -220,31 +198,19 @@ export function MyRidesPage() {
                   <p className="mt-0.5 text-muted">{error}</p>
                 </div>
               </div>
-            ) : visibleRides.length === 0 ? (
+            ) : upcomingRides.length === 0 ? (
               <div className="window-dashed flex flex-col items-center justify-center px-6 py-12 text-center">
-                <span className="window-icon-badge inline-flex h-10 w-10 items-center justify-center text-[#787882]">
+                <span className="window-icon-badge inline-flex h-10 w-10 items-center justify-center text-white/45">
                   <Inbox className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
-                <p className="mt-3 font-heading text-sm font-semibold text-white">
-                  No {tab} trips yet
+                <p className="mt-3 text-sm font-medium text-white">No upcoming trips</p>
+                <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/40">
+                  Publish a commute route from the sidebar when you are ready to accept seats.
                 </p>
-                <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#73737C]">
-                  {tab === "upcoming"
-                    ? "Publish your commute corridor to start accepting fellow students."
-                    : "Trips in this status will appear here automatically."}
-                </p>
-                {tab === "upcoming" && (
-                  <Link
-                    to="/publish"
-                    className="btn-press mt-4 inline-flex min-h-[36px] items-center rounded-full bg-[#F8C2D6] px-4 text-xs font-semibold text-black hover:bg-[#FCE0EB]"
-                  >
-                    Publish a ride
-                  </Link>
-                )}
               </div>
             ) : (
               <div className="space-y-3">
-                {visibleRides.map((ride) => {
+                {upcomingRides.map((ride) => {
                   const dt = formatRideDateTime(ride.departure_at);
                   const isExpanded = expandedRideId === ride.id;
                   const rideBookings = bookingsByRide[ride.id] || [];
@@ -416,91 +382,147 @@ export function MyRidesPage() {
               </div>
             )}
           </div>
+
+          {/* Window 2: Completed & past trips (matches Dossiers papiers ouverts) */}
+          <div className="window-shell p-6">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-medium text-white">Completed &amp; past trips</h2>
+              <div className="flex items-center gap-2 text-xs text-white/45">
+                <button
+                  type="button"
+                  onClick={() => setTab("completed")}
+                  className={tab === "completed" ? "text-[#F8C2D6]" : "hover:text-white"}
+                >
+                  Past ({completedRides.length})
+                </button>
+                <span>&middot;</span>
+                <button
+                  type="button"
+                  onClick={() => setTab("cancelled")}
+                  className={tab === "cancelled" ? "text-[#F8C2D6]" : "hover:text-white"}
+                >
+                  Cancelled ({cancelledRides.length})
+                </button>
+              </div>
+            </div>
+
+            {historyRides.length === 0 ? (
+              <div className="window-dashed flex flex-col items-center justify-center px-6 py-12 text-center">
+                <span className="window-icon-badge inline-flex h-10 w-10 items-center justify-center text-white/45">
+                  <Car className="h-[18px] w-[18px]" aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-sm font-medium text-white">No archived trips</p>
+                <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/40">
+                  Completed or cancelled student carpools are stored here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {historyRides.slice(0, 3).map((ride) => (
+                  <div
+                    key={ride.id}
+                    className="window-row flex items-center justify-between px-4 py-3 text-xs"
+                  >
+                    <div>
+                      <p className="font-medium text-white">
+                        {ride.departure_location} → {ride.destination_campus}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-white/45">
+                        {formatRideDateTime(ride.departure_at).full}
+                      </p>
+                    </div>
+                    <RideStatusBadge status={ride.status} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Right Side Bento Stack (Exact Screenshot 1 "À faire" + "Prochains rendez-vous") */}
+        {/* Right Side Bento Stack (Exact DiarCare "À faire" + "Prochains rendez-vous") */}
         <aside className="min-w-0 space-y-5">
-          <div className="window-shell p-5">
-            <h2 className="font-heading text-sm font-semibold text-white">Action queue</h2>
+          <div className="window-shell p-6">
+            <h2 className="text-sm font-medium text-white">Action queue</h2>
             <div className="mt-4 space-y-2.5">
-              <div className="window-row flex items-center justify-between px-3.5 py-3 text-xs">
+              <div className="window-row flex items-center justify-between px-4 py-3 text-xs">
                 <span className="flex items-center gap-3 text-white">
-                  <span className="window-icon-badge inline-flex h-7 w-7 items-center justify-center text-[#8E8E97]">
-                    <Inbox className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="window-icon-badge inline-flex h-8 w-8 items-center justify-center text-white/55">
+                    <Inbox className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>
-                    <strong>{pendingRequestsTotal}</strong> pending request
+                    <strong className="font-semibold">{pendingRequestsTotal}</strong> pending
+                    request
                     {pendingRequestsTotal === 1 ? "" : "s"} to review
                   </span>
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#73737C]" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
               </div>
 
               <Link
                 to="/publish"
-                className="window-row flex items-center justify-between px-3.5 py-3 text-xs text-white transition-colors hover:border-[#F8C2D6]/40"
+                className="window-row flex items-center justify-between px-4 py-3 text-xs text-white transition-colors hover:bg-white/[0.05]"
               >
                 <span className="flex items-center gap-3">
-                  <span className="window-icon-badge inline-flex h-7 w-7 items-center justify-center text-[#8E8E97]">
-                    <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="window-icon-badge inline-flex h-8 w-8 items-center justify-center text-white/55">
+                    <PlusCircle className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>Publish new corridor trip</span>
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#73737C]" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
               </Link>
 
               <Link
                 to="/explore"
-                className="window-row flex items-center justify-between px-3.5 py-3 text-xs text-white transition-colors hover:border-[#F8C2D6]/40"
+                className="window-row flex items-center justify-between px-4 py-3 text-xs text-white transition-colors hover:bg-white/[0.05]"
               >
                 <span className="flex items-center gap-3">
-                  <span className="window-icon-badge inline-flex h-7 w-7 items-center justify-center text-[#8E8E97]">
-                    <Car className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="window-icon-badge inline-flex h-8 w-8 items-center justify-center text-white/55">
+                    <Car className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>
-                    <strong>{openSeatsTotal}</strong> open corridor seats
+                    <strong className="font-semibold">{openSeatsTotal}</strong> open corridor seats
                   </span>
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#73737C]" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
               </Link>
 
               <Link
                 to="/profile"
-                className="window-row flex items-center justify-between px-3.5 py-3 text-xs text-white transition-colors hover:border-[#F8C2D6]/40"
+                className="window-row flex items-center justify-between px-4 py-3 text-xs text-white transition-colors hover:bg-white/[0.05]"
               >
                 <span className="flex items-center gap-3">
-                  <span className="window-icon-badge inline-flex h-7 w-7 items-center justify-center text-[#8E8E97]">
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="window-icon-badge inline-flex h-8 w-8 items-center justify-center text-white/55">
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>Verify campus vehicle profile</span>
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#73737C]" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          <div className="window-shell p-5">
-            <h2 className="font-heading text-sm font-semibold text-white">Next departures</h2>
+          <div className="window-shell p-6">
+            <h2 className="text-sm font-medium text-white">Next departures</h2>
             {upcomingRides.length === 0 ? (
-              <div className="window-dashed mt-4 flex flex-col items-center justify-center px-5 py-8 text-center">
-                <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-[#787882]">
+              <div className="window-dashed mt-4 flex flex-col items-center justify-center px-5 py-10 text-center">
+                <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-white/45">
                   <Calendar className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-xs text-[#73737C]">No scheduled corridor departures yet.</p>
+                <p className="mt-3 text-xs text-white/40">No scheduled corridor departures yet.</p>
               </div>
             ) : (
-              <div className="mt-4 space-y-2">
+              <div className="mt-4 space-y-2.5">
                 {upcomingRides.slice(0, 3).map((r) => (
                   <Link
                     key={`next-${r.id}`}
                     to={`/rides/${r.id}`}
-                    className="window-row flex items-center justify-between px-3.5 py-2.5 text-xs transition-colors hover:border-[#F8C2D6]/40"
+                    className="window-row flex items-center justify-between px-4 py-3 text-xs transition-colors hover:bg-white/[0.05]"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium text-white">
                         {r.departure_location} → {r.destination_campus}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#7E7E87]">
+                      <p className="mt-0.5 font-mono text-[11px] text-white/45">
                         {formatRideDateTime(r.departure_at).full}
                       </p>
                     </div>

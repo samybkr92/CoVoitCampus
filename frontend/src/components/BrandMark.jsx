@@ -26,7 +26,7 @@ export function BrandMark({ compact = false }) {
         <circle cx="18" cy="8.5" r="2.2" fill="#F8C2D6" />
       </svg>
       {!compact && (
-        <span className="font-display whitespace-nowrap text-[12.5px] font-bold uppercase tracking-[0.07em] text-white sm:text-[13.5px]">
+        <span className="font-wide whitespace-nowrap text-[13px] font-semibold uppercase tracking-[0.11em] text-white sm:text-[14px]">
           COVOIT<span className="text-[#F8C2D6]">CAMPUS</span>
         </span>
       )}

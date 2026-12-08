@@ -7,7 +7,6 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  Compass,
   ShieldCheck,
   Slash,
   Users,
@@ -72,26 +71,17 @@ export function MyBookingsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-heading text-[26px] font-bold tracking-[-0.025em] text-white sm:text-[28px]">
-            My bookings
-          </h1>
-          <p className="mt-1 text-[13px] text-[#7E7E87]">
-            Track seat confirmations, saved DZD fare snapshots, and cancellation deadlines.
-          </p>
-        </div>
-        <Link
-          to="/explore"
-          className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-black hover:bg-[#FCE0EB]"
-        >
-          <Compass className="h-4 w-4" aria-hidden="true" />
-          Explore rides
-        </Link>
+      <div>
+        <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+          My bookings
+        </h1>
+        <p className="mt-1 text-sm text-white/45">
+          Track seat confirmations, saved DZD fare snapshots, and cancellation deadlines.
+        </p>
       </div>
 
-      {/* 4 KPI Stat Cards (Exact Screenshot 1 Proportions & Airy Spacing) */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* 4 KPI Stat Cards (Exact DiarCare Proportions & Wide Digits) */}
+      <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           { label: "Total requests", value: bookings.length, Icon: BookmarkCheck },
           { label: "Pending review", value: pendingCount, Icon: Clock },
@@ -99,13 +89,13 @@ export function MyBookingsPage() {
           { label: "Confirmed seats", value: confirmedSeats, Icon: Users },
         ].map(({ label, value, Icon }) => (
           <div key={label} className="window-shell p-5">
-            <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-[#8E8E97]">
+            <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-white/60">
               <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
             </span>
-            <p className="mt-7 font-heading text-[30px] font-bold leading-none tracking-tight text-white">
+            <p className="font-wide mt-7 text-[28px] font-semibold leading-none text-white">
               {loading ? "–" : value}
             </p>
-            <p className="mt-1.5 text-[12px] text-[#787882]">{label}</p>
+            <p className="mt-2 text-xs text-white/45">{label}</p>
           </div>
         ))}
       </div>

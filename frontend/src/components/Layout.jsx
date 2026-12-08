@@ -152,8 +152,8 @@ export function Layout({ children }) {
       <div className="flex min-h-screen flex-col overflow-x-clip bg-black text-white lg:flex-row">
         <aside
           aria-label="Workspace sidebar"
-          className={`hidden shrink-0 flex-col border-r border-white/[0.08] bg-black transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
-            sidebarCollapsed ? "w-[74px] px-2.5 py-5" : "w-[250px] px-4 py-5"
+          className={`hidden shrink-0 flex-col border-r border-white/[0.06] bg-[#080809] transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
+            sidebarCollapsed ? "w-[74px] px-2.5 py-5" : "w-[252px] px-4 py-5"
           }`}
         >
           <div className="flex items-center justify-between px-1.5">
@@ -162,17 +162,17 @@ export function Layout({ children }) {
             </Link>
           </div>
 
-          {/* Exact Segmented Mode Toggle (Passenger | Driver) matching Client | Admin */}
+          {/* Exact Segmented Mode Toggle matching DiarCare Client | Admin */}
           {!sidebarCollapsed && (
-            <div className="mt-5 rounded-full border border-white/[0.08] bg-[#0B0B0D] p-1">
+            <div className="mt-5 rounded-full bg-[#111111] p-1 ring-1 ring-white/[0.07]">
               <div className="grid grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => handleRoleSwitch("passenger")}
-                  className={`min-h-[32px] rounded-full text-xs font-semibold transition-all ${
+                  className={`min-h-[30px] rounded-full text-xs font-semibold transition-all ${
                     roleView === "passenger"
-                      ? "bg-[#F8C2D6] text-black shadow-sm"
-                      : "text-[#8A8A93] hover:text-white"
+                      ? "bg-[#F8C2D6] text-[#0B0B0B]"
+                      : "text-white/50 hover:text-white"
                   }`}
                 >
                   Passenger
@@ -180,10 +180,10 @@ export function Layout({ children }) {
                 <button
                   type="button"
                   onClick={() => handleRoleSwitch("driver")}
-                  className={`min-h-[32px] rounded-full text-xs font-semibold transition-all ${
+                  className={`min-h-[30px] rounded-full text-xs font-semibold transition-all ${
                     roleView === "driver"
-                      ? "bg-[#F8C2D6] text-black shadow-sm"
-                      : "text-[#8A8A93] hover:text-white"
+                      ? "bg-[#F8C2D6] text-[#0B0B0B]"
+                      : "text-white/50 hover:text-white"
                   }`}
                 >
                   Driver
@@ -192,10 +192,10 @@ export function Layout({ children }) {
             </div>
           )}
 
-          {/* Sidebar Nav List */}
+          {/* Sidebar Nav List (Exact DiarCare #1A1A1A Borderless Active Pill) */}
           <div className="mt-6 flex-1 overflow-y-auto">
             {!sidebarCollapsed && (
-              <p className="mb-2 px-3 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#585860]">
+              <p className="mb-2 px-3 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-white/30">
                 Navigation
               </p>
             )}
@@ -206,12 +206,12 @@ export function Layout({ children }) {
                   to={to}
                   title={sidebarCollapsed ? label : undefined}
                   className={({ isActive }) =>
-                    `flex min-h-[39px] items-center gap-3 rounded-[10px] px-3 text-[13px] font-medium transition-colors ${
+                    `flex min-h-[38px] items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-colors ${
                       sidebarCollapsed ? "justify-center px-0" : ""
                     } ${
                       isActive
-                        ? "border border-white/[0.08] bg-[#161619] text-white"
-                        : "border border-transparent text-[#85858E] hover:bg-white/[0.03] hover:text-white"
+                        ? "bg-[#1A1A1A] text-white"
+                        : "text-white/55 hover:bg-white/[0.04] hover:text-white"
                     }`
                   }
                 >
@@ -222,13 +222,13 @@ export function Layout({ children }) {
             </nav>
           </div>
 
-          {/* Bottom Utility Section matching Screenshot 1 */}
+          {/* Bottom Utility Section matching DiarCare 6e2e7da4.png */}
           <div className="mt-auto space-y-2 border-t border-white/[0.06] pt-4">
             <div className="space-y-0.5">
               <Link
                 to="/"
                 title={sidebarCollapsed ? "View site" : undefined}
-                className={`flex min-h-[36px] items-center gap-3 rounded-[10px] px-3 text-[12.5px] font-medium text-[#85858E] transition-colors hover:bg-white/[0.03] hover:text-white ${
+                className={`flex min-h-[34px] items-center gap-3 rounded-xl px-3 text-[12.5px] font-medium text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white ${
                   sidebarCollapsed ? "justify-center px-0" : ""
                 }`}
               >
@@ -240,7 +240,7 @@ export function Layout({ children }) {
                 target="_blank"
                 rel="noreferrer"
                 title={sidebarCollapsed ? "API Docs" : undefined}
-                className={`flex min-h-[36px] items-center gap-3 rounded-[10px] px-3 text-[12.5px] font-medium text-[#85858E] transition-colors hover:bg-white/[0.03] hover:text-white ${
+                className={`flex min-h-[34px] items-center gap-3 rounded-xl px-3 text-[12.5px] font-medium text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white ${
                   sidebarCollapsed ? "justify-center px-0" : ""
                 }`}
               >
@@ -252,7 +252,7 @@ export function Layout({ children }) {
                   type="button"
                   onClick={handleLogout}
                   title={sidebarCollapsed ? "Sign out" : undefined}
-                  className={`flex min-h-[36px] w-full items-center gap-3 rounded-[10px] px-3 text-left text-[12.5px] font-medium text-[#85858E] transition-colors hover:bg-[#2C1017] hover:text-[#FB7185] ${
+                  className={`flex min-h-[34px] w-full items-center gap-3 rounded-xl px-3 text-left text-[12.5px] font-medium text-white/55 transition-colors hover:bg-red-400/10 hover:text-red-200 ${
                     sidebarCollapsed ? "justify-center px-0" : ""
                   }`}
                 >
@@ -263,26 +263,26 @@ export function Layout({ children }) {
             </div>
 
             {!sidebarCollapsed && (
-              <div className="rounded-[12px] border border-white/[0.07] bg-[#101013] p-2.5">
+              <div className="rounded-2xl bg-[#111111] p-2.5 ring-1 ring-white/[0.06]">
                 {isAuthenticated ? (
                   <Link to="/profile" className="flex items-center gap-2.5">
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-[#19191E] font-mono text-[11px] font-semibold text-[#F8C2D6]">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1D] font-mono text-[11px] font-semibold text-[#F8C2D6]">
                       {getInitials(user?.display_name)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-medium text-white">
                         {user?.display_name}
                       </p>
-                      <p className="truncate text-[10.5px] text-[#73737C]">{user?.email}</p>
+                      <p className="truncate text-[10.5px] text-white/40">{user?.email}</p>
                     </div>
                   </Link>
                 ) : (
                   <div className="space-y-2">
-                    <p className="text-[11px] text-[#85858E]">Guest session</p>
+                    <p className="text-[11px] text-white/50">Guest session</p>
                     <div className="grid grid-cols-2 gap-1.5">
                       <Link
                         to="/login"
-                        className="inline-flex min-h-[32px] items-center justify-center rounded-full border border-white/[0.12] bg-black text-xs font-medium text-white hover:border-[#F8C2D6]/50"
+                        className="inline-flex min-h-[32px] items-center justify-center rounded-full bg-black text-xs font-medium text-white ring-1 ring-white/15 hover:ring-[#F8C2D6]/50"
                       >
                         Sign in
                       </Link>
@@ -303,7 +303,7 @@ export function Layout({ children }) {
               onClick={() => setSidebarCollapsed((v) => !v)}
               aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse menu"}
               title={sidebarCollapsed ? "Expand sidebar" : "Collapse menu"}
-              className={`flex min-h-[32px] w-full items-center gap-2 rounded-[10px] px-3 text-xs font-medium text-[#73737C] transition-colors hover:text-white ${
+              className={`flex min-h-[32px] w-full items-center gap-2 rounded-xl px-3 text-xs font-medium text-white/40 transition-colors hover:text-white ${
                 sidebarCollapsed ? "justify-center px-0" : ""
               }`}
             >

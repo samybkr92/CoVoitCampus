@@ -5,14 +5,14 @@
 :root {
   color-scheme: dark;
   --color-ivory: 0 0 0;
-  --color-surface: 11 11 13;
-  --color-elevated: 17 17 20;
+  --color-surface: 14 14 14;
+  --color-elevated: 26 26 26;
   --color-charcoal: 247 245 246;
-  --color-muted: 138 138 147;
-  --color-border: 34 34 39;
+  --color-muted: 145 145 152;
+  --color-border: 36 36 38;
   --color-forest: 248 194 214;
   --color-forest-hover: 252 222 233;
-  --color-on-forest: 7 6 8;
+  --color-on-forest: 11 11 11;
   --color-campus: 248 194 214;
   --color-campus-hover: 253 224 235;
   --color-sage: 28 17 23;
@@ -23,9 +23,8 @@
   --color-danger-soft: 44 16 23;
   --color-success: 248 194 214;
   --color-success-soft: 28 17 23;
-  --shadow-window: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 44px -18px rgba(0, 0, 0, 0.9);
-  --shadow-window-lg:
-    0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 28px 64px -18px rgba(0, 0, 0, 0.96);
+  --shadow-window: 0 20px 44px -20px rgba(0, 0, 0, 0.9);
+  --shadow-window-lg: 0 28px 64px -18px rgba(0, 0, 0, 0.95);
 }
 
 html {
@@ -60,7 +59,8 @@ h4,
   font-variation-settings: "wdth" 100;
 }
 
-.font-display {
+.font-display,
+.font-wide {
   font-family: "Archivo", system-ui, sans-serif;
   font-stretch: 125%;
   font-variation-settings: "wdth" 125;
@@ -88,47 +88,49 @@ h4,
   animation: marqueeScroll 38s linear infinite reverse;
 }
 
-/* Uniform Obsidian Bento Windows (matching screenshot cards & inner frames) */
+/* Exact DiarCare Bento Surface Geometry (#0E0E0E, rounded-3xl, ring-white/[0.06], borderless icon chips) */
 .window-shell {
-  background-color: #0b0b0d;
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  box-shadow: var(--shadow-window);
-  border-radius: 20px;
+  background-color: #0e0e0e;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    var(--shadow-window);
+  border-radius: 24px;
 }
 
 .window-glass {
-  background-color: rgba(11, 11, 13, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: var(--shadow-window-lg);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border-radius: 22px;
+  background-color: rgba(14, 14, 14, 0.88);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    var(--shadow-window-lg);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border-radius: 24px;
 }
 
 .window-capsule {
-  background-color: rgba(11, 11, 13, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: var(--shadow-window-lg);
-  backdrop-filter: blur(24px) saturate(145%);
-  -webkit-backdrop-filter: blur(24px) saturate(145%);
-  border-radius: 22px;
+  background-color: rgba(14, 14, 14, 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    var(--shadow-window-lg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-radius: 24px;
 }
 
 .window-dashed {
-  border: 1px dashed rgba(255, 255, 255, 0.09);
-  background-color: #070709;
-  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  background-color: transparent;
+  border-radius: 16px;
 }
 
 .window-row {
-  background-color: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
 }
 
 .window-icon-badge {
-  background-color: #16161a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #1a1a1a;
   border-radius: 10px;
 }
 
