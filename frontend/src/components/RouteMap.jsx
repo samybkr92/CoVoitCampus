@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPinOff } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
 
 export function RouteMap({
   departureLat,
@@ -16,7 +15,6 @@ export function RouteMap({
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
-  const { isDark } = useTheme();
 
   const hasCoords =
     typeof departureLat === "number" &&
@@ -43,8 +41,8 @@ export function RouteMap({
       maxZoom: 18,
     }).addTo(map);
 
-    const strokePrimary = isDark ? "#F8C2D6" : "#C24E7C";
-    const strokeSecondary = isDark ? "#F5B6CE" : "#9E3B63";
+    const strokePrimary = "#F8C2D6";
+    const strokeSecondary = "#F5B6CE";
 
     const depMarker = L.circleMarker([departureLat, departureLon], {
       radius: 8,
@@ -115,7 +113,6 @@ export function RouteMap({
     destinationLon,
     destinationLabel,
     geometryGeojson,
-    isDark,
   ]);
 
   if (!hasCoords) {

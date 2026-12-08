@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { useTheme } from "../context/ThemeContext";
 
 function makeRadialGlowTexture(innerRgba, outerRgba) {
   const canvas = document.createElement("canvas");
@@ -19,26 +18,19 @@ function makeRadialGlowTexture(innerRgba, outerRgba) {
   return tex;
 }
 
-function makeStudioEnvTexture(isDark) {
+function makeStudioEnvTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  if (isDark) {
-    grad.addColorStop(0, "#1c1322");
-    grad.addColorStop(0.45, "#0d0911");
-    grad.addColorStop(0.55, "#421e33");
-    grad.addColorStop(1, "#000000");
-  } else {
-    grad.addColorStop(0, "#ffffff");
-    grad.addColorStop(0.48, "#e6ecf7");
-    grad.addColorStop(0.55, "#f7dbe6");
-    grad.addColorStop(1, "#cbd5e1");
-  }
+  grad.addColorStop(0, "#1c1322");
+  grad.addColorStop(0.45, "#0d0911");
+  grad.addColorStop(0.55, "#421e33");
+  grad.addColorStop(1, "#000000");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 256);
-  ctx.fillStyle = isDark ? "rgba(248, 187, 208, 0.55)" : "rgba(255, 255, 255, 0.9)";
+  ctx.fillStyle = "rgba(248, 187, 208, 0.55)";
   ctx.fillRect(72, 28, 175, 24);
   ctx.fillStyle = "rgba(255, 214, 232, 0.42)";
   ctx.fillRect(300, 36, 130, 18);
@@ -81,9 +73,6 @@ const SKY_NIGHT_TOP = new THREE.Color(0x000000);
 const SKY_NIGHT_MID = new THREE.Color(0x020104);
 const SKY_NIGHT_HORIZON = new THREE.Color(0x10050c);
 
-const LIGHT_SKY_DAY_TOP = new THREE.Color(0x6995cb);
-const LIGHT_SKY_DAY_HORIZON = new THREE.Color(0xfde8ef);
-
 const SUN_DAY_COL = new THREE.Color(0xfff1d6);
 const SUN_SET_COL = new THREE.Color(0xff9a85);
 
@@ -94,7 +83,6 @@ const KEY_NIGHT_COL = new THREE.Color(0xd2d8ff);
 const FOG_DAY = new THREE.Color(0x5276a6);
 const FOG_SUNSET = new THREE.Color(0x26101c);
 const FOG_NIGHT = new THREE.Color(0x000000);
-const FOG_LIGHT_DAY = new THREE.Color(0xf6e9ee);
 
 const CLOUD_DAY_COL = new THREE.Color(0xfdf2f6);
 const CLOUD_SUNSET_COL = new THREE.Color(0xf5a1b6);
@@ -103,17 +91,11 @@ const CLOUD_NIGHT_COL = new THREE.Color(0x1b1521);
 export default function Scroll3DScene({ scrollProgress = 0, className = "", compact = false }) {
   const containerRef = useRef(null);
   const targetProgressRef = useRef(scrollProgress);
-  const { isDark } = useTheme();
-  const isDarkRef = useRef(isDark);
   const [webglReady, setWebglReady] = useState(true);
 
   useEffect(() => {
     targetProgressRef.current = Math.max(0, Math.min(1, scrollProgress));
   }, [scrollProgress]);
-
-  useEffect(() => {
-    isDarkRef.current = isDark;
-  }, [isDark]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -151,7 +133,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x050407, 0.0085);
 
-    let envTex = makeStudioEnvTexture(isDarkRef.current);
+    const envTex = makeStudioEnvTexture();
     scene.environment = envTex;
 
     const skyUniforms = {
@@ -636,20 +618,20 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     };
 
     const texLoader = new THREE.TextureLoader();
-    const wordmarkTex = texLoader.load("/textures/hero_wordmark.png?v=2");
+    const wordmarkTex = texLoader.load("/textures/hero_wordmark.png?v=3");
     wordmarkTex.colorSpace = THREE.SRGBColorSpace;
     wordmarkTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const wordmarkGeo = new THREE.PlaneGeometry(29.0, 5.8);
+    const wordmarkGeo = new THREE.PlaneGeometry(30.6, 6.66);
     const wordmarkMat = new THREE.MeshBasicMaterial({
       map: wordmarkTex,
       transparent: true,
-      opacity: 0.98,
+      opacity: 0.99,
       depthWrite: false,
       depthTest: true,
       fog: false,
     });
     const wordmarkMesh = new THREE.Mesh(wordmarkGeo, wordmarkMat);
-    wordmarkMesh.position.set(-25.0, compact ? 5.05 : 4.75, -10.5);
+    wordmarkMesh.position.set(-25.0, compact ? 5.2 : 4.2, -10.5);
     let currentViewW = width;
     let currentViewH = height;
     scene.add(wordmarkMesh);
@@ -709,12 +691,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Hero Horizon Landmark: Modernist Algerian Campus Pavilion anchored behind Opening Hero corridor
+        // Act IV Destination: Modernist Algerian Campus Arrival Pavilion positioned at East highway plaza (never blocks Act I title)
         if (campusNode) {
           campusBeacon = campusNode;
-          campusBeacon.position.set(-24.8, 0.02, -7.8);
-          campusBeacon.rotation.y = 0.04;
-          campusBeacon.scale.setScalar(1.18);
+          campusBeacon.position.set(27.8, 0.02, -7.8);
+          campusBeacon.rotation.y = -0.18;
+          campusBeacon.scale.setScalar(0.96);
           tuneMatteEnv(campusBeacon, 0.3);
           campusBeacon.traverse((c) => {
             if (c.isMesh) {
@@ -780,27 +762,27 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Sleek Mediterranean palms & tall dark cypress spires framing the pavilion & COVOITCAMPUS letters in front (z > -10.5)
+        // Tall Mediterranean palms & cypress spires framing COVOITCAMPUS cleanly behind trees ("derrière les arbres")
         const speciesTemplates = [cypressNode, palmNode].filter(Boolean);
         if (speciesTemplates.length > 0) {
           const treePlacements = [
-            [-32.2, -6.2, 1.34, 1, 0.4],
-            [-29.0, -7.6, 1.26, 0, 0.9],
-            [-19.0, -7.2, 1.26, 0, 1.3],
-            [-17.2, -6.2, 1.34, 1, 2.2],
-            [-13.4, -8.2, 1.22, 0, 1.4],
-            [-9.6, -6.4, 1.16, 1, 0.6],
-            [-6.4, -7.8, 1.28, 0, 2.0],
-            [-2.2, -6.9, 1.18, 0, 1.1],
-            [2.4, -6.8, 1.22, 1, 1.8],
-            [6.4, -8.2, 1.28, 0, 0.5],
-            [10.2, -7.0, 1.15, 0, 2.4],
-            [14.8, -6.4, 1.22, 1, 0.7],
-            [19.2, -8.4, 1.3, 0, 1.7],
-            [22.4, -6.8, 1.22, 1, 0.3],
-            [25.2, -9.2, 1.2, 0, 2.1],
-            [33.8, -7.0, 1.28, 1, 1.5],
-            [36.8, -9.4, 1.22, 0, 0.8],
+            [-33.6, -6.2, 1.4, 1, 0.4],
+            [-30.0, -7.2, 1.24, 0, 0.9],
+            [-26.2, -6.6, 1.18, 0, 1.5],
+            [-22.2, -6.0, 1.4, 1, 2.1],
+            [-18.0, -7.0, 1.24, 0, 1.1],
+            [-15.2, -6.3, 1.32, 1, 0.5],
+            [-11.2, -8.0, 1.2, 0, 1.4],
+            [-7.4, -6.4, 1.16, 1, 0.6],
+            [-3.8, -7.8, 1.28, 0, 2.0],
+            [0.4, -6.8, 1.22, 1, 1.8],
+            [4.8, -8.0, 1.28, 0, 0.5],
+            [9.6, -7.0, 1.15, 0, 2.4],
+            [14.4, -6.4, 1.22, 1, 0.7],
+            [18.8, -8.2, 1.3, 0, 1.7],
+            [22.4, -6.8, 1.24, 1, 0.3],
+            [33.6, -7.0, 1.28, 1, 1.5],
+            [36.4, -9.2, 1.22, 0, 0.8],
           ];
           treePlacements.forEach(([tx, tz, sc, speciesIdx, rotY]) => {
             const tmpl = speciesTemplates[speciesIdx % speciesTemplates.length];
@@ -855,43 +837,26 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
           scene.remove(fallbackGround);
           scene.add(valleyTerrain);
-          applyThemePalette(isDarkRef.current);
+          applyPalette();
         }
       },
       undefined,
       () => {}
     );
 
-    const applyThemePalette = (darkMode) => {
-      if (envTex) envTex.dispose();
-      envTex = makeStudioEnvTexture(darkMode);
-      scene.environment = envTex;
-
-      if (darkMode) {
-        fallbackGroundMat.color.setHex(0x060508);
-        roadMat.color.setHex(0x0e0e12);
-        apronMat.color.setHex(0x171218);
-        medianMat.color.setHex(0x262229);
-        particleMat.color.setHex(0xf9c5d8);
-        if (valleyTerrain) {
-          valleyTerrain.traverse((c) => {
-            if (c.isMesh && c.material) c.material.color.setHex(0x16141d);
-          });
-        }
-      } else {
-        fallbackGroundMat.color.setHex(0xe8dde2);
-        roadMat.color.setHex(0x282328);
-        apronMat.color.setHex(0xc8bac1);
-        medianMat.color.setHex(0x8e7c85);
-        particleMat.color.setHex(0xc24e7c);
-        if (valleyTerrain) {
-          valleyTerrain.traverse((c) => {
-            if (c.isMesh && c.material) c.material.color.setHex(0xdfd1d7);
-          });
-        }
+    const applyPalette = () => {
+      fallbackGroundMat.color.setHex(0x060508);
+      roadMat.color.setHex(0x0e0e12);
+      apronMat.color.setHex(0x171218);
+      medianMat.color.setHex(0x262229);
+      particleMat.color.setHex(0xf9c5d8);
+      if (valleyTerrain) {
+        valleyTerrain.traverse((c) => {
+          if (c.isMesh && c.material) c.material.color.setHex(0x14121b);
+        });
       }
     };
-    applyThemePalette(isDarkRef.current);
+    applyPalette();
 
     let pointerX = 0;
     let pointerY = 0;
@@ -927,11 +892,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     let smoothProgress = prefersReducedMotion ? 0.35 : targetProgressRef.current;
     let prevProgress = smoothProgress;
     let wheelAngle = 0;
-    let lastDark = isDarkRef.current;
     const clock = new THREE.Clock();
     let rafId = 0;
 
-    const updateSkyAndLighting = (t, elapsed, darkMode) => {
+    const updateSkyAndLighting = (t, elapsed) => {
       skyUniforms.uTime.value = elapsed;
 
       const nightOpening = 1.0 - THREE.MathUtils.smoothstep(t, 0.14, 0.34);
@@ -946,35 +910,19 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const dayBlend = THREE.MathUtils.clamp(1.0 - sunsetMix - nightMix, 0.0, 1.0);
       const warmGlow = Math.max(sunsetMix, dawnMix * 0.45);
 
-      if (darkMode) {
-        skyUniforms.uTopColor.value
-          .copy(SKY_DAY_TOP)
-          .lerp(SKY_SUNSET_TOP, sunsetMix)
-          .lerp(SKY_NIGHT_TOP, nightMix);
-        skyUniforms.uMidColor.value
-          .copy(SKY_DAY_MID)
-          .lerp(SKY_SUNSET_MID, sunsetMix)
-          .lerp(SKY_NIGHT_MID, nightMix);
-        skyUniforms.uHorizonColor.value
-          .copy(SKY_DAY_HORIZON)
-          .lerp(SKY_SUNSET_HORIZON, sunsetMix)
-          .lerp(SKY_NIGHT_HORIZON, nightMix);
-        scene.fog.color.copy(FOG_DAY).lerp(FOG_SUNSET, warmGlow).lerp(FOG_NIGHT, nightMix);
-      } else {
-        skyUniforms.uTopColor.value
-          .copy(LIGHT_SKY_DAY_TOP)
-          .lerp(SKY_SUNSET_TOP, sunsetMix * 0.9)
-          .lerp(SKY_NIGHT_TOP, nightMix);
-        skyUniforms.uMidColor.value
-          .copy(SKY_DAY_MID)
-          .lerp(SKY_SUNSET_MID, sunsetMix * 0.92)
-          .lerp(SKY_NIGHT_MID, nightMix);
-        skyUniforms.uHorizonColor.value
-          .copy(LIGHT_SKY_DAY_HORIZON)
-          .lerp(SKY_SUNSET_HORIZON, sunsetMix)
-          .lerp(SKY_NIGHT_HORIZON, nightMix);
-        scene.fog.color.copy(FOG_LIGHT_DAY).lerp(FOG_SUNSET, warmGlow).lerp(FOG_NIGHT, nightMix);
-      }
+      skyUniforms.uTopColor.value
+        .copy(SKY_DAY_TOP)
+        .lerp(SKY_SUNSET_TOP, sunsetMix)
+        .lerp(SKY_NIGHT_TOP, nightMix);
+      skyUniforms.uMidColor.value
+        .copy(SKY_DAY_MID)
+        .lerp(SKY_SUNSET_MID, sunsetMix)
+        .lerp(SKY_NIGHT_MID, nightMix);
+      skyUniforms.uHorizonColor.value
+        .copy(SKY_DAY_HORIZON)
+        .lerp(SKY_SUNSET_HORIZON, sunsetMix)
+        .lerp(SKY_NIGHT_HORIZON, nightMix);
+      scene.fog.color.copy(FOG_DAY).lerp(FOG_SUNSET, warmGlow).lerp(FOG_NIGHT, nightMix);
 
       const sunElev = THREE.MathUtils.lerp(0.02, 0.24, dawnMix) - nightMix * 0.22;
       const sunAzim = THREE.MathUtils.lerp(-0.46, 0.42, t);
@@ -985,8 +933,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const isPortraitView = currentViewW / Math.max(currentViewH, 1) < 0.85;
       skyUniforms.uMoonDir.value
         .set(
-          isPortraitView ? 0.045 : 0.27,
-          THREE.MathUtils.lerp(0.24, isPortraitView ? 0.26 : 0.33, nightOpening),
+          isPortraitView ? 0.055 : 0.27,
+          THREE.MathUtils.lerp(0.24, isPortraitView ? 0.27 : 0.34, nightOpening),
           -0.88
         )
         .normalize();
@@ -1000,10 +948,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         22
       );
       keyLight.color.copy(KEY_DAY_COL).lerp(KEY_SET_COL, sunsetMix).lerp(KEY_NIGHT_COL, nightMix);
-      keyLight.intensity = darkMode
-        ? THREE.MathUtils.lerp(2.25, 1.35, nightMix)
-        : THREE.MathUtils.lerp(2.5, 1.4, nightMix);
-      hemiLight.intensity = THREE.MathUtils.lerp(darkMode ? 1.0 : 1.2, 0.44, nightMix);
+      keyLight.intensity = THREE.MathUtils.lerp(2.25, 1.35, nightMix);
+      hemiLight.intensity = THREE.MathUtils.lerp(1.0, 0.44, nightMix);
       rimLight.intensity = THREE.MathUtils.lerp(1.05, 1.72, nightMix);
 
       const glowLevel = Math.max(sunsetMix * 0.65, nightMix);
@@ -1030,11 +976,6 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       if (disposed) return;
       const elapsed = clock.getElapsedTime();
 
-      if (lastDark !== isDarkRef.current) {
-        lastDark = isDarkRef.current;
-        applyThemePalette(lastDark);
-      }
-
       if (prefersReducedMotion) {
         smoothProgress = 0.35;
       } else {
@@ -1050,7 +991,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       });
 
       const clampedT = Math.max(0.03, Math.min(0.97, smoothProgress));
-      updateSkyAndLighting(clampedT, elapsed, isDarkRef.current);
+      updateSkyAndLighting(clampedT, elapsed);
 
       const basePt = routeCurve.getPointAt(clampedT);
       const lookAheadT = Math.min(0.996, clampedT + 0.02);
@@ -1159,8 +1100,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const distZ = Math.max(8, camera.position.z - wordmarkTargetZ);
       const visH = 2 * distZ * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
       const visW = visH * (currentViewW / Math.max(currentViewH, 1));
-      const targetScale = THREE.MathUtils.clamp((visW * 0.95) / (29.0 * 0.88), 0.32, 1.06);
-      const baseWordmarkY = isNarrow ? 6.1 : 4.75;
+      const targetScale = THREE.MathUtils.clamp((visW * 0.9) / (30.6 * 0.91), 0.3, 0.98);
+      const baseWordmarkY = isNarrow ? 5.2 : 4.2;
 
       wordmarkMesh.scale.setScalar(targetScale);
       wordmarkMesh.position.x = THREE.MathUtils.lerp(
@@ -1173,10 +1114,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         wordmarkTargetZ,
         0.24
       );
-      wordmarkMesh.position.y = THREE.MathUtils.lerp(baseWordmarkY, 3.85, actMove);
+      wordmarkMesh.position.y = THREE.MathUtils.lerp(baseWordmarkY, 3.9, actMove);
       wordmarkMat.opacity = THREE.MathUtils.lerp(
-        0.98,
-        0.78,
+        0.99,
+        0.84,
         actMove * (1.0 - THREE.MathUtils.smoothstep(clampedT, 0.72, 0.92) * 0.35)
       );
 

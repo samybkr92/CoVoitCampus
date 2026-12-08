@@ -74,38 +74,38 @@ export function MyBookingsPage() {
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
+          <h1 className="font-heading text-[26px] font-bold tracking-[-0.025em] text-white sm:text-[28px]">
             My bookings
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            Track request confirmations, saved DZD fare snapshots, and cancellation status.
+          <p className="mt-1 text-[13px] text-[#7E7E87]">
+            Track seat confirmations, saved DZD fare snapshots, and cancellation deadlines.
           </p>
         </div>
         <Link
           to="/explore"
-          className="btn-press inline-flex min-h-[42px] items-center gap-2 rounded-full bg-forest px-5 text-xs font-semibold text-onforest hover:bg-forest-hover"
+          className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-black hover:bg-[#FCE0EB]"
         >
           <Compass className="h-4 w-4" aria-hidden="true" />
           Explore rides
         </Link>
       </div>
 
-      {/* 4 KPI Stat Cards */}
-      <div className="mt-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      {/* 4 KPI Stat Cards (Exact Screenshot 1 Proportions & Airy Spacing) */}
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
           { label: "Total requests", value: bookings.length, Icon: BookmarkCheck },
           { label: "Pending review", value: pendingCount, Icon: Clock },
           { label: "Confirmed trips", value: acceptedBookings.length, Icon: CheckCircle2 },
           { label: "Confirmed seats", value: confirmedSeats, Icon: Users },
         ].map(({ label, value, Icon }) => (
-          <div key={label} className="window-shell p-4 sm:p-5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-elevated text-campus">
-              <Icon className="h-4 w-4" aria-hidden="true" />
+          <div key={label} className="window-shell p-5">
+            <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-[#8E8E97]">
+              <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
             </span>
-            <p className="mt-4 font-heading text-3xl font-bold tracking-tight text-charcoal">
+            <p className="mt-7 font-heading text-[30px] font-bold leading-none tracking-tight text-white">
               {loading ? "–" : value}
             </p>
-            <p className="mt-1 text-xs text-muted">{label}</p>
+            <p className="mt-1.5 text-[12px] text-[#787882]">{label}</p>
           </div>
         ))}
       </div>

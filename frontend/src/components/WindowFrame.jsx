@@ -13,14 +13,13 @@ export default function WindowFrame({
   interactive = false,
 }) {
   let shellCls = "window-shell";
-  let headerRadiusCls = "rounded-t-[19px]";
   if (variant === "glass") {
     shellCls = shape === "capsule" ? "window-capsule" : "window-glass";
-    headerRadiusCls = "rounded-t-[21px]";
   } else if (shape === "capsule") {
     shellCls = "window-capsule";
-    headerRadiusCls = "rounded-t-[21px]";
   }
+
+  const hasHeader = Boolean(title || badge || rightSlot);
 
   return (
     <section
@@ -28,30 +27,31 @@ export default function WindowFrame({
         interactive ? "card-interactive" : ""
       } ${className}`}
     >
-      {(title || badge || rightSlot) && (
-        <header
-          className={`window-titlebar flex flex-wrap items-center justify-between gap-2 px-5 py-3 ${headerRadiusCls} ${headerClassName}`}
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-campus" aria-hidden="true" />
-            {title && (
-              <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-                {title}
-              </span>
-            )}
-            {subtitle && (
-              <span className="hidden truncate text-xs text-muted/75 sm:inline">
-                &middot; {subtitle}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {badge}
-            {rightSlot}
-          </div>
-        </header>
-      )}
-      <div className={bodyClassName}>{children}</div>
+      <div className={bodyClassName}>
+        {hasHeader && (
+          <header
+            className={`mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3.5 ${headerClassName}`}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              {title && (
+                <span className="truncate font-heading text-sm font-semibold tracking-tight text-white">
+                  {title}
+                </span>
+              )}
+              {subtitle && (
+                <span className="hidden truncate text-xs text-muted sm:inline">
+                  &middot; {subtitle}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {badge}
+              {rightSlot}
+            </div>
+          </header>
+        )}
+        {children}
+      </div>
     </section>
   );
 }
