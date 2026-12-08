@@ -4,6 +4,10 @@ import { api } from "../lib/api";
 
 export function LocationAutocomplete({
   label,
+  ariaLabel,
+  hideLabel = false,
+  inputClassName = "",
+  dropdownDirection = "down",
   value,
   onChange,
   onSelectLocation,
@@ -50,22 +54,29 @@ export function LocationAutocomplete({
 
   return (
     <div className="relative min-w-0">
-      <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={inputId} className="block text-sm font-medium text-charcoal">
-          {label} {required && <span className="text-danger">*</span>}
+      {hideLabel ? (
+        <label htmlFor={inputId} className="sr-only">
+          {ariaLabel || label || placeholder}
         </label>
-        {selectedCoords ? (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-campus">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            Coordinates linked
-          </span>
-        ) : null}
-      </div>
+      ) : (
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor={inputId} className="block text-sm font-medium text-charcoal">
+            {label} {required && <span className="text-danger">*</span>}
+          </label>
+          {selectedCoords ? (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-campus">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              Coordinates linked
+            </span>
+          ) : null}
+        </div>
+      )}
 
-      <div className="mt-1.5 flex gap-2">
+      <div className={`${hideLabel ? "" : "mt-1.5 "}flex gap-2`}>
         <input
           id={inputId}
           type="text"
+          aria-label={ariaLabel || label || placeholder}
           value={value}
           onChange={(e) => {
             onChange(e.target.value);
@@ -86,7 +97,7 @@ export function LocationAutocomplete({
           aria-invalid={Boolean(error)}
           className={`min-h-[44px] min-w-0 flex-1 rounded-control border bg-surface px-3.5 py-2 text-sm text-charcoal placeholder:text-muted/70 focus:outline-none ${
             error ? "border-danger" : "border-border focus:border-campus"
-          }`}
+          } ${inputClassName}`}
         />
         {onSelectLocation && (
           <button
@@ -105,8 +116,10 @@ export function LocationAutocomplete({
       {open && options.length > 0 && (
         <ul
           role="listbox"
-          aria-label={`${label} suggestions`}
-          className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-panel border border-border bg-surface py-1 shadow-windowLg"
+          aria-label={`${ariaLabel || label || "Location"} suggestions`}
+          className={`absolute left-0 right-0 z-30 max-h-56 overflow-y-auto rounded-panel border border-border bg-surface py-1 shadow-windowLg ${
+            dropdownDirection === "up" ? "bottom-full mb-1.5" : "mt-1"
+          }`}
         >
           {options.map((opt, idx) => (
             <li key={`${opt.name}-${opt.lat}-${idx}`}>

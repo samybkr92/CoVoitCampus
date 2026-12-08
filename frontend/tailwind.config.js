@@ -38,9 +38,10 @@ export default {
         },
       },
       fontFamily: {
-        heading: ['"Syne"', "system-ui", "-apple-system", "sans-serif"],
+        display: ['"Syne"', '"Plus Jakarta Sans"', "sans-serif"],
+        heading: ['"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"],
         serif: ['"Instrument Serif"', "Georgia", "serif"],
-        sans: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"],
         mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
@@ -50,10 +51,10 @@ export default {
         cardHover: "var(--shadow-window-lg)",
       },
       borderRadius: {
-        card: "22px",
-        window: "26px",
+        card: "20px",
+        window: "22px",
         panel: "14px",
-        control: "10px",
+        control: "12px",
         dialog: "24px",
       },
     },

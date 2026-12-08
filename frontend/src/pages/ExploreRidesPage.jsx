@@ -208,8 +208,8 @@ export function ExploreRidesPage() {
     "mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none";
 
   return (
-    <div className="bg-architectural-grid min-h-full">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="min-h-full">
+      <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-campus">
@@ -512,7 +512,7 @@ export function ExploreRidesPage() {
               </button>
             </div>
           ) : sortedRides.length === 0 ? (
-            <WindowFrame title="No Matches" bodyClassName="p-8 text-center">
+            <div className="window-dashed p-8 text-center">
               <h2 className="font-heading text-lg font-bold text-charcoal">
                 No rides match your current filters
               </h2>
@@ -525,7 +525,7 @@ export function ExploreRidesPage() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-onforest"
+                    className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
                   >
                     Reset all filters
                   </button>
@@ -537,7 +537,7 @@ export function ExploreRidesPage() {
                   Publish a ride on this route
                 </Link>
               </div>
-            </WindowFrame>
+            </div>
           ) : (
             sortedRides.map((ride) => <RideCard key={ride.id} ride={ride} />)
           )}

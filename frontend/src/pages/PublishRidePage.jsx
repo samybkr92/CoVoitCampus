@@ -230,7 +230,7 @@ export function PublishRidePage() {
     "mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted";
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
       <div>
         <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal">
           {isEditMode ? "Edit upcoming ride" : "Publish a campus ride"}

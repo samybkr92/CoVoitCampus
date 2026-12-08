@@ -3,11 +3,14 @@ import { Link } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
+  BookmarkCheck,
   Calendar,
+  CheckCircle2,
   Clock,
   Compass,
   ShieldCheck,
   Slash,
+  Users,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import { api } from "../lib/api";
@@ -63,34 +66,55 @@ export function MyBookingsPage() {
     }
   };
 
+  const pendingCount = bookings.filter((b) => b.status === "PENDING").length;
+  const acceptedBookings = bookings.filter((b) => b.status === "ACCEPTED");
+  const confirmedSeats = acceptedBookings.reduce((acc, b) => acc + Number(b.seat_count || 0), 0);
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
             My bookings
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Track request confirmations, saved DZD fare snapshots, and cancellation eligibility.
+            Track request confirmations, saved DZD fare snapshots, and cancellation status.
           </p>
         </div>
         <Link
           to="/explore"
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-onforest hover:bg-forest-hover"
+          className="btn-press inline-flex min-h-[42px] items-center gap-2 rounded-full bg-forest px-5 text-xs font-semibold text-onforest hover:bg-forest-hover"
         >
           <Compass className="h-4 w-4" aria-hidden="true" />
           Explore rides
         </Link>
       </div>
 
+      {/* 4 KPI Stat Cards */}
+      <div className="mt-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        {[
+          { label: "Total requests", value: bookings.length, Icon: BookmarkCheck },
+          { label: "Pending review", value: pendingCount, Icon: Clock },
+          { label: "Confirmed trips", value: acceptedBookings.length, Icon: CheckCircle2 },
+          { label: "Confirmed seats", value: confirmedSeats, Icon: Users },
+        ].map(({ label, value, Icon }) => (
+          <div key={label} className="window-shell p-4 sm:p-5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-elevated text-campus">
+              <Icon className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p className="mt-4 font-heading text-3xl font-bold tracking-tight text-charcoal">
+              {loading ? "–" : value}
+            </p>
+            <p className="mt-1 text-xs text-muted">{label}</p>
+          </div>
+        ))}
+      </div>
+
       <div className="mt-6 space-y-4">
         {loading ? (
           <div className="space-y-3" aria-busy="true">
             {[1, 2].map((n) => (
-              <div
-                key={n}
-                className="h-36 animate-pulse rounded-window border border-border bg-surface"
-              />
+              <div key={n} className="window-shell h-36 animate-pulse" />
             ))}
           </div>
         ) : error ? (
@@ -105,19 +129,24 @@ export function MyBookingsPage() {
             </div>
           </div>
         ) : bookings.length === 0 ? (
-          <WindowFrame title="No Bookings" bodyClassName="p-8 text-center">
-            <h2 className="font-heading text-lg font-bold text-charcoal">
-              You have not requested any rides yet
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Browse available rides from nearby towns to your university campus.
-            </p>
-            <Link
-              to="/explore"
-              className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest"
-            >
-              Find a ride
-            </Link>
+          <WindowFrame bodyClassName="p-5 sm:p-6">
+            <div className="window-dashed flex flex-col items-center justify-center px-6 py-10 text-center">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-elevated text-muted">
+                <BookmarkCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 font-heading text-base font-bold text-charcoal">
+                No seat requests yet
+              </h2>
+              <p className="mt-1 max-w-sm text-xs text-muted">
+                Browse available student carpools from nearby towns to your campus.
+              </p>
+              <Link
+                to="/explore"
+                className="btn-press mt-4 inline-flex min-h-[40px] items-center rounded-full bg-forest px-5 text-xs font-semibold text-onforest"
+              >
+                Find a ride
+              </Link>
+            </div>
           </WindowFrame>
         ) : (
           bookings.map((b) => {
@@ -140,7 +169,7 @@ export function MyBookingsPage() {
                     )}
 
                     {b.ride && (
-                      <h2 className="flex flex-wrap items-center gap-2 font-heading text-lg font-extrabold text-charcoal">
+                      <h2 className="flex flex-wrap items-center gap-2 font-heading text-lg font-bold text-charcoal">
                         <Link to={`/rides/${b.ride.id}`} className="hover:text-campus">
                           {b.ride.departure_location}
                         </Link>
@@ -188,7 +217,7 @@ export function MyBookingsPage() {
                       {b.ride && (
                         <Link
                           to={`/rides/${b.ride.id}`}
-                          className="btn-press inline-flex min-h-[40px] items-center rounded-control border border-border bg-surface px-3.5 text-xs font-semibold text-charcoal hover:bg-elevated"
+                          className="btn-press inline-flex min-h-[38px] items-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-charcoal hover:bg-elevated"
                         >
                           View ride
                         </Link>
@@ -197,7 +226,7 @@ export function MyBookingsPage() {
                         <button
                           type="button"
                           onClick={() => setCancelTarget(b)}
-                          className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-control border border-danger/35 bg-surface px-3.5 text-xs font-semibold text-danger hover:bg-danger-soft"
+                          className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-danger/35 bg-surface px-4 text-xs font-semibold text-danger hover:bg-danger-soft"
                         >
                           <Slash className="h-3.5 w-3.5" aria-hidden="true" />
                           Cancel booking
@@ -248,7 +277,7 @@ export function MyBookingsPage() {
               type="button"
               disabled={cancelling}
               onClick={() => setCancelTarget(null)}
-              className="btn-press min-h-[44px] rounded-control border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
+              className="btn-press min-h-[44px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
             >
               Keep booking
             </button>
@@ -256,7 +285,7 @@ export function MyBookingsPage() {
               type="button"
               disabled={cancelling}
               onClick={handleConfirmCancel}
-              className="btn-press min-h-[44px] rounded-control bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              className="btn-press min-h-[44px] rounded-full bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
               {cancelling ? "Cancelling…" : "Confirm cancellation"}
             </button>

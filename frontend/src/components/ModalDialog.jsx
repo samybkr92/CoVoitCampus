@@ -76,9 +76,9 @@ export function ModalDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-dialog-title"
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-[26px] border border-border bg-surface shadow-windowLg sm:rounded-tl-[28px] sm:rounded-tr-[8px] sm:rounded-br-[28px] sm:rounded-bl-[8px] ${maxWidthClass}`}
+        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-[22px] border border-border bg-surface shadow-windowLg sm:rounded-[22px] ${maxWidthClass}`}
       >
-        <div className="h-1 w-full bg-gradient-to-r from-forest via-campus to-amberbrand" />
+        <div className="h-[2px] w-full bg-gradient-to-r from-forest/80 via-campus/70 to-transparent" />
 
         <div className="flex items-start justify-between gap-4 border-b border-border/80 px-6 py-4">
           <div>

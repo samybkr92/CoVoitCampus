@@ -73,32 +73,36 @@ function createProceduralFallbackCar() {
   return car;
 }
 
-const SKY_DAY_TOP = new THREE.Color(0x162d54);
-const SKY_DAY_MID = new THREE.Color(0x5282b8);
-const SKY_DAY_HORIZON = new THREE.Color(0xf8cfe0);
+const SKY_DAY_TOP = new THREE.Color(0x285699);
+const SKY_DAY_MID = new THREE.Color(0x5c91c9);
+const SKY_DAY_HORIZON = new THREE.Color(0xf7cade);
 
-const SKY_SUNSET_TOP = new THREE.Color(0x1b0e29);
-const SKY_SUNSET_MID = new THREE.Color(0x6d2c50);
-const SKY_SUNSET_HORIZON = new THREE.Color(0xf8a7c0);
+const SKY_SUNSET_TOP = new THREE.Color(0x130812);
+const SKY_SUNSET_MID = new THREE.Color(0x6c213f);
+const SKY_SUNSET_HORIZON = new THREE.Color(0xf58fa8);
 
 const SKY_NIGHT_TOP = new THREE.Color(0x000000);
-const SKY_NIGHT_MID = new THREE.Color(0x050307);
+const SKY_NIGHT_MID = new THREE.Color(0x030206);
 const SKY_NIGHT_HORIZON = new THREE.Color(0x160a13);
 
 const LIGHT_SKY_DAY_TOP = new THREE.Color(0x6995cb);
 const LIGHT_SKY_DAY_HORIZON = new THREE.Color(0xfde8ef);
 
 const SUN_DAY_COL = new THREE.Color(0xfff1d6);
-const SUN_SET_COL = new THREE.Color(0xff9a7b);
+const SUN_SET_COL = new THREE.Color(0xff9a85);
 
 const KEY_DAY_COL = new THREE.Color(0xfff5ea);
-const KEY_SET_COL = new THREE.Color(0xffa78c);
+const KEY_SET_COL = new THREE.Color(0xffa794);
 const KEY_NIGHT_COL = new THREE.Color(0xd2d8ff);
 
-const FOG_DAY = new THREE.Color(0x16121b);
-const FOG_SUNSET = new THREE.Color(0x21111d);
-const FOG_NIGHT = new THREE.Color(0x020203);
+const FOG_DAY = new THREE.Color(0x4a6994);
+const FOG_SUNSET = new THREE.Color(0x240f1b);
+const FOG_NIGHT = new THREE.Color(0x000000);
 const FOG_LIGHT_DAY = new THREE.Color(0xf6e9ee);
+
+const CLOUD_DAY_COL = new THREE.Color(0xfdf2f6);
+const CLOUD_SUNSET_COL = new THREE.Color(0xf5a1b6);
+const CLOUD_NIGHT_COL = new THREE.Color(0x241c2c);
 
 export default function Scroll3DScene({ scrollProgress = 0, className = "", compact = false }) {
   const containerRef = useRef(null);
@@ -149,7 +153,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050407, 0.0155);
+    scene.fog = new THREE.FogExp2(0x050407, 0.01);
 
     let envTex = makeStudioEnvTexture(isDarkRef.current);
     scene.environment = envTex;
@@ -252,6 +256,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
             }
 
             gl_FragColor = vec4(sky, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
           }
         `,
       })
@@ -280,6 +286,43 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     });
     const starPoints = new THREE.Points(starGeo, starMat);
     scene.add(starPoints);
+
+    // Sculpted stylized low-poly 3D cloud bands inspired by architectural dusk illustration
+    const cloudMat = new THREE.MeshBasicMaterial({
+      color: 0xfdf2f6,
+      transparent: true,
+      opacity: 0.75,
+      fog: false,
+    });
+    const cloudGroup = new THREE.Group();
+    const cloudDefs = [
+      { x: -18, y: 11.2, z: -18, s: 1.4, spd: 0.18 },
+      { x: -6, y: 13.0, z: -22, s: 1.65, spd: 0.12 },
+      { x: 9, y: 10.6, z: -19, s: 1.35, spd: 0.2 },
+      { x: 22, y: 12.4, z: -24, s: 1.7, spd: 0.15 },
+      { x: -25, y: 9.8, z: -15, s: 1.2, spd: 0.22 },
+      { x: 3, y: 11.6, z: -16, s: 1.15, spd: 0.17 },
+    ];
+    const cloudPuffs = [];
+    const puffGeo = new THREE.SphereGeometry(1, 10, 8);
+    cloudDefs.forEach((c) => {
+      const cluster = new THREE.Group();
+      [
+        [0, 0.15, 0, 1.55, 0.42, 0.75],
+        [-1.05, -0.05, 0.1, 1.1, 0.34, 0.65],
+        [1.1, -0.04, -0.08, 1.15, 0.35, 0.65],
+      ].forEach(([px, py, pz, sx, sy, sz]) => {
+        const m = new THREE.Mesh(puffGeo, cloudMat);
+        m.position.set(px, py, pz);
+        m.scale.set(sx, sy, sz);
+        cluster.add(m);
+      });
+      cluster.position.set(c.x, c.y, c.z);
+      cluster.scale.setScalar(c.s);
+      cloudGroup.add(cluster);
+      cloudPuffs.push({ cluster, baseX: c.x, speed: c.spd });
+    });
+    scene.add(cloudGroup);
 
     const camera = new THREE.PerspectiveCamera(compact ? 45 : 40, width / height, 0.1, 240);
     camera.position.set(-14.5, compact ? 3.6 : 2.35, compact ? 15.0 : 14.2);
@@ -443,47 +486,31 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       scene.add(pier);
     });
 
+    // Clean architectural pink trim rails along viaduct deck (unobstructed horizon view)
     const archMat = new THREE.MeshStandardMaterial({
       color: 0xf4b0c8,
       roughness: 0.28,
       metalness: 0.72,
       emissive: 0x4b1830,
-      emissiveIntensity: 0.35,
+      emissiveIntensity: 0.42,
       envMapIntensity: 0.75,
     });
-    const cableMat = new THREE.MeshStandardMaterial({
-      color: 0xd4c7ce,
-      roughness: 0.38,
-      metalness: 0.82,
-    });
-    [-1.42, 1.42].forEach((sideOffset) => {
-      const archPts = [];
-      for (let k = 0; k <= 24; k += 1) {
-        const u = k / 24;
-        const t = 0.28 + u * 0.32;
+    [-1.44, 1.44].forEach((sideOffset) => {
+      const curbPts = [];
+      for (let k = 0; k <= 36; k += 1) {
+        const t = k / 36;
         const pt = routeCurve.getPointAt(t);
         const tan = routeCurve.getTangentAt(t).normalize();
         const side = new THREE.Vector3().crossVectors(up, tan).normalize();
-        const arcHeight = Math.sin(u * Math.PI) * 3.1;
         const basePt = pt.clone().addScaledVector(side, sideOffset);
-        archPts.push(new THREE.Vector3(basePt.x, basePt.y + arcHeight, basePt.z));
-
-        if (k > 2 && k < 22 && k % 3 === 0) {
-          const cable = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.018, 0.018, Math.max(0.2, arcHeight), 6),
-            cableMat
-          );
-          cable.position.set(basePt.x, basePt.y + arcHeight / 2, basePt.z);
-          scene.add(cable);
-        }
+        curbPts.push(new THREE.Vector3(basePt.x, basePt.y + 0.34, basePt.z));
       }
-      const archCurve = new THREE.CatmullRomCurve3(archPts);
-      const archMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(archCurve, 48, 0.085, 8, false),
+      const curbCurve = new THREE.CatmullRomCurve3(curbPts);
+      const curbMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(curbCurve, 96, 0.036, 6, false),
         archMat
       );
-      archMesh.castShadow = true;
-      scene.add(archMesh);
+      scene.add(curbMesh);
     });
 
     const dashGeo = new THREE.BoxGeometry(0.08, 0.025, 0.52);
@@ -594,6 +621,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const trafficRigs = [];
     let townBeacon = null;
     let campusBeacon = null;
+    let campusGlassMat = null;
     let valleyTerrain = null;
 
     const tuneMatteEnv = (obj, intensity = 0.14) => {
@@ -607,7 +635,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const loader = new GLTFLoader();
     let disposed = false;
     loader.load(
-      "/models/covoit_route.glb?v=2",
+      "/models/covoit_route.glb?v=3",
       (gltf) => {
         if (disposed) return;
         const root = gltf.scene;
@@ -620,6 +648,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         const pineNode = root.getObjectByName("CypressTree");
         const broadleafNode = root.getObjectByName("BroadleafTree");
         const blossomNode = root.getObjectByName("BlossomTree");
+        const palmNode = root.getObjectByName("PalmTree");
         const trafficNode = root.getObjectByName("TrafficCar");
 
         const carScale = 0.54;
@@ -664,8 +693,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
         if (townNode) {
           townBeacon = townNode;
-          townBeacon.position.set(routePoints[0].x - 3.4, -0.08, routePoints[0].z - 2.3);
-          townBeacon.scale.setScalar(0.76);
+          townBeacon.position.set(routePoints[0].x - 4.4, -0.08, routePoints[0].z - 3.6);
+          townBeacon.scale.setScalar(0.64);
           tuneMatteEnv(townBeacon, 0.22);
           townBeacon.traverse((c) => {
             if (c.isMesh) {
@@ -679,13 +708,26 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         if (campusNode) {
           campusBeacon = campusNode;
           const endPt = routePoints[routePoints.length - 1];
-          campusBeacon.position.set(endPt.x + 1.9, -0.02, endPt.z - 0.8);
-          campusBeacon.scale.setScalar(0.95);
+          campusBeacon.position.set(endPt.x + 1.4, -0.02, endPt.z - 2.4);
+          campusBeacon.rotation.y = -0.35;
+          campusBeacon.scale.setScalar(1.06);
           tuneMatteEnv(campusBeacon, 0.28);
           campusBeacon.traverse((c) => {
             if (c.isMesh) {
               c.castShadow = true;
               c.receiveShadow = true;
+              if (c.material?.name === "CampusGlass") {
+                c.material.emissive = new THREE.Color(0xd9a173);
+                c.material.emissiveIntensity = 0.25;
+                campusGlassMat = c.material;
+              } else if (c.material?.name === "CampusWater") {
+                c.material.roughness = 0.14;
+                c.material.metalness = 0.45;
+                c.material.envMapIntensity = 0.9;
+              } else if (c.material?.name === "CampusLED") {
+                c.material.emissive = new THREE.Color(0xf5b6ce);
+                c.material.emissiveIntensity = 1.1;
+              }
             }
           });
           scene.add(campusBeacon);
@@ -754,38 +796,35 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Rich multi-species Blender forest along the corridor
-        const speciesTemplates = [broadleafNode, pineNode, blossomNode].filter(Boolean);
+        // Rich multi-species Blender forest along the corridor (Broadleaf, Cypress, Blossom, Palm)
+        const speciesTemplates = [broadleafNode, pineNode, blossomNode, palmNode].filter(Boolean);
         if (speciesTemplates.length > 0) {
           const treePlacements = [
-            [-17.2, 8.6, 1.15, 0, 0.4],
-            [-14.8, -3.6, 1.05, 1, 1.2],
-            [-16.4, 1.2, 1.05, 2, 2.1],
-            [-11.2, -4.5, 1.28, 0, 0.9],
-            [-9.5, 7.6, 0.96, 1, 1.7],
-            [-8.4, -6.2, 1.32, 2, 2.6],
-            [-5.8, -4.8, 1.1, 0, 0.5],
+            [-18.8, 2.4, 1.18, 3, 0.4],
+            [-16.2, -3.2, 1.05, 1, 1.2],
+            [-14.2, -4.6, 1.12, 2, 2.1],
+            [-11.2, -4.8, 1.22, 0, 0.9],
+            [-9.5, -5.6, 0.98, 1, 1.7],
+            [-8.4, -6.5, 1.28, 2, 2.6],
+            [-5.8, -4.9, 1.1, 0, 0.5],
             [-5.2, -7.8, 1.38, 1, 1.3],
             [-3.4, -5.8, 1.18, 2, 2.0],
-            [-1.6, 6.8, 1.18, 0, 1.1],
+            [-1.2, -5.6, 1.22, 3, 2.3],
             [0.4, -5.4, 1.12, 1, 2.9],
-            [2.4, 6.2, 1.2, 2, 0.6],
-            [4.2, 5.8, 1.18, 0, 1.9],
             [4.8, -7.2, 1.35, 2, 2.4],
-            [6.4, -4.6, 1.15, 1, 0.2],
-            [8.2, 6.4, 1.28, 0, 1.5],
+            [6.4, -4.8, 1.15, 1, 0.2],
+            [7.5, -5.6, 1.24, 3, 0.8],
             [9.8, -5.6, 1.08, 2, 2.7],
-            [11.6, -3.9, 1.16, 1, 0.8],
-            [12.8, 6.1, 1.24, 2, 1.6],
+            [11.6, -4.2, 1.16, 1, 0.8],
             [14.2, -6.8, 1.34, 0, 2.3],
-            [15.6, 4.8, 1.12, 1, 1.0],
-            [17.4, -5.2, 1.22, 2, 2.8],
-            [-17.2, -5.5, 1.25, 1, 0.7],
+            [16.0, -4.8, 1.12, 1, 1.0],
+            [17.2, -5.8, 1.22, 3, 0.6],
+            [24.4, -5.2, 1.3, 3, 0.2],
+            [23.2, -0.4, 1.22, 3, 1.1],
+            [17.4, -5.4, 1.2, 2, 2.8],
+            [-17.2, -5.8, 1.25, 1, 0.7],
             [-12.2, -7.8, 1.32, 2, 1.4],
-            [-0.8, 7.6, 1.32, 1, 2.2],
-            [7.2, 9.2, 1.4, 2, 0.3],
             [13.4, -9.0, 1.38, 1, 1.8],
-            [-4.0, 7.2, 1.22, 2, 2.5],
           ];
           treePlacements.forEach(([tx, tz, sc, speciesIdx, rotY]) => {
             const tmpl = speciesTemplates[speciesIdx % speciesTemplates.length];
@@ -826,8 +865,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
         if (terrainNode) {
           valleyTerrain = terrainNode;
-          valleyTerrain.position.set(0, -0.22, 0);
-          valleyTerrain.scale.set(1.25, 1.0, 1.35);
+          valleyTerrain.position.set(0, -0.32, 0);
+          valleyTerrain.scale.set(1.25, 0.56, 1.35);
           tuneMatteEnv(valleyTerrain, 0.08);
           valleyTerrain.traverse((c) => {
             if (c.isMesh) c.receiveShadow = true;
@@ -977,8 +1016,16 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       hemiLight.intensity = THREE.MathUtils.lerp(darkMode ? 0.95 : 1.2, 0.48, nightMix);
       rimLight.intensity = THREE.MathUtils.lerp(1.05, 1.65, nightMix);
 
-      // Car beams & streetlamps wake up cleanly from Sunset -> Night
-      const glowLevel = Math.max(sunsetMix * 0.5, nightMix);
+      // Car beams, pavilion windows & streetlamps wake up cleanly from Sunset -> Night
+      const glowLevel = Math.max(sunsetMix * 0.55, nightMix);
+      if (campusGlassMat) {
+        campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.16, 1.05, glowLevel);
+      }
+      cloudMat.color
+        .copy(CLOUD_DAY_COL)
+        .lerp(CLOUD_SUNSET_COL, sunsetMix)
+        .lerp(CLOUD_NIGHT_COL, nightMix);
+      cloudMat.opacity = THREE.MathUtils.lerp(0.75, 0.32, nightMix);
       headDecal.material.opacity = THREE.MathUtils.lerp(0.18, 0.86, glowLevel);
       tailDecal.material.opacity = THREE.MathUtils.lerp(0.2, 0.72, glowLevel);
       headSpotLight.intensity = THREE.MathUtils.lerp(0.5, 3.2, glowLevel);
@@ -1054,6 +1101,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const desiredCamPos = new THREE.Vector3();
       const desiredLookAt = new THREE.Vector3();
 
+      const endCampusPt = routePoints[routePoints.length - 1];
       const kf1 = new THREE.Vector3(-13.8, compact ? 3.5 : 2.35, compact ? 14.8 : 14.2);
       const kf2 = carPos
         .clone()
@@ -1065,11 +1113,11 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         .addScaledVector(sideVec, 6.2)
         .addScaledVector(tangent, 1.4)
         .add(new THREE.Vector3(0, compact ? 2.4 : 1.85, 0));
-      const kf4 = carPos
-        .clone()
-        .addScaledVector(tangent, -5.6)
-        .addScaledVector(sideVec, 5.8)
-        .add(new THREE.Vector3(0, compact ? 4.0 : 3.2, 0));
+      const kf4 = new THREE.Vector3(
+        endCampusPt.x - 8.2,
+        compact ? 3.4 : 2.5,
+        endCampusPt.z + (compact ? 11.2 : 9.4)
+      );
 
       if (clampedT < 0.28) {
         const b = THREE.MathUtils.smoothstep(clampedT, 0.05, 0.28);
@@ -1104,6 +1152,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       if (!prefersReducedMotion) {
         particles.rotation.y = elapsed * 0.015;
         starPoints.rotation.y = elapsed * 0.004;
+        cloudPuffs.forEach((cp) => {
+          cp.cluster.position.x = ((cp.baseX + elapsed * cp.speed + 35) % 70) - 35;
+        });
       }
 
       renderer.render(scene, camera);
@@ -1139,6 +1190,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       lampGlowTex.dispose();
       starGeo.dispose();
       starMat.dispose();
+      puffGeo.dispose();
+      cloudMat.dispose();
       renderer.dispose();
     };
   }, [compact]);
