@@ -611,8 +611,6 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
 
     const wheelNodes = [];
     const trafficRigs = [];
-    let algeriaMap = null;
-    let algeriaPinGlowMat = null;
     let campusBeacon = null;
     let campusGlassMat = null;
     let valleyTerrain = null;
@@ -628,19 +626,15 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     const loader = new GLTFLoader();
     let disposed = false;
     loader.load(
-      "/models/covoit_route.glb?v=6",
+      "/models/covoit_route.glb?v=7",
       (gltf) => {
         if (disposed) return;
         const root = gltf.scene;
         const bodyNode = root.getObjectByName("HeroCarBody");
-        const mapNode = root.getObjectByName("AlgeriaMap");
         const campusNode = root.getObjectByName("CampusBeacon");
         const terrainNode = root.getObjectByName("ValleyTerrain");
         const lampNode = root.getObjectByName("StreetLamp");
-        const gantryNode = root.getObjectByName("OverheadGantry");
-        const pineNode = root.getObjectByName("CypressTree");
-        const broadleafNode = root.getObjectByName("BroadleafTree");
-        const blossomNode = root.getObjectByName("BlossomTree");
+        const cypressNode = root.getObjectByName("CypressTree");
         const palmNode = root.getObjectByName("PalmTree");
         const trafficNode = root.getObjectByName("TrafficCar");
 
@@ -684,25 +678,6 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // Act I Highlight: Upright Sculpted 139-pt Map of Algeria Monument beside on-ramp
-        if (mapNode) {
-          algeriaMap = mapNode;
-          algeriaMap.position.set(-25.4, 0.0, -7.8);
-          algeriaMap.rotation.y = 0.25;
-          algeriaMap.scale.setScalar(1.24);
-          tuneMatteEnv(algeriaMap, 0.32);
-          algeriaMap.traverse((c) => {
-            if (c.isMesh) {
-              c.castShadow = true;
-              c.receiveShadow = true;
-              if (c.material?.name === "AlgeriaCityPin") {
-                algeriaPinGlowMat = c.material;
-              }
-            }
-          });
-          scene.add(algeriaMap);
-        }
-
         // Act IV Destination: Modernist Algerian Campus Arrival Pavilion + Palms
         if (campusNode) {
           campusBeacon = campusNode;
@@ -732,9 +707,9 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           scene.add(campusBeacon);
         }
 
-        // Twin-arm Autoroute median mast lights (first pole clear east of Algeria monument)
+        // Twin-arm Autoroute median mast lights spaced smoothly down center barrier
         if (lampNode) {
-          [0.19, 0.28, 0.38, 0.5, 0.62, 0.74, 0.85, 0.94].forEach((t, idx) => {
+          [0.14, 0.28, 0.42, 0.56, 0.7, 0.84, 0.96].forEach((t, idx) => {
             const pt = routeCurve.getPointAt(t);
             const tan = routeCurve.getTangentAt(t).normalize();
             const lampClone = lampNode.clone();
@@ -775,56 +750,28 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           });
         }
 
-        // 4-lane spanning Autoroute overhead signage portals
-        if (gantryNode) {
-          [0.32, 0.65].forEach((t) => {
-            const pt = routeCurve.getPointAt(t);
-            const tan = routeCurve.getTangentAt(t).normalize();
-            const gClone = gantryNode.clone();
-            gClone.position.set(pt.x, 0.0, pt.z);
-            gClone.scale.set(1.02, 1.0, 1.0);
-            gClone.rotation.y = Math.atan2(tan.x, tan.z);
-            tuneMatteEnv(gClone, 0.35);
-            gClone.traverse((c) => {
-              if (c.isMesh) {
-                c.castShadow = true;
-                if (c.material?.name === "GantryBoard") {
-                  c.material.color.setHex(0x0c0a0f);
-                } else if (c.material?.name === "GantryLED") {
-                  c.material.color.setHex(0xf9c5d8);
-                  if (c.material.emissive) c.material.emissive.setHex(0xf5b6ce);
-                }
-              }
-            });
-            scene.add(gClone);
-          });
-        }
-
-        // Smooth Mediterranean palms, pines, olive broadleafs & blossoms framing background hills
-        const speciesTemplates = [broadleafNode, pineNode, blossomNode, palmNode].filter(Boolean);
+        // Sleek Mediterranean palms & tall dark cypress spires framing the corridor cleanly
+        const speciesTemplates = [cypressNode, palmNode].filter(Boolean);
         if (speciesTemplates.length > 0) {
           const treePlacements = [
-            // Western Algeria Map + On-ramp oasis palms
-            [-32.5, -5.8, 1.15, 3, 0.4],
-            [-21.2, -9.5, 1.18, 3, 1.3],
-            [-28.8, -11.2, 1.12, 1, 0.9],
-            [-18.5, -6.5, 1.08, 2, 2.2],
-            [-15.2, -7.8, 1.25, 0, 1.4],
-            [-11.8, -6.2, 1.18, 3, 0.6],
-            [-8.4, -8.5, 1.28, 1, 2.0],
-            [-4.6, -6.8, 1.12, 2, 1.1],
-            [-1.2, -9.2, 1.32, 0, 2.6],
-            [2.4, -7.2, 1.24, 3, 1.8],
-            [6.0, -8.4, 1.3, 1, 0.5],
-            [9.6, -6.8, 1.14, 2, 2.9],
-            [13.4, -8.8, 1.26, 0, 1.2],
-            [16.8, -6.4, 1.22, 3, 0.7],
-            [20.2, -9.4, 1.35, 1, 1.7],
-            // Eastern Campus Pavilion coastal palm frame (matching DiarCare sunset pavilion framing)
-            [22.4, -6.8, 1.26, 3, 0.3],
-            [25.6, -12.4, 1.18, 1, 2.1],
-            [34.8, -7.2, 1.34, 3, 1.5],
-            [37.2, -10.5, 1.22, 2, 0.8],
+            [-32.5, -6.2, 1.12, 1, 0.4],
+            [-28.8, -8.4, 1.24, 0, 0.9],
+            [-23.2, -6.6, 1.18, 1, 1.3],
+            [-18.6, -7.5, 1.15, 0, 2.2],
+            [-14.4, -8.2, 1.22, 0, 1.4],
+            [-10.2, -6.4, 1.16, 1, 0.6],
+            [-6.4, -7.8, 1.28, 0, 2.0],
+            [-2.2, -6.9, 1.18, 0, 1.1],
+            [2.4, -6.8, 1.22, 1, 1.8],
+            [6.4, -8.2, 1.28, 0, 0.5],
+            [10.2, -7.0, 1.15, 0, 2.4],
+            [14.8, -6.4, 1.22, 1, 0.7],
+            [19.2, -8.4, 1.3, 0, 1.7],
+            // Coastal Campus Pavilion framing matching DiarCare silhouette aesthetic
+            [22.2, -6.8, 1.22, 1, 0.3],
+            [24.4, -9.8, 1.2, 0, 2.1],
+            [34.8, -7.0, 1.28, 1, 1.5],
+            [36.8, -9.6, 1.22, 0, 0.8],
           ];
           treePlacements.forEach(([tx, tz, sc, speciesIdx, rotY]) => {
             const tmpl = speciesTemplates[speciesIdx % speciesTemplates.length];
@@ -991,8 +938,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         scene.fog.color.copy(FOG_LIGHT_DAY).lerp(FOG_SUNSET, sunsetMix).lerp(FOG_NIGHT, nightMix);
       }
 
-      const sunElev = THREE.MathUtils.lerp(0.28, -0.14, THREE.MathUtils.smoothstep(t, 0.08, 0.82));
-      const sunAzim = THREE.MathUtils.lerp(0.5, -0.45, t);
+      const sunElev = THREE.MathUtils.lerp(0.26, -0.14, THREE.MathUtils.smoothstep(t, 0.08, 0.82));
+      const sunAzim = THREE.MathUtils.lerp(0.72, -0.58, t);
       skyUniforms.uSunDir.value.set(sunAzim, sunElev, -0.84).normalize();
       skyUniforms.uSunColor.value.copy(SUN_DAY_COL).lerp(SUN_SET_COL, sunsetMix);
       skyUniforms.uSunIntensity.value = (1.0 - nightMix) * (1.0 + sunsetMix * 0.45);
@@ -1018,9 +965,6 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const glowLevel = Math.max(sunsetMix * 0.55, nightMix);
       if (campusGlassMat) {
         campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.2, 1.2, glowLevel);
-      }
-      if (algeriaPinGlowMat) {
-        algeriaPinGlowMat.emissiveIntensity = 1.8 + Math.sin(elapsed * 2.4) * 0.5;
       }
       cloudMat.color
         .copy(CLOUD_DAY_COL)
@@ -1100,32 +1044,36 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         item.rig.lookAt(laneTarget.x, laneTarget.y, laneTarget.z);
       });
 
-      // 4-Act Cinematic Camera Choreography across unobstructed +Z side of 72m Autoroute
+      // 4-Act Panoramic Autoroute Camera Framing (drops palm & horizon silhouettes cleanly below hero title)
       const endCampusPt = routePoints[routePoints.length - 1];
-      const act1Pos = new THREE.Vector3(-28.4, compact ? 4.4 : 3.2, compact ? 13.6 : 11.4);
+      const act1Pos = new THREE.Vector3(-31.2, compact ? 3.5 : 2.55, compact ? 13.8 : 11.8);
       const act2Pos = carPos
         .clone()
-        .addScaledVector(tangent, -7.2)
+        .addScaledVector(tangent, -7.6)
         .addScaledVector(sideVec, -4.4)
-        .add(new THREE.Vector3(0, compact ? 2.9 : 2.15, 0));
+        .add(new THREE.Vector3(0, compact ? 2.9 : 2.25, 0));
       const act3Pos = carPos
         .clone()
-        .addScaledVector(sideVec, -7.8)
-        .addScaledVector(tangent, -0.6)
-        .add(new THREE.Vector3(0, compact ? 2.5 : 1.85, 0));
+        .addScaledVector(sideVec, -8.4)
+        .addScaledVector(tangent, -0.5)
+        .add(new THREE.Vector3(0, compact ? 2.5 : 1.9, 0));
       const act4Pos = new THREE.Vector3(
-        endCampusPt.x - 13.2,
-        compact ? 3.6 : 2.65,
-        endCampusPt.z + (compact ? 12.2 : 10.2)
+        endCampusPt.x - 13.6,
+        compact ? 3.4 : 2.5,
+        endCampusPt.z + (compact ? 12.2 : 10.6)
       );
 
-      const act1Target = new THREE.Vector3(-26.4, 2.05, -3.8);
+      const act1Target = carPos.clone().add(new THREE.Vector3(3.6, compact ? 1.4 : 1.72, -2.4));
       const act2Target = carPos
         .clone()
-        .lerp(lookTarget, 0.45)
-        .add(new THREE.Vector3(0, 1.05, 0));
-      const act3Target = carPos.clone().add(new THREE.Vector3(0, 1.25, 0));
-      const act4Target = new THREE.Vector3(endCampusPt.x - 5.2, 1.7, endCampusPt.z - 5.4);
+        .lerp(lookTarget, 0.48)
+        .add(new THREE.Vector3(0, compact ? 1.25 : 1.6, 0));
+      const act3Target = carPos.clone().add(new THREE.Vector3(0, compact ? 1.2 : 1.65, 0));
+      const act4Target = new THREE.Vector3(
+        endCampusPt.x - 5.2,
+        compact ? 1.55 : 1.95,
+        endCampusPt.z - 5.4
+      );
 
       const desiredCamPos = new THREE.Vector3();
       const desiredLookAt = new THREE.Vector3();

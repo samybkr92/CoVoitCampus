@@ -4,41 +4,39 @@ import { ArrowRight, Compass, MapPin, Navigation } from "lucide-react";
 
 import algeriaOutline from "../data/algeriaOutline.json";
 
-// Real aspect-corrected projection centered on Algeria (lon: -8.68..11.97, lat: 18.99..37.09)
 function proj([lon, lat]) {
-  const cosMid = 0.883; // cos(28 deg) maintains true geographic proportions
-  const x = Number((295 + (lon - 1.64) * cosMid * 21.8).toFixed(1));
-  const y = Number((262 - (lat - 28.04) * 24.4).toFixed(1));
+  const cosMid = 0.883;
+  const x = Number((295 + (lon - 1.64) * cosMid * 22.0).toFixed(1));
+  const y = Number((258 - (lat - 28.04) * 24.6).toFixed(1));
   return [x, y];
 }
 
 const BORDER_PATH =
   algeriaOutline.map((pt, i) => `${i === 0 ? "M" : "L"}${proj(pt).join(",")}`).join(" ") + " Z";
 
-// Actual Autoroute Est-Ouest curve across Northern Algeria + Trans-Saharan N1 toward Tamanrasset
 const EAST_WEST_AUTOROUTE_LONLAT = [
-  [-1.31, 34.88], // Tlemcen
-  [-0.63, 35.69], // Oran
-  [0.55, 35.93], // Relizane
-  [1.33, 36.17], // Chlef
-  [2.45, 36.59], // Tipaza
-  [2.88, 36.5], // Blida
-  [3.18, 36.71], // Alger / USTHB
-  [3.47, 36.76], // Boumerdès
-  [4.06, 36.7], // Tizi Ouzou
-  [5.04, 36.75], // Béjaïa
-  [5.41, 36.19], // Sétif
-  [6.61, 36.36], // Constantine
-  [7.75, 36.9], // Annaba
+  [-1.31, 34.88],
+  [-0.63, 35.69],
+  [0.55, 35.93],
+  [1.33, 36.17],
+  [2.45, 36.59],
+  [2.88, 36.5],
+  [3.18, 36.71],
+  [3.47, 36.76],
+  [4.06, 36.7],
+  [5.04, 36.75],
+  [5.41, 36.19],
+  [6.61, 36.36],
+  [7.75, 36.9],
 ];
 
 const TRANSSAHARAN_N1_LONLAT = [
-  [3.05, 36.75], // Alger
-  [2.88, 36.48], // Blida
-  [2.86, 33.8], // Laghouat
-  [3.67, 32.49], // Ghardaia
-  [2.52, 27.19], // In Salah
-  [5.52, 22.79], // Tamanrasset
+  [3.05, 36.75],
+  [2.88, 36.48],
+  [2.86, 33.8],
+  [3.67, 32.49],
+  [2.52, 27.19],
+  [5.52, 22.79],
 ];
 
 const SPINE_PATH = EAST_WEST_AUTOROUTE_LONLAT.map(
@@ -49,11 +47,11 @@ const SAHARA_N1_PATH = TRANSSAHARAN_N1_LONLAT.map(
   (pt, i) => `${i === 0 ? "M" : "L"}${proj(pt).join(",")}`
 ).join(" ");
 
-const SOUTHERN_CITIES = [
-  { name: "Constantine", coords: [6.61, 36.36], dx: 12, dy: 4, align: "start" },
+const NATIONAL_LANDMARKS = [
+  { name: "Constantine · 25", coords: [6.61, 36.36], dx: 10, dy: 4, align: "start" },
   { name: "Béchar · 08", coords: [-2.22, 31.61], dx: -10, dy: 4, align: "end" },
-  { name: "Ghardaïa · 47", coords: [3.67, 32.49], dx: 12, dy: 4, align: "start" },
-  { name: "Tamanrasset · 11", coords: [5.52, 22.79], dx: 12, dy: 4, align: "start" },
+  { name: "Ghardaïa · 47", coords: [3.67, 32.49], dx: 10, dy: 4, align: "start" },
+  { name: "Tamanrasset · 11", coords: [5.52, 22.79], dx: 10, dy: 4, align: "start" },
 ];
 
 const WILAYA_HUBS = [
@@ -79,7 +77,7 @@ const WILAYA_HUBS = [
     queryParam: "departure",
     searchValue: "Tipaza",
     coords: [2.45, 36.59],
-    zoomX: "24%",
+    zoomX: "23%",
     campus: "Koléa Campus · Alger 3 Dely Ibrahim",
     corridor: "Coastal Express West · Zéralda · Chéraga",
     typicalFare: "220 – 340 DZD",
@@ -94,7 +92,7 @@ const WILAYA_HUBS = [
     queryParam: "departure",
     searchValue: "Boufarik",
     coords: [2.88, 36.5],
-    zoomX: "39%",
+    zoomX: "38%",
     campus: "Université de Blida 1 — Soumaa",
     corridor: "Autoroute Nord-Sud A1 · Boufarik · Birkhadem",
     typicalFare: "140 – 240 DZD",
@@ -109,7 +107,7 @@ const WILAYA_HUBS = [
     queryParam: "destination",
     searchValue: "USTHB",
     coords: [3.18, 36.71],
-    zoomX: "54%",
+    zoomX: "53%",
     campus: "USTHB Bab Ezzouar · Alger 1 & 3",
     corridor: "Autoroute Est-Ouest Hub · A1 / Rocade Sud",
     typicalFare: "120 – 320 DZD",
@@ -170,14 +168,14 @@ export function AlgeriaCorridorMap() {
   const [activeX, activeY] = proj(activeHub.coords);
 
   return (
-    <section id="algeria-map" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section id="algeria-map" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-campus">
             CORRIDORS · ALGÉRIE
           </p>
-          <h2 className="font-display mt-2 text-2xl font-bold uppercase leading-[1.0] tracking-[-0.02em] text-charcoal sm:text-4xl lg:text-[2.6rem]">
-            ACROSS WILAYAS.
+          <h2 className="font-display mt-2 text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-charcoal sm:text-5xl lg:text-[3.25rem]">
+            ACROSS ALGERIA.
           </h2>
         </div>
         <p className="max-w-xs text-sm leading-relaxed text-muted">
@@ -187,12 +185,12 @@ export function AlgeriaCorridorMap() {
       </div>
 
       <div className="grid gap-5 rounded-[26px] border border-border bg-surface p-5 sm:p-7 lg:grid-cols-12 lg:items-stretch">
-        {/* Left: High-Accuracy Natural Earth Map of Algeria + Magnified Northern Corridor Strip */}
+        {/* Left: Dot-Matrix + Vector National Map of Algeria */}
         <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-border bg-ivory p-4 sm:p-5 lg:col-span-7">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
               <Compass className="h-3.5 w-3.5 text-campus" aria-hidden="true" />
-              Algeria · 50m Geographic Outline
+              National Corridor Network
             </span>
             <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[10px] text-campus">
               {activeHub.coords[1].toFixed(2)}° N · {activeHub.coords[0].toFixed(2)}° E
@@ -202,34 +200,35 @@ export function AlgeriaCorridorMap() {
           <svg
             viewBox="0 0 600 500"
             role="img"
-            aria-label="Accurate map of Algeria highlighting the Autoroute Est-Ouest and southern arteries"
-            className="mx-auto h-auto max-h-[340px] w-full"
+            aria-label="Dot-matrix cartographic map of Algeria highlighting the Autoroute Est-Ouest"
+            className="mx-auto h-auto max-h-[360px] w-full"
           >
             <defs>
-              <radialGradient id="dzNorthGlow" cx="56%" cy="16%" r="52%">
-                <stop offset="0%" stopColor="rgba(248, 194, 214, 0.2)" />
-                <stop offset="55%" stopColor="rgba(248, 194, 214, 0.05)" />
-                <stop offset="100%" stopColor="rgba(248, 194, 214, 0)" />
+              <clipPath id="algeriaTerritoryClip">
+                <path d={BORDER_PATH} />
+              </clipPath>
+              <pattern id="algeriaDotMatrix" width="9" height="9" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="1.3" fill="rgba(248, 194, 214, 0.28)" />
+              </pattern>
+              <radialGradient id="dzNorthFocus" cx="55%" cy="14%" r="48%">
+                <stop offset="0%" stopColor="rgba(245, 182, 206, 0.22)" />
+                <stop offset="55%" stopColor="rgba(245, 182, 206, 0.05)" />
+                <stop offset="100%" stopColor="rgba(245, 182, 206, 0)" />
               </radialGradient>
-              <linearGradient id="dzBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="rgba(248, 194, 214, 0.72)" />
-                <stop offset="50%" stopColor="rgba(248, 194, 214, 0.35)" />
-                <stop offset="100%" stopColor="rgba(248, 194, 214, 0.62)" />
-              </linearGradient>
-              <linearGradient id="dzAutorouteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#F5B6CE" stopOpacity="0.6" />
+              <linearGradient id="dzAutorouteLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#F5B6CE" stopOpacity="0.65" />
                 <stop offset="50%" stopColor="#FCE7F3" stopOpacity="1" />
-                <stop offset="100%" stopColor="#F5B6CE" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="#F5B6CE" stopOpacity="0.65" />
               </linearGradient>
             </defs>
 
-            {/* Coordinate Graticule */}
-            {[80, 175, 270, 365, 460].map((yPos) => (
+            {/* Latitude / Longitude Graticule */}
+            {[85, 180, 275, 370, 465].map((yPos) => (
               <line
                 key={`lat-${yPos}`}
-                x1="24"
+                x1="20"
                 y1={yPos}
-                x2="576"
+                x2="580"
                 y2={yPos}
                 stroke="rgba(255,255,255,0.04)"
                 strokeDasharray="3 6"
@@ -248,77 +247,89 @@ export function AlgeriaCorridorMap() {
             ))}
 
             <text
-              x="295"
+              x="145"
               y="32"
               textAnchor="middle"
-              fill="rgba(255,255,255,0.22)"
-              fontSize="10"
-              letterSpacing="4"
+              fill="rgba(255,255,255,0.26)"
+              fontSize="9.5"
+              letterSpacing="3.5"
               fontFamily="JetBrains Mono, monospace"
             >
               MER MÉDITERRANÉE
             </text>
 
-            {/* True 139-Vertex Natural Earth Silhouette of Algeria */}
+            {/* Interior Architectural Dot-Matrix Fill clipped to 139-pt Algeria Border */}
+            <path d={BORDER_PATH} fill="rgba(255,255,255,0.025)" />
+            <rect
+              x="0"
+              y="0"
+              width="600"
+              height="500"
+              fill="url(#algeriaDotMatrix)"
+              clipPath="url(#algeriaTerritoryClip)"
+            />
+            <path d={BORDER_PATH} fill="url(#dzNorthFocus)" />
+
+            {/* High-Contrast Territorial Outline */}
             <path
               d={BORDER_PATH}
-              fill="url(#dzNorthGlow)"
-              stroke="url(#dzBorderGrad)"
-              strokeWidth="2"
+              fill="none"
+              stroke="rgba(248, 194, 214, 0.55)"
+              strokeWidth="1.9"
               strokeLinejoin="round"
             />
 
-            {/* Trans-Saharan RN1 Highway toward Ghardaïa & Tamanrasset */}
+            {/* Trans-Saharan RN1 Highway */}
             <path
               d={SAHARA_N1_PATH}
               fill="none"
-              stroke="rgba(248, 194, 214, 0.24)"
-              strokeWidth="1.4"
+              stroke="rgba(248, 194, 214, 0.34)"
+              strokeWidth="1.5"
               strokeDasharray="4 4"
             />
 
-            {/* Northern Coastal Zoom Framing Box (indicates magnified strip below) */}
+            {/* Northern Coastal Corridor Framing Window */}
             <rect
-              x="220"
+              x="218"
               y="40"
-              width="222"
+              width="226"
               height="48"
               rx="8"
-              fill="rgba(245, 182, 206, 0.05)"
-              stroke="rgba(248, 194, 214, 0.35)"
+              fill="rgba(245, 182, 206, 0.06)"
+              stroke="rgba(248, 194, 214, 0.42)"
               strokeWidth="1"
               strokeDasharray="3 3"
             />
 
-            {/* Autoroute Est-Ouest Luminous Coast Artery */}
+            {/* Luminous Autoroute Est-Ouest Coast Spine */}
             <path
               d={SPINE_PATH}
               fill="none"
-              stroke="rgba(245,182,206,0.26)"
-              strokeWidth="7"
+              stroke="rgba(245,182,206,0.28)"
+              strokeWidth="8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
               d={SPINE_PATH}
               fill="none"
-              stroke="url(#dzAutorouteGrad)"
-              strokeWidth="2.4"
+              stroke="url(#dzAutorouteLine)"
+              strokeWidth="2.6"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
 
-            {/* Saharan & Eastern National Orientation Cities */}
-            {SOUTHERN_CITIES.map((city) => {
+            {/* National Reference Anchors */}
+            {NATIONAL_LANDMARKS.map((city) => {
               const [cx, cy] = proj(city.coords);
               return (
                 <g key={city.name}>
-                  <circle cx={cx} cy={cy} r="2.8" fill="rgba(248,194,214,0.55)" />
+                  <circle cx={cx} cy={cy} r="3.2" fill="rgba(248,194,214,0.7)" />
                   <text
                     x={cx + city.dx}
                     y={cy + city.dy}
                     textAnchor={city.align}
-                    fill="rgba(255,255,255,0.42)"
+                    fill="rgba(255,255,255,0.56)"
                     fontSize="10"
                     fontFamily="JetBrains Mono, monospace"
                   >
@@ -328,7 +339,7 @@ export function AlgeriaCorridorMap() {
               );
             })}
 
-            {/* Clickable Wilaya Nodes on National Map */}
+            {/* Clickable Wilaya Nodes */}
             {WILAYA_HUBS.map((hub) => {
               const [cx, cy] = proj(hub.coords);
               const isSelected = hub.id === activeHub.id;
@@ -337,25 +348,24 @@ export function AlgeriaCorridorMap() {
                   key={`dot-${hub.id}`}
                   cx={cx}
                   cy={cy}
-                  r={isSelected ? "5.2" : "3.2"}
+                  r={isSelected ? "5.6" : "3.4"}
                   fill={isSelected ? "#F5B6CE" : "#18181D"}
                   stroke="#FCE7F3"
-                  strokeWidth={isSelected ? "2" : "1.2"}
+                  strokeWidth={isSelected ? "2.2" : "1.2"}
                   className="cursor-pointer"
                   onClick={() => setSelectedId(hub.id)}
                 />
               );
             })}
 
-            {/* Active Pulse Ring + Callout on Selected National Coordinate */}
             <circle
               cx={activeX}
               cy={activeY}
-              r="14"
+              r="15"
               fill="none"
               stroke="#F8C2D6"
-              strokeOpacity="0.6"
-              strokeWidth="1.3"
+              strokeOpacity="0.65"
+              strokeWidth="1.5"
             />
             <text
               x={activeHub.id === "oran" ? activeX - 10 : activeX + 12}
@@ -370,11 +380,11 @@ export function AlgeriaCorridorMap() {
             </text>
           </svg>
 
-          {/* Magnified Coastal Autoroute Zoom Inset Strip (zero label collision) */}
-          <div className="rounded-[14px] border border-border bg-surface/85 px-4 py-3.5">
-            <div className="mb-3 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-muted">
-              <span>Zoom · Northern Autoroute Est-Ouest (Oran ↔ Béjaïa)</span>
-              <span className="text-campus">Click city node</span>
+          {/* Magnified Northern Autoroute Corridor Strip */}
+          <div className="rounded-[14px] border border-border bg-surface/90 px-4 py-3.5">
+            <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              <span>Zoom · Northern Autoroute (Oran ↔ Béjaïa)</span>
+              <span className="text-campus">Select hub</span>
             </div>
 
             <div className="relative h-14">

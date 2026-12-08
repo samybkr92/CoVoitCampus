@@ -25,7 +25,7 @@ import Scroll3DScene from "../components/Scroll3DScene";
 import { useAuth } from "../context/AuthContext";
 
 const SCENARIO_ACTS = [
-  { id: "dawn", label: "01 · Dawn Map", progress: 0.08, icon: Sun },
+  { id: "dawn", label: "01 · Dawn", progress: 0.08, icon: Sun },
   { id: "autoroute", label: "02 · Autoroute", progress: 0.34, icon: Car },
   { id: "sunset", label: "03 · Sunset", progress: 0.62, icon: Sunrise },
   { id: "night", label: "04 · Campus Night", progress: 0.88, icon: Moon },
@@ -266,7 +266,14 @@ export function LandingPage() {
           <div className="absolute inset-0 z-0">
             <Scroll3DScene scrollProgress={scrollProgress} className="h-full w-full" />
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-44"
+              className="pointer-events-none absolute inset-x-0 top-0 h-44"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.14) 65%, rgba(0,0,0,0) 100%)",
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-40"
               style={{
                 background:
                   "linear-gradient(0deg, #000000 0%, rgba(0,0,0,0.68) 45%, rgba(0,0,0,0) 100%)",
@@ -274,24 +281,26 @@ export function LandingPage() {
             />
           </div>
 
-          {/* Monumental Architectural Wordmark Behind Horizon Line */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none relative z-[1] flex select-none justify-center overflow-hidden px-4 pt-8 sm:pt-11"
-          >
-            <span
-              className="font-display whitespace-nowrap text-[clamp(2rem,8.2vw,7.4rem)] font-extrabold uppercase leading-none tracking-[0.02em]"
-              style={{
-                color: "rgba(9, 9, 12, 0.62)",
-                WebkitTextStroke: "1.4px rgba(248, 194, 214, 0.34)",
-              }}
-            >
-              COVOIT_CAMPUS
-            </span>
+          {/* Proper Centralized Hero Title in Unobstructed Upper Sky */}
+          <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pt-6 text-center sm:px-6 sm:pt-8">
+            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 backdrop-blur-md">
+              <Compass className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white/90">
+                Algeria · University Carpooling
+              </span>
+            </div>
+
+            <h1 className="font-display text-3xl font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-[3.4rem]">
+              Share the Road <span className="text-forest">Across Algeria.</span>
+            </h1>
+
+            <p className="mx-auto mt-2.5 max-w-lg text-xs leading-relaxed text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-sm">
+              Verified student carpools from your Wilaya to campus along the Autoroute Est-Ouest.
+            </p>
           </div>
 
-          {/* Open Middle Runway: Full view of Algeria 3D Map, Autoroute Est-Ouest & Campus */}
-          <div className="min-h-[240px] flex-1 sm:min-h-[340px]" />
+          {/* Open Middle Viewport Showcasing Ground Autoroute, Palms, Coupe & Coastal Horizon */}
+          <div className="min-h-[210px] flex-1 sm:min-h-[280px]" />
 
           {/* Bottom Clean DiarCare Floating HUD Strip */}
           <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pb-6 sm:px-6 sm:pb-8">
@@ -498,7 +507,7 @@ export function LandingPage() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
               PROCESS
             </p>
-            <h2 className="font-display mt-2 text-2xl font-bold uppercase leading-[1.0] tracking-[-0.025em] text-charcoal sm:text-4xl lg:text-[2.65rem]">
+            <h2 className="font-display mt-2 text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-charcoal sm:text-5xl lg:text-[3.25rem]">
               HOW IT WORKS.
             </h2>
           </div>
@@ -538,7 +547,7 @@ export function LandingPage() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
               INFRASTRUCTURE
             </p>
-            <h2 className="font-display mt-2 text-2xl font-bold uppercase leading-[1.0] tracking-[-0.025em] text-charcoal sm:text-4xl lg:text-[2.65rem]">
+            <h2 className="font-display mt-2 text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-charcoal sm:text-5xl lg:text-[3.25rem]">
               EVERYTHING, ON ROUTE.
             </h2>
           </div>
@@ -602,7 +611,7 @@ export function LandingPage() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
               FLEXIBLE MODES
             </p>
-            <h2 className="font-display mt-2 text-2xl font-bold uppercase leading-[1.0] tracking-[-0.025em] text-charcoal sm:text-4xl lg:text-[2.65rem]">
+            <h2 className="font-display mt-2 text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-charcoal sm:text-5xl lg:text-[3.25rem]">
               ZERO COMMITMENT.
             </h2>
           </div>
