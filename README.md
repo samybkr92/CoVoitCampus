@@ -81,12 +81,12 @@ Open `http://localhost:5173` in your browser.
 
 Running `backend/seed.py` creates these **fictional development-only** student accounts (never use in production):
 
-| Role / Capability | Email | Password |
+| Active Role (Exclusive) | Email | Password |
 | --- | --- | --- |
-| Driver & Passenger (USTHB) | `yanis.driver@demo.covoitcampus.dz` | `DemoUser123!` |
-| Driver & Passenger (Béjaïa) | `meriem.driver@demo.covoitcampus.dz` | `DemoUser123!` |
+| Driver only (USTHB) | `yanis.driver@demo.covoitcampus.dz` | `DemoUser123!` |
+| Driver only (Béjaïa) | `meriem.driver@demo.covoitcampus.dz` | `DemoUser123!` |
 | Passenger only (USTHB) | `sofiane.passenger@demo.covoitcampus.dz` | `DemoUser123!` |
-| Driver & Passenger (Blida) | `lina.both@demo.covoitcampus.dz` | `DemoUser123!` |
+| Passenger only (Blida) | `lina.passenger@demo.covoitcampus.dz` | `DemoUser123!` |
 
 ---
 

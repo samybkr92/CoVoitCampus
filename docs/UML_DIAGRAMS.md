@@ -69,9 +69,11 @@ classDiagram
         +String bio
         +DateTime created_at
         +DateTime updated_at
+        +role() String
         +can_publish_rides() Boolean
         +can_request_bookings() Boolean
     }
+    note for User "Invariant: can_drive XOR can_ride (exclusive active role)"
 
     class Ride {
         +UUID id

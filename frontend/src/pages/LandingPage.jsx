@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeftRight,
@@ -18,8 +18,9 @@ import { api } from "../lib/api";
 import { AlgeriaCorridorMap } from "../components/AlgeriaCorridorMap";
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
 import { RideCard } from "../components/RideCard";
-import Scroll3DScene from "../components/Scroll3DScene";
 import { useAuth } from "../context/AuthContext";
+
+const Scroll3DScene = lazy(() => import("../components/Scroll3DScene"));
 
 const TIMELINE_STEPS = [
   {
@@ -153,6 +154,18 @@ export function LandingPage() {
   const [scrollProgress, setScrollProgress] = useState(0.08);
   const [featuredRides, setFeaturedRides] = useState([]);
   const [loadingRides, setLoadingRides] = useState(true);
+  const [isDesktop3D, setIsDesktop3D] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = (e) => setIsDesktop3D(e.matches);
+    setIsDesktop3D(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -225,9 +238,19 @@ export function LandingPage() {
       {/* 1. CLEAN FULL-BLEED 4-ACT 3D SCENARIO (COVOITCAMPUS BEHIND TREES)     */}
       {/* ===================================================================== */}
       <section id="journey" ref={runwayRef} className="relative bg-black lg:h-[380vh]">
-        <div className="relative flex min-h-[620px] flex-col justify-between overflow-hidden lg:sticky lg:top-[68px] lg:h-[calc(100svh-68px)] lg:min-h-[600px]">
+        <div className="relative flex min-h-[540px] flex-col justify-between overflow-hidden sm:min-h-[600px] lg:sticky lg:top-[68px] lg:h-[calc(100svh-68px)] lg:min-h-[600px]">
           <div className="absolute inset-0 z-0">
-            <Scroll3DScene scrollProgress={scrollProgress} className="h-full w-full" />
+            {isDesktop3D ? (
+              <Suspense fallback={<div className="h-full w-full bg-black" />}>
+                <Scroll3DScene scrollProgress={scrollProgress} className="h-full w-full" />
+              </Suspense>
+            ) : (
+              <img
+                src="/textures/hero_mobile.jpg?v=3"
+                alt="CoVoitCampus autoroute night scene with palm trees, cypress trees, crescent moon, and rideshare car"
+                className="h-full w-full object-cover object-center"
+              />
+            )}
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
               style={{
@@ -237,7 +260,7 @@ export function LandingPage() {
             />
           </div>
 
-          {/* Unobstructed full-bleed viewport showcasing Crescent Moon, Stars, Giant COVOITCAMPUS behind Palms/Cypresses & Autoroute */}
+          {/* Unobstructed viewport showcasing Crescent Moon, Stars, Giant COVOITCAMPUS behind Palms/Cypresses & Autoroute */}
           <div className="min-h-[420px] flex-1 sm:min-h-[500px]" />
 
           {/* Clean Right-Aligned CTA Action Strip (No Night/Sunset/Dawn/Horizon Step Pills) */}

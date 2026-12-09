@@ -1094,33 +1094,20 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       camera.position.lerp(desiredCamPos, 0.1);
       camera.lookAt(desiredLookAt);
 
-      const actMove = THREE.MathUtils.smoothstep(clampedT, 0.14, 0.36);
-      const wordmarkTargetX = THREE.MathUtils.lerp(-25.0, desiredLookAt.x, actMove);
-      const wordmarkTargetZ = THREE.MathUtils.lerp(-10.5, desiredLookAt.z - 12.0, actMove);
-      const distZ = Math.max(8, camera.position.z - wordmarkTargetZ);
-      const visH = 2 * distZ * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      // Fixed architectural wordmark anchored behind Act I palms & cypresses (does not follow the moving car)
+      const fixedDistZ = Math.max(8, act1Pos.z - -10.5);
+      const visH = 2 * fixedDistZ * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
       const visW = visH * (currentViewW / Math.max(currentViewH, 1));
       const targetScale = isNarrow
         ? THREE.MathUtils.clamp((visW * 0.88) / 30.4, 0.32, 1.0)
         : THREE.MathUtils.clamp((visW * 0.94) / 30.4, 0.4, 1.04);
-      const baseWordmarkY = isNarrow ? 6.35 : 5.55;
 
       wordmarkMesh.scale.setScalar(targetScale);
-      wordmarkMesh.position.x = THREE.MathUtils.lerp(
-        wordmarkMesh.position.x,
-        wordmarkTargetX,
-        0.24
-      );
-      wordmarkMesh.position.z = THREE.MathUtils.lerp(
-        wordmarkMesh.position.z,
-        wordmarkTargetZ,
-        0.24
-      );
-      wordmarkMesh.position.y = THREE.MathUtils.lerp(baseWordmarkY, 4.7, actMove);
-      wordmarkMat.opacity = THREE.MathUtils.lerp(
-        0.99,
-        0.84,
-        actMove * (1.0 - THREE.MathUtils.smoothstep(clampedT, 0.72, 0.92) * 0.35)
+      wordmarkMesh.position.set(-25.0, isNarrow ? 6.35 : 5.55, -10.5);
+      wordmarkMat.opacity = THREE.MathUtils.clamp(
+        1.0 - THREE.MathUtils.smoothstep(clampedT, 0.22, 0.52),
+        0.0,
+        0.99
       );
 
       if (!prefersReducedMotion) {

@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { api, setColdStartListener } from "../lib/api";
 import { getInitials } from "../lib/format";
 import { BrandMark } from "./BrandMark";
@@ -32,6 +33,7 @@ const WORKSPACE_PREFIXES = [
 
 export function Layout({ children }) {
   const { user, isAuthenticated, logout } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -39,6 +41,10 @@ export function Layout({ children }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [roleView, setRoleView] = useState("passenger");
   const [backendWaking, setBackendWaking] = useState(false);
+
+  const accountRole =
+    isAuthenticated && user ? (user.can_drive && !user.can_ride ? "driver" : "passenger") : null;
+  const effectiveRole = accountRole || roleView;
 
   const isWorkspaceRoute = WORKSPACE_PREFIXES.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -51,6 +57,10 @@ export function Layout({ children }) {
   }, []);
 
   useEffect(() => {
+    if (accountRole) {
+      setRoleView(accountRole);
+      return;
+    }
     if (location.pathname.startsWith("/my-rides") || location.pathname.startsWith("/publish")) {
       setRoleView("driver");
     } else if (
@@ -59,7 +69,7 @@ export function Layout({ children }) {
     ) {
       setRoleView("passenger");
     }
-  }, [location.pathname]);
+  }, [accountRole, location.pathname]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -72,6 +82,13 @@ export function Layout({ children }) {
   };
 
   const handleRoleSwitch = (nextRole) => {
+    if (accountRole && accountRole !== nextRole) {
+      showToast(
+        "Driver & Passenger roles are exclusive — switch your role inside Profile & vehicle."
+      );
+      navigate("/profile");
+      return;
+    }
     setRoleView(nextRole);
     if (nextRole === "driver") {
       navigate(isAuthenticated ? "/my-rides" : "/publish");
@@ -80,18 +97,30 @@ export function Layout({ children }) {
     }
   };
 
-  const sidebarItems = [
-    { to: "/my-rides", label: "Dashboard", Icon: LayoutGrid, group: "driver" },
-    { to: "/explore", label: "Explore rides", Icon: Compass, group: "passenger" },
-    { to: "/my-bookings", label: "My bookings", Icon: BookmarkCheck, group: "passenger" },
-    { to: "/publish", label: "Publish trip", Icon: PlusCircle, group: "driver" },
-    { to: "/profile", label: "Profile & vehicle", Icon: UserCircle2, group: "all" },
+  const allSidebarItems = [
+    { to: "/my-rides", label: "Dashboard", Icon: LayoutGrid, roles: ["driver"] },
+    { to: "/explore", label: "Explore rides", Icon: Compass, roles: ["passenger", "driver"] },
+    { to: "/my-bookings", label: "My bookings", Icon: BookmarkCheck, roles: ["passenger"] },
+    { to: "/publish", label: "Publish trip", Icon: PlusCircle, roles: ["driver"] },
+    {
+      to: "/profile",
+      label: "Profile & vehicle",
+      Icon: UserCircle2,
+      roles: ["passenger", "driver"],
+    },
   ];
 
+  const visibleItems = accountRole
+    ? allSidebarItems.filter((item) => item.roles.includes(accountRole))
+    : allSidebarItems;
+
   const orderedSidebarItems =
-    roleView === "driver"
-      ? sidebarItems
-      : [sidebarItems[1], sidebarItems[2], sidebarItems[0], sidebarItems[3], sidebarItems[4]];
+    effectiveRole === "driver"
+      ? visibleItems
+      : [
+          ...visibleItems.filter((i) => i.to === "/explore" || i.to === "/my-bookings"),
+          ...visibleItems.filter((i) => i.to !== "/explore" && i.to !== "/my-bookings"),
+        ];
 
   const coldStartBanner = backendWaking && (
     <div
@@ -133,7 +162,7 @@ export function Layout({ children }) {
                   type="button"
                   onClick={() => handleRoleSwitch("passenger")}
                   className={`min-h-[30px] rounded-full text-xs font-semibold transition-all ${
-                    roleView === "passenger"
+                    effectiveRole === "passenger"
                       ? "bg-[#F8C2D6] text-[#0B0B0B]"
                       : "text-white/50 hover:text-white"
                   }`}
@@ -144,7 +173,7 @@ export function Layout({ children }) {
                   type="button"
                   onClick={() => handleRoleSwitch("driver")}
                   className={`min-h-[30px] rounded-full text-xs font-semibold transition-all ${
-                    roleView === "driver"
+                    effectiveRole === "driver"
                       ? "bg-[#F8C2D6] text-[#0B0B0B]"
                       : "text-white/50 hover:text-white"
                   }`}
@@ -420,11 +449,11 @@ export function Layout({ children }) {
             {isAuthenticated ? (
               <>
                 <Link
-                  to="/my-rides"
+                  to={accountRole === "driver" ? "/my-rides" : "/my-bookings"}
                   className="btn-press inline-flex min-h-[38px] items-center gap-2 whitespace-nowrap rounded-full bg-[#F8C2D6] px-4 text-xs font-semibold text-black hover:bg-[#FCE0EB]"
                 >
                   <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Dashboard</span>
+                  <span>{accountRole === "driver" ? "Dashboard" : "My bookings"}</span>
                 </Link>
                 <button
                   type="button"
@@ -480,26 +509,31 @@ export function Layout({ children }) {
               >
                 Explore rides
               </NavLink>
-              <NavLink
-                to="/publish"
-                className="flex min-h-[42px] items-center rounded-[10px] px-3 text-sm font-medium text-white hover:bg-white/[0.04]"
-              >
-                Publish a ride
-              </NavLink>
+              {(!isAuthenticated || accountRole === "driver") && (
+                <NavLink
+                  to="/publish"
+                  className="flex min-h-[42px] items-center rounded-[10px] px-3 text-sm font-medium text-white hover:bg-white/[0.04]"
+                >
+                  Publish a ride
+                </NavLink>
+              )}
               {isAuthenticated ? (
                 <>
-                  <NavLink
-                    to="/my-rides"
-                    className="flex min-h-[42px] items-center rounded-[10px] px-3 text-sm font-medium text-white hover:bg-white/[0.04]"
-                  >
-                    Dashboard
-                  </NavLink>
-                  <NavLink
-                    to="/my-bookings"
-                    className="flex min-h-[42px] items-center rounded-[10px] px-3 text-sm font-medium text-white hover:bg-white/[0.04]"
-                  >
-                    My bookings
-                  </NavLink>
+                  {accountRole === "driver" ? (
+                    <NavLink
+                      to="/my-rides"
+                      className="flex min-h-[42px] items-center rounded-[10px] px-3 text-sm font-medium text-white hover:bg-white/[0.04]"
+                    >
+                      Dashboard
+                    </NavLink>
+                  ) : (
+                    <NavLink
+                      to="/my-bookings"
+                      className="flex min-h-[42px] items-center rounded-[10px] px-3 text-sm font-medium text-white hover:bg-white/[0.04]"
+                    >
+                      My bookings
+                    </NavLink>
+                  )}
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -544,12 +578,20 @@ export function Layout({ children }) {
             <Link to="/explore" className="hover:underline">
               Explore
             </Link>
-            <Link to="/publish" className="hover:underline">
-              Publish
-            </Link>
-            <Link to="/my-rides" className="hover:underline">
-              Dashboard
-            </Link>
+            {!isAuthenticated || accountRole === "driver" ? (
+              <>
+                <Link to="/publish" className="hover:underline">
+                  Publish
+                </Link>
+                <Link to="/my-rides" className="hover:underline">
+                  Dashboard
+                </Link>
+              </>
+            ) : (
+              <Link to="/my-bookings" className="hover:underline">
+                My bookings
+              </Link>
+            )}
             <a
               href={`${api.baseUrl}/docs`}
               target="_blank"

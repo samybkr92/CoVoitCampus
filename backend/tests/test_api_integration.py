@@ -17,7 +17,7 @@ def _register_and_headers(
     name: str,
     email: str,
     can_drive: bool = True,
-    can_ride: bool = True,
+    can_ride: bool = False,
 ) -> tuple[dict, str]:
     resp = client.post(
         "/auth/register",
@@ -46,10 +46,33 @@ def test_health_and_auth_ownership_isolation(client):
     assert client.get("/auth/me").status_code == 401
     assert client.get("/bookings/me").status_code == 401
 
-    user_a, headers_a = _register_and_headers(client, name="Amine Driver", email="amine@example.dz")
-    user_b, headers_b = _register_and_headers(
-        client, name="Nadia Student", email="nadia@example.dz"
+    user_a, headers_a = _register_and_headers(
+        client, name="Amine Driver", email="amine@example.dz", can_drive=True, can_ride=False
     )
+    user_b, headers_b = _register_and_headers(
+        client, name="Nadia Student", email="nadia@example.dz", can_drive=False, can_ride=True
+    )
+
+    # Mutual-exclusion invariant: an account cannot register as both Driver and Passenger
+    dual_reg = client.post(
+        "/auth/register",
+        json={
+            "display_name": "Dual Rejected",
+            "email": "dual@example.dz",
+            "password": "StrongPassword123!",
+            "can_drive": True,
+            "can_ride": True,
+        },
+    )
+    assert dual_reg.status_code == 422
+
+    # Mutual-exclusion invariant: an account cannot update profile to both Driver and Passenger
+    dual_patch = client.patch(
+        "/users/me",
+        headers=headers_b,
+        json={"can_drive": True, "can_ride": True},
+    )
+    assert dual_patch.status_code == 422
 
     # Public profile must never expose email or password hash
     pub = client.get(f"/users/{user_a['id']}")
@@ -71,10 +94,10 @@ def test_health_and_auth_ownership_isolation(client):
 
 def test_ride_creation_filtered_search_and_two_hour_conflict(client):
     _driver, driver_headers = _register_and_headers(
-        client, name="Karim Driver", email="karim@example.dz"
+        client, name="Karim Driver", email="karim@example.dz", can_drive=True, can_ride=False
     )
     _other, other_headers = _register_and_headers(
-        client, name="Salma Other", email="salma@example.dz"
+        client, name="Salma Other", email="salma@example.dz", can_drive=False, can_ride=True
     )
 
     departure_time = (datetime.now(UTC) + timedelta(days=2)).replace(
@@ -155,13 +178,13 @@ def test_ride_creation_filtered_search_and_two_hour_conflict(client):
 
 def test_atomic_booking_prevents_overbooking_and_duplicate_seat_restoration(client):
     _driver, driver_headers = _register_and_headers(
-        client, name="Driver One", email="driver1@example.dz"
+        client, name="Driver One", email="driver1@example.dz", can_drive=True, can_ride=False
     )
     _p1, p1_headers = _register_and_headers(
-        client, name="Passenger One", email="p1@example.dz", can_drive=False
+        client, name="Passenger One", email="p1@example.dz", can_drive=False, can_ride=True
     )
     _p2, p2_headers = _register_and_headers(
-        client, name="Passenger Two", email="p2@example.dz", can_drive=False
+        client, name="Passenger Two", email="p2@example.dz", can_drive=False, can_ride=True
     )
 
     departure_time = (datetime.now(UTC) + timedelta(days=3)).replace(
@@ -258,9 +281,15 @@ def test_concurrent_accept_requests_never_overbook(tmp_path):
     app.dependency_overrides[get_db] = override_get_db
     try:
         with TestClient(app) as c:
-            _d, d_headers = _register_and_headers(c, name="Conc Driver", email="cd@example.dz")
-            _p1, p1_headers = _register_and_headers(c, name="Conc P1", email="cp1@example.dz")
-            _p2, p2_headers = _register_and_headers(c, name="Conc P2", email="cp2@example.dz")
+            _d, d_headers = _register_and_headers(
+                c, name="Conc Driver", email="cd@example.dz", can_drive=True, can_ride=False
+            )
+            _p1, p1_headers = _register_and_headers(
+                c, name="Conc P1", email="cp1@example.dz", can_drive=False, can_ride=True
+            )
+            _p2, p2_headers = _register_and_headers(
+                c, name="Conc P2", email="cp2@example.dz", can_drive=False, can_ride=True
+            )
 
             dep = (datetime.now(UTC) + timedelta(days=4)).isoformat()
             ride = c.post(
@@ -369,7 +398,10 @@ def test_routing_cache_hit_and_fallback(client):
 
 def test_rbac_errors_reject_edit_and_ride_cancel_cascade(client):
     _driver, driver_headers = _register_and_headers(
-        client, name="Owner Driver", email="owner@example.dz", can_drive=True
+        client, name="Owner Driver", email="owner@example.dz", can_drive=True, can_ride=False
+    )
+    _other_driver, other_driver_headers = _register_and_headers(
+        client, name="Second Driver", email="driver2@example.dz", can_drive=True, can_ride=False
     )
     _passenger_only, pass_headers = _register_and_headers(
         client, name="Passenger Only", email="passonly@example.dz", can_drive=False, can_ride=True
@@ -422,13 +454,22 @@ def test_rbac_errors_reject_edit_and_ride_cancel_cascade(client):
         },
     ).json()
 
-    # Driver cannot book own ride -> 400
+    # Driver cannot book another driver's ride either -> 403 passenger_capability_disabled
+    driver_book = client.post(
+        f"/rides/{ride['id']}/bookings",
+        headers=other_driver_headers,
+        json={"seat_count": 1},
+    )
+    assert driver_book.status_code == 403
+    assert driver_book.json()["detail"]["code"] == "passenger_capability_disabled"
+
+    # Driver cannot book own ride -> 403 or 400
     own_book = client.post(
         f"/rides/{ride['id']}/bookings",
         headers=driver_headers,
         json={"seat_count": 1},
     )
-    assert own_book.status_code == 400
+    assert own_book.status_code == 403
 
     # Passenger creates booking -> duplicate request returns 409
     b1 = client.post(

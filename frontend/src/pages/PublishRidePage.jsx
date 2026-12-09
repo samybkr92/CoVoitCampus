@@ -197,7 +197,7 @@ export function PublishRidePage() {
   if (loadingExisting) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6" aria-busy="true">
-        <div className="h-72 animate-pulse rounded-window border border-border bg-surface" />
+        <div className="h-72 animate-pulse rounded-3xl bg-[#0E0E0E] ring-1 ring-white/[0.06]" />
       </div>
     );
   }
@@ -205,20 +205,28 @@ export function PublishRidePage() {
   if (user && !user.can_drive) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <WindowFrame title="Driver Access">
-          <h1 className="font-heading text-2xl font-bold text-charcoal">
-            Driver capability is currently off
+        <WindowFrame title="Driver role required">
+          <h1 className="font-wide text-2xl font-semibold text-white">
+            Your account is registered as a Passenger
           </h1>
-          <p className="mt-2 text-sm text-muted">
-            Your account is currently set to passenger-only. Enable driver capability in your
-            profile to publish a ride.
+          <p className="mt-2 text-sm text-white/45">
+            Students cannot act as both Driver and Passenger at the same time. Switch your active
+            role to Driver inside your profile to publish trips.
           </p>
-          <Link
-            to="/profile"
-            className="btn-press mt-4 inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
-          >
-            Update profile capabilities
-          </Link>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              to="/profile"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
+            >
+              Switch role in Profile
+            </Link>
+            <Link
+              to="/explore"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-white/[0.06] px-5 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.1]"
+            >
+              Browse rides
+            </Link>
+          </div>
         </WindowFrame>
       </div>
     );

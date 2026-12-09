@@ -15,6 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { api } from "../lib/api";
 import { formatDzd, formatRideDateTime, getInitials } from "../lib/format";
@@ -23,6 +24,7 @@ import { BookingStatusBadge, RideStatusBadge } from "../components/StatusBadge";
 import WindowFrame from "../components/WindowFrame";
 
 export function MyRidesPage() {
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -51,8 +53,12 @@ export function MyRidesPage() {
   }, []);
 
   useEffect(() => {
+    if (user && !user.can_drive) {
+      setLoading(false);
+      return;
+    }
     loadRides();
-  }, [loadRides]);
+  }, [loadRides, user]);
 
   const loadBookingsForRide = async (rideId) => {
     if (expandedRideId === rideId) {
@@ -132,6 +138,36 @@ export function MyRidesPage() {
     (acc, r) => acc + Number(r.accepted_seats_count || 0),
     0
   );
+
+  if (user && !user.can_drive) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+        <WindowFrame title="Driver role required">
+          <h1 className="font-wide text-2xl font-semibold text-white">
+            Your account is currently registered as a Passenger
+          </h1>
+          <p className="mt-2 text-sm text-white/45">
+            Students cannot act as both Driver and Passenger at the same time. Switch your active
+            role to Driver inside your profile to publish and manage trips.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              to="/profile"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
+            >
+              Switch role in Profile
+            </Link>
+            <Link
+              to="/my-bookings"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-white/[0.06] px-5 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.1]"
+            >
+              View my bookings
+            </Link>
+          </div>
+        </WindowFrame>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8 lg:px-8">

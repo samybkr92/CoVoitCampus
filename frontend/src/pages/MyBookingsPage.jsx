@@ -11,6 +11,7 @@ import {
   Slash,
   Users,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { api } from "../lib/api";
 import { formatDzd, formatRideDateTime } from "../lib/format";
@@ -26,6 +27,7 @@ const STATUS_EXPLANATION = {
 };
 
 export function MyBookingsPage() {
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -47,8 +49,12 @@ export function MyBookingsPage() {
   }, []);
 
   useEffect(() => {
+    if (user && !user.can_ride) {
+      setLoading(false);
+      return;
+    }
     loadBookings();
-  }, [loadBookings]);
+  }, [loadBookings, user]);
 
   const handleConfirmCancel = async () => {
     if (!cancelTarget) return;
@@ -68,6 +74,36 @@ export function MyBookingsPage() {
   const pendingCount = bookings.filter((b) => b.status === "PENDING").length;
   const acceptedBookings = bookings.filter((b) => b.status === "ACCEPTED");
   const confirmedSeats = acceptedBookings.reduce((acc, b) => acc + Number(b.seat_count || 0), 0);
+
+  if (user && !user.can_ride) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+        <WindowFrame title="Passenger role required">
+          <h1 className="font-wide text-2xl font-semibold text-white">
+            Your account is currently registered as a Driver
+          </h1>
+          <p className="mt-2 text-sm text-white/45">
+            Drivers cannot book seats as passengers at the same time. Manage your published trips on
+            the Driver Dashboard, or switch your active role inside Profile.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              to="/my-rides"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
+            >
+              Go to Driver Dashboard
+            </Link>
+            <Link
+              to="/profile"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-white/[0.06] px-5 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.1]"
+            >
+              Switch role in Profile
+            </Link>
+          </div>
+        </WindowFrame>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">

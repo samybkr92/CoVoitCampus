@@ -157,7 +157,8 @@ export function RideDetailPage() {
   } else if (ride.status === "COMPLETED" || isDeparted) {
     unavailableReason = "This ride has already departed.";
   } else if (user && !user.can_ride) {
-    unavailableReason = "Passenger capability is disabled on your profile.";
+    unavailableReason =
+      "Driver accounts cannot reserve seats as passengers at the same time. Switch to Passenger in Profile if needed.";
   }
 
   return (

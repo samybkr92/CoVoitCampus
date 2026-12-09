@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, Eye, Lock } from "lucide-react";
+import { AlertCircle, Car, Eye, Lock, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
@@ -15,8 +15,7 @@ export function ProfilePage() {
   const [municipality, setMunicipality] = useState(user?.usual_departure_municipality || "");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || "");
   const [bio, setBio] = useState(user?.bio || "");
-  const [canDrive, setCanDrive] = useState(Boolean(user?.can_drive));
-  const [canRide, setCanRide] = useState(Boolean(user?.can_ride));
+  const [role, setRole] = useState(user?.can_drive && !user?.can_ride ? "DRIVER" : "PASSENGER");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -24,10 +23,7 @@ export function ProfilePage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    if (!canDrive && !canRide) {
-      setError("Keep at least one role active: Driver or Passenger.");
-      return;
-    }
+    const isDriver = role === "DRIVER";
     setSaving(true);
     try {
       await updateProfile({
@@ -36,8 +32,9 @@ export function ProfilePage() {
         usual_departure_municipality: municipality.trim() || null,
         avatar_url: avatarUrl.trim() || null,
         bio: bio.trim() || null,
-        can_drive: canDrive,
-        can_ride: canRide,
+        role,
+        can_drive: isDriver,
+        can_ride: !isDriver,
       });
       showToast("Profile updated.");
     } catch (err) {
@@ -66,7 +63,7 @@ export function ProfilePage() {
             Your student profile
           </h1>
           <p className="mt-1 text-sm text-white/45">
-            Manage what fellow students see on rides and keep private account data separate.
+            Manage your public campus identity and active profile role (Driver or Passenger).
           </p>
         </div>
       </div>
@@ -155,26 +152,59 @@ export function ProfilePage() {
 
               <fieldset className="window-row p-4">
                 <legend className="px-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/45">
-                  Active capabilities
+                  Active profile role (Exclusive)
                 </legend>
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-white">
+                <p className="mt-1 text-xs text-white/45">
+                  You can act as either a Passenger or a Driver at any given time—never both
+                  simultaneously. Cancel open trips or bookings before switching roles.
+                </p>
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  <label
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl p-3 transition-all ${
+                      role === "PASSENGER"
+                        ? "bg-[#F8C2D6]/12 ring-1 ring-[#F8C2D6]/65"
+                        : "bg-black/60 ring-1 ring-white/10 hover:ring-white/25"
+                    }`}
+                  >
                     <input
-                      type="checkbox"
-                      checked={canRide}
-                      onChange={(e) => setCanRide(e.target.checked)}
-                      className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
+                      type="radio"
+                      name="profile-role"
+                      value="PASSENGER"
+                      checked={role === "PASSENGER"}
+                      onChange={() => setRole("PASSENGER")}
+                      className="sr-only"
                     />
-                    Passenger (request seats)
+                    <span className="window-icon-badge !h-7 !w-7">
+                      <Users className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <span className="block text-sm font-semibold text-white">Passenger</span>
+                      <span className="block text-[11px] text-white/45">Request seats only</span>
+                    </div>
                   </label>
-                  <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-white">
+
+                  <label
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl p-3 transition-all ${
+                      role === "DRIVER"
+                        ? "bg-[#F8C2D6]/12 ring-1 ring-[#F8C2D6]/65"
+                        : "bg-black/60 ring-1 ring-white/10 hover:ring-white/25"
+                    }`}
+                  >
                     <input
-                      type="checkbox"
-                      checked={canDrive}
-                      onChange={(e) => setCanDrive(e.target.checked)}
-                      className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
+                      type="radio"
+                      name="profile-role"
+                      value="DRIVER"
+                      checked={role === "DRIVER"}
+                      onChange={() => setRole("DRIVER")}
+                      className="sr-only"
                     />
-                    Driver (publish rides)
+                    <span className="window-icon-badge !h-7 !w-7">
+                      <Car className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <span className="block text-sm font-semibold text-white">Driver</span>
+                      <span className="block text-[11px] text-white/45">Publish rides only</span>
+                    </div>
                   </label>
                 </div>
               </fieldset>
@@ -205,6 +235,12 @@ export function ProfilePage() {
             <div className="window-row mt-4 p-3.5">
               <p className="font-mono text-[11px] text-white/45">Signed-in email</p>
               <p className="mt-0.5 break-all text-sm font-medium text-white">{user?.email}</p>
+            </div>
+            <div className="window-row mt-3 p-3.5">
+              <p className="font-mono text-[11px] text-white/45">Active account role</p>
+              <p className="mt-0.5 text-sm font-semibold text-[#F8C2D6]">
+                {role === "DRIVER" ? "Driver" : "Passenger"}
+              </p>
             </div>
           </WindowFrame>
         </aside>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Car, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
@@ -15,8 +15,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState("");
   const [university, setUniversity] = useState("");
   const [municipality, setMunicipality] = useState("");
-  const [canDrive, setCanDrive] = useState(true);
-  const [canRide, setCanRide] = useState(true);
+  const [role, setRole] = useState("PASSENGER");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -24,10 +23,7 @@ export function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    if (!canDrive && !canRide) {
-      setError("Select at least one capability: Driver, Passenger, or both.");
-      return;
-    }
+    const isDriver = role === "DRIVER";
     setSubmitting(true);
     try {
       const user = await register({
@@ -36,11 +32,14 @@ export function RegisterPage() {
         password,
         university: university.trim() || null,
         usual_departure_municipality: municipality.trim() || null,
-        can_drive: canDrive,
-        can_ride: canRide,
+        role,
+        can_drive: isDriver,
+        can_ride: !isDriver,
       });
-      showToast(`Account created. Welcome, ${user.display_name}.`);
-      navigate("/explore", { replace: true });
+      showToast(
+        `Account created as ${isDriver ? "Driver" : "Passenger"}. Welcome, ${user.display_name}.`
+      );
+      navigate(isDriver ? "/my-rides" : "/explore", { replace: true });
     } catch (err) {
       setError(err.message || "Could not create account.");
     } finally {
@@ -55,7 +54,7 @@ export function RegisterPage() {
           Create your student account
         </h1>
         <p className="mt-1.5 text-sm text-white/45">
-          You can act as a driver, a passenger, or both—and update your preferences anytime.
+          Choose one profile role — Passenger or Driver. You cannot act as both at the same time.
         </p>
 
         {error && (
@@ -139,26 +138,59 @@ export function RegisterPage() {
 
           <fieldset className="window-row p-4">
             <legend className="px-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/45">
-              Capabilities
+              Account Role (Select one)
             </legend>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-white">
+            <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <label
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-left transition-all ${
+                  role === "PASSENGER"
+                    ? "bg-[#F8C2D6]/12 ring-1 ring-[#F8C2D6]/65"
+                    : "bg-black/60 ring-1 ring-white/10 hover:ring-white/25"
+                }`}
+              >
                 <input
-                  type="checkbox"
-                  checked={canRide}
-                  onChange={(e) => setCanRide(e.target.checked)}
-                  className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
+                  type="radio"
+                  name="account-role"
+                  value="PASSENGER"
+                  checked={role === "PASSENGER"}
+                  onChange={() => setRole("PASSENGER")}
+                  className="sr-only"
                 />
-                Request seats (Passenger)
+                <span className="window-icon-badge mt-0.5 !h-7 !w-7">
+                  <Users className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="block text-sm font-semibold text-white">Passenger</span>
+                  <span className="block text-[11px] text-white/45">
+                    Search &amp; request seats on campus trips
+                  </span>
+                </div>
               </label>
-              <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-white">
+
+              <label
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-left transition-all ${
+                  role === "DRIVER"
+                    ? "bg-[#F8C2D6]/12 ring-1 ring-[#F8C2D6]/65"
+                    : "bg-black/60 ring-1 ring-white/10 hover:ring-white/25"
+                }`}
+              >
                 <input
-                  type="checkbox"
-                  checked={canDrive}
-                  onChange={(e) => setCanDrive(e.target.checked)}
-                  className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
+                  type="radio"
+                  name="account-role"
+                  value="DRIVER"
+                  checked={role === "DRIVER"}
+                  onChange={() => setRole("DRIVER")}
+                  className="sr-only"
                 />
-                Offer rides (Driver)
+                <span className="window-icon-badge mt-0.5 !h-7 !w-7">
+                  <Car className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="block text-sm font-semibold text-white">Driver</span>
+                  <span className="block text-[11px] text-white/45">
+                    Publish routes &amp; approve passenger seats
+                  </span>
+                </div>
               </label>
             </div>
           </fieldset>
