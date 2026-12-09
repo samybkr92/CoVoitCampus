@@ -76,25 +76,23 @@ export function ModalDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-dialog-title"
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-[22px] border border-border bg-surface shadow-windowLg sm:rounded-[22px] ${maxWidthClass}`}
+        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-[#0E0E0E] shadow-windowLg ring-1 ring-white/10 sm:rounded-3xl ${maxWidthClass}`}
       >
-        <div className="h-[2px] w-full bg-gradient-to-r from-forest/80 via-campus/70 to-transparent" />
-
-        <div className="flex items-start justify-between gap-4 border-b border-border/80 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-6 py-5">
           <div>
             <h2
               id="modal-dialog-title"
-              className="font-heading text-xl font-bold tracking-tight text-charcoal"
+              className="font-wide text-xl font-semibold tracking-tight text-white"
             >
               {title}
             </h2>
-            {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+            {description && <p className="mt-1 text-sm text-white/50">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-elevated/70 text-muted hover:bg-elevated hover:text-charcoal"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/60 hover:bg-white/[0.1] hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

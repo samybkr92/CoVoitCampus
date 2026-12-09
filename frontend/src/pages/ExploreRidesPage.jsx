@@ -205,27 +205,27 @@ export function ExploreRidesPage() {
   };
 
   const inputCls =
-    "mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none";
+    "mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60 [color-scheme:dark]";
 
   return (
     <div className="min-h-full">
-      <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+      <div className="mx-auto max-w-6xl px-6 py-8 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-campus">
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#F8C2D6]">
               Live Campus Directory
             </p>
-            <h1 className="mt-1 font-heading text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
-              Find a <span className="text-campus">campus</span> ride
+            <h1 className="font-wide mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+              Explore <span className="text-[#F8C2D6]">campus</span> rides
             </h1>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-white/45">
               Compare student carpools by municipality, campus hub, departure window, and DZD fare.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/publish"
-              className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
+              className="btn-press inline-flex min-h-[40px] items-center rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
             >
               Offer a ride
             </Link>
@@ -233,22 +233,22 @@ export function ExploreRidesPage() {
         </div>
 
         {/* Fast Quick-Filter Pills + Sort Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border bg-surface/90 p-3 backdrop-blur-md">
+        <div className="window-shell mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
               aria-expanded={filtersOpen}
-              className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold ${
+              className={`btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${
                 filtersOpen
-                  ? "border-campus bg-sage text-campus"
-                  : "border-border bg-elevated/70 text-charcoal hover:bg-elevated"
+                  ? "bg-[#F8C2D6] text-[#0B0B0B]"
+                  : "bg-white/[0.05] text-white/80 ring-1 ring-white/[0.08] hover:text-white"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{filtersOpen ? "Hide filters" : "Route & time filters"}</span>
               {activeFilters.length > 0 && (
-                <span className="ml-0.5 rounded-full bg-forest px-1.5 py-0.5 font-mono text-[10px] text-onforest">
+                <span className="ml-0.5 rounded-full bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
                   {activeFilters.length}
                 </span>
               )}
@@ -257,38 +257,38 @@ export function ExploreRidesPage() {
             <button
               type="button"
               onClick={toggleQuickComfort}
-              className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium ${
+              className={`btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors ${
                 comfortOnly
-                  ? "border-campus bg-sage text-campus font-semibold"
-                  : "border-border bg-surface text-charcoal hover:bg-elevated"
+                  ? "bg-[#F8C2D6] font-semibold text-[#0B0B0B]"
+                  : "bg-white/[0.04] text-white/80 ring-1 ring-white/[0.08] hover:text-white"
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-campus" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Front Comfort
             </button>
 
             <button
               type="button"
               onClick={toggleUnder200}
-              className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-medium ${
+              className={`btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 font-mono text-xs font-medium transition-colors ${
                 maxPrice === "200"
-                  ? "border-campus bg-sage text-campus font-semibold"
-                  : "border-border bg-surface text-charcoal hover:bg-elevated"
+                  ? "bg-[#F8C2D6] font-semibold text-[#0B0B0B]"
+                  : "bg-white/[0.04] text-white/80 ring-1 ring-white/[0.08] hover:text-white"
               }`}
             >
-              <Filter className="h-3 w-3 text-campus" aria-hidden="true" />
+              <Filter className="h-3 w-3" aria-hidden="true" />
               &le; 200 DZD
             </button>
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs text-muted">
-              <ArrowUpDown className="h-3.5 w-3.5 text-campus" aria-hidden="true" />
+            <label className="inline-flex items-center gap-1.5 text-xs text-white/50">
+              <ArrowUpDown className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
               <select
                 aria-label="Sort rides"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-[36px] rounded-full border border-border bg-surface px-3 text-xs font-medium text-charcoal focus:border-campus focus:outline-none"
+                className="min-h-[36px] rounded-full bg-[#090909] px-3 text-xs font-medium text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60"
               >
                 <option value="earliest">Earliest departure</option>
                 <option value="price_asc">Lowest fare (DZD)</option>
@@ -300,7 +300,7 @@ export function ExploreRidesPage() {
               type="button"
               onClick={() => fetchRides({ silent: true })}
               disabled={refreshing || loading}
-              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-medium text-charcoal hover:bg-elevated disabled:opacity-60"
+              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-white/[0.04] px-3 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.08] disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -416,32 +416,32 @@ export function ExploreRidesPage() {
                     />
                   </div>
                   <div className="flex items-end">
-                    <label className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-control border border-border bg-elevated/70 px-3.5 py-2 text-sm font-medium text-charcoal">
+                    <label className="window-row flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-sm font-medium text-white">
                       <input
                         type="checkbox"
                         checked={comfortOnly}
                         onChange={(e) => setComfortOnly(e.target.checked)}
-                        className="h-4 w-4 rounded border-border accent-campus focus:ring-campus"
+                        className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
                       />
                       Front Seat Comfort offered
                     </label>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-border pt-3">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.06] pt-4">
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="btn-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
+                    className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-white/[0.05] px-4 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.09]"
                   >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     Reset
                   </button>
                   <button
                     type="submit"
-                    className="btn-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
+                    className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
                   >
-                    <Search className="h-4 w-4" aria-hidden="true" />
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
                     Apply filters
                   </button>
                 </div>

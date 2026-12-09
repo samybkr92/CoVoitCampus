@@ -10,10 +10,7 @@ import {
   CheckCircle2,
   Compass,
   Map as MapIcon,
-  Moon,
   ShieldCheck,
-  Sun,
-  Sunrise,
   Users,
 } from "lucide-react";
 
@@ -23,13 +20,6 @@ import { LocationAutocomplete } from "../components/LocationAutocomplete";
 import { RideCard } from "../components/RideCard";
 import Scroll3DScene from "../components/Scroll3DScene";
 import { useAuth } from "../context/AuthContext";
-
-const SCENARIO_ACTS = [
-  { id: "night", label: "01 · Night", progress: 0.08, icon: Moon },
-  { id: "sunset", label: "02 · Sunset", progress: 0.36, icon: Sunrise },
-  { id: "dawn", label: "03 · Dawn", progress: 0.64, icon: Sun },
-  { id: "highway", label: "04 · Horizon", progress: 0.9, icon: Car },
-];
 
 const TIMELINE_STEPS = [
   {
@@ -156,13 +146,11 @@ export function LandingPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const runwayRef = useRef(null);
-  const lockScrollUntilRef = useRef(0);
 
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
   const [date, setDate] = useState("");
   const [scrollProgress, setScrollProgress] = useState(0.08);
-  const [activeAct, setActiveAct] = useState("night");
   const [featuredRides, setFeaturedRides] = useState([]);
   const [loadingRides, setLoadingRides] = useState(true);
 
@@ -188,7 +176,6 @@ export function LandingPage() {
     let rafId = null;
 
     const updateProgressFromScroll = () => {
-      if (performance.now() < lockScrollUntilRef.current) return;
       const runway = runwayRef.current;
       if (!runway) return;
       const rect = runway.getBoundingClientRect();
@@ -199,11 +186,6 @@ export function LandingPage() {
       const ratio = traveled / maxTravel;
       const mapped = Number((0.05 + ratio * 0.9).toFixed(4));
       setScrollProgress(mapped);
-
-      if (mapped < 0.24) setActiveAct("night");
-      else if (mapped < 0.5) setActiveAct("sunset");
-      else if (mapped < 0.76) setActiveAct("dawn");
-      else setActiveAct("highway");
     };
 
     const onScroll = () => {
@@ -222,24 +204,6 @@ export function LandingPage() {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
-
-  const handleActSelect = (act) => {
-    setActiveAct(act.id);
-    setScrollProgress(act.progress);
-
-    const runway = runwayRef.current;
-    if (!runway) return;
-    const maxTravel = runway.offsetHeight - window.innerHeight;
-    if (maxTravel > 80) {
-      const ratio = Math.max(0, Math.min(1, (act.progress - 0.05) / 0.9));
-      const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-      lockScrollUntilRef.current = performance.now() + 900;
-      window.scrollTo({
-        top: runwayTop + ratio * maxTravel,
-        behavior: "smooth",
-      });
-    }
-  };
 
   const handleSwap = () => {
     setDeparture(destination);
@@ -276,51 +240,22 @@ export function LandingPage() {
           {/* Unobstructed full-bleed viewport showcasing Crescent Moon, Stars, Giant COVOITCAMPUS behind Palms/Cypresses & Autoroute */}
           <div className="min-h-[420px] flex-1 sm:min-h-[500px]" />
 
-          {/* Bottom Clean Floating Pill Strip matching Screenshots 4 & 5 */}
-          <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pb-6 sm:px-6 sm:pb-8">
-            <div
-              role="group"
-              aria-label="4-act Autoroute scenario stage"
-              className="flex flex-wrap items-center gap-1 rounded-full border border-white/[0.12] bg-black/80 p-1 backdrop-blur-md"
+          {/* Clean Right-Aligned CTA Action Strip (No Night/Sunset/Dawn/Horizon Step Pills) */}
+          <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-end gap-2.5 px-4 pb-6 sm:px-6 sm:pb-8">
+            <a
+              href="#search-band"
+              className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-black/80 px-4 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-md transition-colors hover:ring-[#F8C2D6]/50"
             >
-              {SCENARIO_ACTS.map((act) => {
-                const Icon = act.icon;
-                const active = activeAct === act.id;
-                return (
-                  <button
-                    key={act.id}
-                    type="button"
-                    onClick={() => handleActSelect(act)}
-                    aria-pressed={active}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-all duration-150 ${
-                      active
-                        ? "bg-[#F8C2D6] text-black shadow-sm"
-                        : "text-[#9A9AA4] hover:bg-white/[0.07] hover:text-white"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{act.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <a
-                href="#search-band"
-                className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/[0.15] bg-black/80 px-4 text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-[#F8C2D6]/50"
-              >
-                <MapIcon className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
-                <span>Search route</span>
-              </a>
-              <Link
-                to="/explore"
-                className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-black transition-all duration-150 hover:bg-[#FCE0EB]"
-              >
-                <span>Explore rides</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
+              <MapIcon className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
+              <span>Search route</span>
+            </a>
+            <Link
+              to="/explore"
+              className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-[#0B0B0B] transition-all duration-150 hover:bg-[#FCE0EB]"
+            >
+              <span>Explore rides</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
@@ -336,27 +271,27 @@ export function LandingPage() {
           <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#F8C2D6]">
             AUTOROUTE EST-OUEST &middot; STUDENT NETWORK
           </p>
-          <h1 className="mt-3 font-heading text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.35rem]">
+          <h1 className="font-wide mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.1rem]">
             You commute across Algeria every morning. Your classmates share the same highway.
             Connect every empty seat cleanly.
           </h1>
         </div>
 
         {/* 2 Compact Bento Metric Cards (exact Screenshot 2 proportions) */}
-        <div className="mt-8 grid max-w-[460px] grid-cols-2 gap-3.5">
-          <div className="window-shell p-5 sm:p-6">
-            <p className="font-heading text-3xl font-bold tracking-tight text-white sm:text-[2.1rem]">
+        <div className="mt-8 grid max-w-[460px] grid-cols-2 gap-4">
+          <div className="window-shell p-6">
+            <p className="font-wide text-3xl font-semibold tracking-tight text-white sm:text-[2.1rem]">
               8+
             </p>
-            <p className="mt-2.5 text-xs leading-relaxed text-[#7E7E87]">
+            <p className="mt-2.5 text-xs leading-relaxed text-white/45">
               Wilayas linked: Alger, Boumerdès, Blida, Tipaza, Tizi Ouzou, Béjaïa, Oran
             </p>
           </div>
-          <div className="window-shell p-5 sm:p-6">
-            <p className="font-heading text-3xl font-bold tracking-tight text-white sm:text-[2.1rem]">
+          <div className="window-shell p-6">
+            <p className="font-wide text-3xl font-semibold tracking-tight text-white sm:text-[2.1rem]">
               1
             </p>
-            <p className="mt-2.5 text-xs leading-relaxed text-[#7E7E87]">
+            <p className="mt-2.5 text-xs leading-relaxed text-white/45">
               Unified workspace to publish departures, lock seats atomically &amp; track arrivals
             </p>
           </div>
@@ -372,14 +307,14 @@ export function LandingPage() {
               placeholder="From (e.g. Boumerdès, Tipaza)"
               value={departure}
               onChange={setDeparture}
-              inputClassName="h-11 rounded-[12px] border-white/[0.08] bg-black text-sm text-white placeholder:text-[#6D6D75]"
+              inputClassName="h-11 rounded-full bg-[#090909] text-sm text-white ring-1 ring-white/10 placeholder:text-white/35"
             />
 
             <button
               type="button"
               onClick={handleSwap}
               aria-label="Swap departure and campus"
-              className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.09] bg-black text-[#8A8A93] transition-colors hover:border-[#F8C2D6]/50 hover:text-[#F8C2D6]"
+              className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.04] text-white/60 ring-1 ring-white/10 transition-colors hover:text-[#F8C2D6]"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -391,12 +326,12 @@ export function LandingPage() {
               placeholder="Campus (e.g. USTHB, Alger)"
               value={destination}
               onChange={setDestination}
-              inputClassName="h-11 rounded-[12px] border-white/[0.08] bg-black text-sm text-white placeholder:text-[#6D6D75]"
+              inputClassName="h-11 rounded-full bg-[#090909] text-sm text-white ring-1 ring-white/10 placeholder:text-white/35"
             />
 
             <div className="relative flex items-center">
               <Calendar
-                className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#7E7E87]"
+                className="pointer-events-none absolute left-3.5 h-4 w-4 text-white/45"
                 aria-hidden="true"
               />
               <input
@@ -404,13 +339,13 @@ export function LandingPage() {
                 aria-label="Travel date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="h-11 w-full rounded-[12px] border border-white/[0.08] bg-black pl-10 pr-3 text-sm text-white [color-scheme:dark] focus:border-[#F8C2D6] focus:outline-none"
+                className="h-11 w-full rounded-full bg-[#090909] pl-10 pr-3 text-sm text-white ring-1 ring-white/10 [color-scheme:dark] focus:outline-none focus:ring-[#F8C2D6]/60"
               />
             </div>
 
             <button
               type="submit"
-              className="btn-press inline-flex h-11 items-center justify-center gap-2 rounded-[12px] bg-[#F8C2D6] px-5 text-sm font-semibold text-black transition-all duration-150 hover:bg-[#FCE0EB]"
+              className="btn-press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F8C2D6] px-6 text-sm font-semibold text-[#0B0B0B] transition-all duration-150 hover:bg-[#FCE0EB]"
             >
               Find rides
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -475,33 +410,33 @@ export function LandingPage() {
       <section id="steps" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#7E7E87]">
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/45">
               PROCESS
             </p>
-            <h2 className="font-display mt-2 text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.25rem]">
+            <h2 className="font-wide mt-2 text-3xl font-semibold uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.25rem]">
               HOW IT WORKS.
             </h2>
           </div>
-          <p className="max-w-xs text-[13px] leading-relaxed text-[#7E7E87]">
+          <p className="max-w-xs text-[13px] leading-relaxed text-white/45">
             Four clear steps, followed live from your student workspace.
           </p>
         </div>
 
-        <div className="window-shell rounded-[24px] p-7 sm:p-11">
+        <div className="window-shell p-7 sm:p-11">
           <div className="relative grid grid-cols-1 gap-8 md:grid-cols-4 md:gap-6">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-[22px] right-[22px] top-[20px] hidden h-px bg-white/[0.1] md:block"
+              className="pointer-events-none absolute left-[22px] right-[22px] top-[20px] hidden h-px bg-white/[0.08] md:block"
             />
             {TIMELINE_STEPS.map((st) => (
               <div key={st.num} className="relative z-10">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.16] bg-[#131316] font-mono text-xs font-medium text-white">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#181818] font-mono text-xs font-medium text-white ring-1 ring-white/10">
                   {st.num}
                 </span>
-                <h3 className="mt-5 font-heading text-base font-semibold tracking-tight text-white">
+                <h3 className="mt-5 font-sans text-base font-semibold tracking-tight text-white">
                   {st.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#7E7E87]">{st.desc}</p>
+                <p className="mt-2 text-xs leading-relaxed text-white/45">{st.desc}</p>
               </div>
             ))}
           </div>
@@ -514,14 +449,14 @@ export function LandingPage() {
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#7E7E87]">
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/45">
               INFRASTRUCTURE
             </p>
-            <h2 className="font-display mt-2 text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.25rem]">
+            <h2 className="font-wide mt-2 text-3xl font-semibold uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.25rem]">
               EVERYTHING, ON ROUTE.
             </h2>
           </div>
-          <p className="max-w-xs text-[13px] leading-relaxed text-[#7E7E87]">
+          <p className="max-w-xs text-[13px] leading-relaxed text-white/45">
             Engineered concurrency protection and transparent pricing across all corridors.
           </p>
         </div>
@@ -532,26 +467,26 @@ export function LandingPage() {
             return (
               <article
                 key={step.num}
-                className="group flex min-h-[325px] flex-col justify-between rounded-[22px] border border-white/[0.08] bg-[#0B0B0D] p-6 transition-colors duration-150 hover:border-[#F8C2D6]/35"
+                className="window-shell group flex min-h-[325px] flex-col justify-between p-6 transition-colors duration-150 hover:ring-[#F8C2D6]/35"
               >
                 <div className="flex items-start justify-between">
-                  <div className="window-icon-badge flex h-10 w-10 items-center justify-center text-[#A0A0AA]">
+                  <div className="window-icon-badge flex h-10 w-10 items-center justify-center text-white/60">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </div>
-                  <span className="font-display select-none text-[3.35rem] font-bold leading-[0.82] tracking-[-0.04em] text-white/[0.055]">
+                  <span className="font-wide select-none text-[3.35rem] font-semibold leading-[0.82] tracking-[-0.04em] text-white/[0.055]">
                     {step.num}
                   </span>
                 </div>
 
                 <div className="my-6 mt-auto">
-                  <h3 className="font-heading text-[19px] font-semibold tracking-[-0.015em] text-white">
+                  <h3 className="font-sans text-[19px] font-semibold tracking-[-0.015em] text-white">
                     {step.title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#7E7E87]">{step.desc}</p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-white/45">{step.desc}</p>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/[0.07] pt-4">
-                  <span className="font-mono text-[11px] font-medium text-[#B8B8C2]">
+                <div className="flex items-center justify-between border-t border-white/[0.06] pt-4">
+                  <span className="font-mono text-[11px] font-medium text-white/70">
                     {step.meta}
                   </span>
                   <Link
@@ -559,8 +494,8 @@ export function LandingPage() {
                     aria-label={`${step.title} — continue`}
                     className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-150 ${
                       step.highlight
-                        ? "bg-[#F8C2D6] text-black shadow-sm group-hover:bg-[#FCE0EB]"
-                        : "border border-white/[0.12] bg-[#141418] text-white/80 group-hover:border-[#F8C2D6]/50 group-hover:text-[#F8C2D6]"
+                        ? "bg-[#F8C2D6] text-[#0B0B0B] shadow-sm group-hover:bg-[#FCE0EB]"
+                        : "bg-white/[0.05] text-white/80 ring-1 ring-white/[0.08] group-hover:text-[#F8C2D6]"
                     }`}
                   >
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -578,14 +513,14 @@ export function LandingPage() {
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#7E7E87]">
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/45">
               FLEXIBLE MODES
             </p>
-            <h2 className="font-display mt-2 text-3xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.25rem]">
+            <h2 className="font-wide mt-2 text-3xl font-semibold uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.25rem]">
               ZERO COMMITMENT.
             </h2>
           </div>
-          <p className="max-w-xs text-[13px] leading-relaxed text-[#7E7E87]">
+          <p className="max-w-xs text-[13px] leading-relaxed text-white/45">
             Switch freely between passenger requests, comfort front seats, and driver offers.
           </p>
         </div>
@@ -594,16 +529,16 @@ export function LandingPage() {
           {RIDE_MODES.map((mode) => (
             <article
               key={mode.id}
-              className={`rounded-[22px] border p-7 sm:p-8 ${
+              className={`rounded-3xl p-7 sm:p-8 ${
                 mode.featured
-                  ? "border-[#F8C2D6] bg-[#F8C2D6] text-black shadow-windowLg"
-                  : "border-white/[0.08] bg-[#0B0B0D] text-white"
+                  ? "bg-[#F8C2D6] text-[#0B0B0B] shadow-windowLg"
+                  : "bg-[#0E0E0E] text-white ring-1 ring-white/[0.06]"
               }`}
             >
-              <h3 className="font-heading text-xl font-semibold tracking-tight">{mode.title}</h3>
+              <h3 className="font-sans text-xl font-semibold tracking-tight">{mode.title}</h3>
               <p
                 className={`mt-2 text-xs leading-relaxed ${
-                  mode.featured ? "text-[#291E24]" : "text-[#7E7E87]"
+                  mode.featured ? "text-[#291E24]" : "text-white/45"
                 }`}
               >
                 {mode.subtitle}
@@ -614,12 +549,12 @@ export function LandingPage() {
                   <li key={perk} className="flex items-start gap-2.5 text-xs">
                     <Check
                       className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                        mode.featured ? "text-black" : "text-[#8A8A93]"
+                        mode.featured ? "text-[#0B0B0B]" : "text-white/50"
                       }`}
                       aria-hidden="true"
                     />
                     <span
-                      className={mode.featured ? "font-medium text-[#110D10]" : "text-[#9A9AA4]"}
+                      className={mode.featured ? "font-medium text-[#110D10]" : "text-white/65"}
                     >
                       {perk}
                     </span>
@@ -633,9 +568,9 @@ export function LandingPage() {
         <div className="mt-7 flex justify-center">
           <Link
             to="/explore"
-            className="btn-press inline-flex items-center gap-3 rounded-full border border-white/[0.12] bg-[#0B0B0D]/95 py-2 pl-2.5 pr-5 text-sm font-medium text-white shadow-window transition-all duration-150 hover:border-[#F8C2D6]/50"
+            className="btn-press inline-flex items-center gap-3 rounded-full bg-[#0E0E0E] py-2 pl-2.5 pr-5 text-sm font-medium text-white shadow-window ring-1 ring-white/10 transition-all duration-150 hover:ring-[#F8C2D6]/50"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F8C2D6] text-black">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F8C2D6] text-[#0B0B0B]">
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
             Start riding on campus routes

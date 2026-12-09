@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, Eye, EyeOff, KeyRound } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import WindowFrame from "../components/WindowFrame";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -40,28 +39,28 @@ export function LoginPage() {
   };
 
   return (
-    <div className="bg-architectural-grid mx-auto max-w-md px-4 py-10 sm:px-6 sm:py-14">
-      <WindowFrame title="Student Sign In" subtitle="Session access" bodyClassName="p-6 sm:p-8">
-        <h1 className="font-heading text-2xl font-extrabold tracking-tight text-charcoal">
+    <div className="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
+      <div className="window-shell p-6 sm:p-8">
+        <h1 className="font-wide text-2xl font-semibold tracking-tight text-white">
           Sign in to CoVoitCampus
         </h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <p className="mt-1.5 text-sm text-white/45">
           Manage your campus rides, booking requests, and profile.
         </p>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-panel border border-danger/35 bg-danger-soft p-3.5 text-sm text-danger"
+            className="mt-4 flex items-start gap-2.5 rounded-2xl bg-red-400/10 p-3.5 text-sm text-red-200 ring-1 ring-red-400/25"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="text-charcoal">{error}</span>
+            <span className="text-white">{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-charcoal">
+            <label htmlFor="login-email" className="block text-sm font-medium text-white/80">
               Email address
             </label>
             <input
@@ -72,12 +71,12 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="student@university.dz"
-              className="mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-charcoal">
+            <label htmlFor="login-password" className="block text-sm font-medium text-white/80">
               Password
             </label>
             <div className="relative mt-1.5">
@@ -88,13 +87,13 @@ export function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 pr-11 text-sm text-charcoal focus:border-campus focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 pr-11 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded text-muted hover:text-charcoal"
+                className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-white/50 hover:text-white"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -108,45 +107,45 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60"
+            className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] disabled:opacity-60"
           >
             {submitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
-        <div className="mt-6 rounded-panel border border-border bg-elevated/70 p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-charcoal">
-            <KeyRound className="h-3.5 w-3.5 text-campus" aria-hidden="true" />
+        <div className="window-row mt-6 p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-white">
+            <KeyRound className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
             <span>Demo accounts (development seed only)</span>
           </div>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-xs text-white/45">
             Click to fill fictional student credentials from the seeded demo database:
           </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => fillDemo("yanis.driver@demo.covoitcampus.dz")}
-              className="btn-press min-h-[38px] rounded-control border border-border bg-surface px-2.5 text-xs font-medium text-charcoal hover:bg-sage/50"
+              className="btn-press min-h-[38px] rounded-full bg-white/[0.05] px-3 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.09]"
             >
               Yanis (Driver)
             </button>
             <button
               type="button"
               onClick={() => fillDemo("sofiane.passenger@demo.covoitcampus.dz")}
-              className="btn-press min-h-[38px] rounded-control border border-border bg-surface px-2.5 text-xs font-medium text-charcoal hover:bg-sage/50"
+              className="btn-press min-h-[38px] rounded-full bg-white/[0.05] px-3 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.09]"
             >
               Sofiane (Passenger)
             </button>
           </div>
         </div>
 
-        <p className="mt-5 text-center text-sm text-muted">
+        <p className="mt-5 text-center text-sm text-white/45">
           New to CoVoitCampus?{" "}
-          <Link to="/register" className="font-semibold text-campus hover:underline">
+          <Link to="/register" className="font-medium text-[#F8C2D6] hover:underline">
             Create an account
           </Link>
         </p>
-      </WindowFrame>
+      </div>
     </div>
   );
 }

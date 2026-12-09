@@ -95,8 +95,8 @@ export function LocationAutocomplete({
           }}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
-          className={`min-h-[44px] min-w-0 flex-1 rounded-control border bg-surface px-3.5 py-2 text-sm text-charcoal placeholder:text-muted/70 focus:outline-none ${
-            error ? "border-danger" : "border-border focus:border-campus"
+          className={`min-h-[44px] min-w-0 flex-1 rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 placeholder:text-white/35 focus:outline-none ${
+            error ? "ring-red-400/60" : "ring-white/[0.10] focus:ring-[#F8C2D6]/60"
           } ${inputClassName}`}
         />
         {onSelectLocation && (
@@ -105,7 +105,7 @@ export function LocationAutocomplete({
             onClick={handleRemoteLookup}
             disabled={searchingRemote || !value || value.trim().length < 3}
             title="Search coordinates via OpenStreetMap"
-            className="btn-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-control border border-border bg-elevated/70 px-3 text-xs font-medium text-charcoal hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{searchingRemote ? "Finding…" : "Find coords"}</span>
@@ -117,8 +117,8 @@ export function LocationAutocomplete({
         <ul
           role="listbox"
           aria-label={`${ariaLabel || label || "Location"} suggestions`}
-          className={`absolute left-0 right-0 z-30 max-h-56 overflow-y-auto rounded-panel border border-border bg-surface py-1 shadow-windowLg ${
-            dropdownDirection === "up" ? "bottom-full mb-1.5" : "mt-1"
+          className={`absolute left-0 right-0 z-30 max-h-56 overflow-y-auto rounded-2xl bg-[#0E0E0E] py-1.5 shadow-windowLg ring-1 ring-white/10 ${
+            dropdownDirection === "up" ? "bottom-full mb-1.5" : "mt-1.5"
           }`}
         >
           {options.map((opt, idx) => (

@@ -48,24 +48,24 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+    <div className="mx-auto max-w-4xl px-6 py-8 lg:px-8">
       <div className="flex items-center gap-4">
         {avatarUrl ? (
           <img
             src={avatarUrl}
             alt={displayName || "Profile avatar"}
-            className="h-14 w-14 rounded-full border border-border object-cover"
+            className="h-14 w-14 rounded-full object-cover ring-1 ring-white/15"
           />
         ) : (
-          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-sage font-heading text-lg font-bold text-campus">
+          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1A1A1A] font-wide text-lg font-semibold text-[#F8C2D6]">
             {getInitials(displayName || user?.display_name)}
           </span>
         )}
         <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal">
+          <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
             Your student profile
           </h1>
-          <p className="text-sm text-muted">
+          <p className="mt-1 text-sm text-white/45">
             Manage what fellow students see on rides and keep private account data separate.
           </p>
         </div>
@@ -74,25 +74,25 @@ export function ProfilePage() {
       {error && (
         <div
           role="alert"
-          className="mt-5 flex items-start gap-2.5 rounded-panel border border-danger/35 bg-danger-soft p-4 text-sm text-danger"
+          className="mt-5 flex items-start gap-2.5 rounded-2xl bg-red-400/10 p-4 text-sm text-red-200 ring-1 ring-red-400/25"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="text-charcoal">{error}</span>
+          <span className="text-white">{error}</span>
         </div>
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="min-w-0 space-y-6 lg:col-span-8">
-          <WindowFrame title="Public Student Card" subtitle="Visible on rides">
-            <div className="flex items-center gap-2 text-sm font-semibold text-campus">
+          <WindowFrame title="Public student card" subtitle="Visible on rides">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#F8C2D6]">
               <Eye className="h-4 w-4" aria-hidden="true" />
               <h2>Public profile (visible to other CoVoitCampus students)</h2>
             </div>
 
             <div className="mt-4 space-y-4">
               <div>
-                <label htmlFor="prof-name" className="block text-sm font-medium text-charcoal">
-                  Display name <span className="text-danger">*</span>
+                <label htmlFor="prof-name" className="block text-sm font-medium text-white/80">
+                  Display name <span className="text-[#F8C2D6]">*</span>
                 </label>
                 <input
                   id="prof-name"
@@ -102,7 +102,7 @@ export function ProfilePage() {
                   maxLength={80}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60"
                 />
               </div>
 
@@ -122,7 +122,7 @@ export function ProfilePage() {
               </div>
 
               <div>
-                <label htmlFor="prof-avatar" className="block text-sm font-medium text-charcoal">
+                <label htmlFor="prof-avatar" className="block text-sm font-medium text-white/80">
                   External avatar URL (optional)
                 </label>
                 <input
@@ -131,15 +131,15 @@ export function ProfilePage() {
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
                   placeholder="https://example.com/avatar.jpg"
-                  className="mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
                 />
-                <p className="mt-1 text-xs text-muted">
+                <p className="mt-1 text-xs text-white/40">
                   Uses an external image link (no file uploads stored on ephemeral hosting).
                 </p>
               </div>
 
               <div>
-                <label htmlFor="prof-bio" className="block text-sm font-medium text-charcoal">
+                <label htmlFor="prof-bio" className="block text-sm font-medium text-white/80">
                   Short bio (optional)
                 </label>
                 <textarea
@@ -149,30 +149,30 @@ export function ProfilePage() {
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Department, study year, or preferred commute habits"
-                  className="mt-1.5 w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
                 />
               </div>
 
-              <fieldset className="rounded-panel border border-border bg-elevated/60 p-4">
-                <legend className="px-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <fieldset className="window-row p-4">
+                <legend className="px-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/45">
                   Active capabilities
                 </legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-charcoal">
+                  <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-white">
                     <input
                       type="checkbox"
                       checked={canRide}
                       onChange={(e) => setCanRide(e.target.checked)}
-                      className="h-4 w-4 rounded border-border accent-campus"
+                      className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
                     />
                     Passenger (request seats)
                   </label>
-                  <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-charcoal">
+                  <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm font-medium text-white">
                     <input
                       type="checkbox"
                       checked={canDrive}
                       onChange={(e) => setCanDrive(e.target.checked)}
-                      className="h-4 w-4 rounded border-border accent-campus"
+                      className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
                     />
                     Driver (publish rides)
                   </label>
@@ -180,11 +180,11 @@ export function ProfilePage() {
               </fieldset>
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-border pt-4">
+            <div className="mt-5 flex justify-end border-t border-white/[0.06] pt-4">
               <button
                 type="submit"
                 disabled={saving}
-                className="btn-press inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60"
+                className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-[#F8C2D6] px-6 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save profile changes"}
               </button>
@@ -193,18 +193,18 @@ export function ProfilePage() {
         </form>
 
         <aside className="min-w-0 space-y-4 lg:col-span-4">
-          <WindowFrame title="Private Account" subtitle="Hidden from rides">
-            <div className="flex items-center gap-2 text-sm font-semibold text-charcoal">
-              <Lock className="h-4 w-4 text-campus" aria-hidden="true" />
+          <WindowFrame title="Private account" subtitle="Hidden from rides">
+            <div className="flex items-center gap-2 text-sm font-medium text-white">
+              <Lock className="h-4 w-4 text-[#F8C2D6]" aria-hidden="true" />
               <h2>Private account details</h2>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-muted">
+            <p className="mt-2 text-xs leading-relaxed text-white/45">
               Only visible to you. Your email address is never returned on public profiles or ride
               listings.
             </p>
-            <div className="mt-4 rounded-panel border border-border bg-elevated/70 p-3.5">
-              <p className="font-mono text-[11px] text-muted">Signed-in email</p>
-              <p className="mt-0.5 break-all text-sm font-medium text-charcoal">{user?.email}</p>
+            <div className="window-row mt-4 p-3.5">
+              <p className="font-mono text-[11px] text-white/45">Signed-in email</p>
+              <p className="mt-0.5 break-all text-sm font-medium text-white">{user?.email}</p>
             </div>
           </WindowFrame>
         </aside>

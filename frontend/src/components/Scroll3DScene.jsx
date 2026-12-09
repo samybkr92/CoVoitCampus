@@ -618,10 +618,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     };
 
     const texLoader = new THREE.TextureLoader();
-    const wordmarkTex = texLoader.load("/textures/hero_wordmark.png?v=3");
+    const wordmarkTex = texLoader.load("/textures/hero_wordmark.png?v=4");
     wordmarkTex.colorSpace = THREE.SRGBColorSpace;
     wordmarkTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const wordmarkGeo = new THREE.PlaneGeometry(30.6, 6.66);
+    const wordmarkGeo = new THREE.PlaneGeometry(30.4, 8.05);
     const wordmarkMat = new THREE.MeshBasicMaterial({
       map: wordmarkTex,
       transparent: true,
@@ -631,7 +631,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       fog: false,
     });
     const wordmarkMesh = new THREE.Mesh(wordmarkGeo, wordmarkMat);
-    wordmarkMesh.position.set(-25.0, compact ? 5.2 : 4.2, -10.5);
+    wordmarkMesh.position.set(-25.0, compact ? 6.35 : 5.55, -10.5);
     let currentViewW = width;
     let currentViewH = height;
     scene.add(wordmarkMesh);
@@ -934,7 +934,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       skyUniforms.uMoonDir.value
         .set(
           isPortraitView ? 0.055 : 0.27,
-          THREE.MathUtils.lerp(0.24, isPortraitView ? 0.27 : 0.34, nightOpening),
+          THREE.MathUtils.lerp(0.24, isPortraitView ? 0.3 : 0.39, nightOpening),
           -0.88
         )
         .normalize();
@@ -1100,8 +1100,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       const distZ = Math.max(8, camera.position.z - wordmarkTargetZ);
       const visH = 2 * distZ * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
       const visW = visH * (currentViewW / Math.max(currentViewH, 1));
-      const targetScale = THREE.MathUtils.clamp((visW * 0.9) / (30.6 * 0.91), 0.3, 0.98);
-      const baseWordmarkY = isNarrow ? 5.2 : 4.2;
+      const targetScale = isNarrow
+        ? THREE.MathUtils.clamp((visW * 0.88) / 30.4, 0.32, 1.0)
+        : THREE.MathUtils.clamp((visW * 0.94) / 30.4, 0.4, 1.04);
+      const baseWordmarkY = isNarrow ? 6.35 : 5.55;
 
       wordmarkMesh.scale.setScalar(targetScale);
       wordmarkMesh.position.x = THREE.MathUtils.lerp(
@@ -1114,7 +1116,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         wordmarkTargetZ,
         0.24
       );
-      wordmarkMesh.position.y = THREE.MathUtils.lerp(baseWordmarkY, 3.9, actMove);
+      wordmarkMesh.position.y = THREE.MathUtils.lerp(baseWordmarkY, 4.7, actMove);
       wordmarkMat.opacity = THREE.MathUtils.lerp(
         0.99,
         0.84,

@@ -215,7 +215,7 @@ export function PublishRidePage() {
           </p>
           <Link
             to="/profile"
-            className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-4 text-sm font-semibold text-onforest"
+            className="btn-press mt-4 inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
           >
             Update profile capabilities
           </Link>
@@ -227,15 +227,15 @@ export function PublishRidePage() {
   const parsedFare = Number(baseFare || 0);
   const comfortPreview = parsedFare > 0 && comfortAvailable ? Math.round(parsedFare * 0.25) : 0;
   const inputCls =
-    "mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted";
+    "mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60 [color-scheme:dark] disabled:cursor-not-allowed disabled:bg-white/[0.03] disabled:text-white/40";
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+    <div className="mx-auto max-w-4xl px-6 py-8 lg:px-8">
       <div>
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal">
+        <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
           {isEditMode ? "Edit upcoming ride" : "Publish a campus ride"}
         </h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <p className="mt-1.5 text-sm text-white/45">
           Set your town-to-campus itinerary. Active driver rides must be scheduled at least 2 hours
           apart and cannot overlap.
         </p>
@@ -450,17 +450,17 @@ export function PublishRidePage() {
           </div>
 
           {routeEstimate && routeEstimate.distance_km !== null && (
-            <div className="mt-5 rounded-panel border border-border bg-elevated/70 p-4">
+            <div className="window-row mt-5 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
-                  <p className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-charcoal">
-                    <Calculator className="h-4 w-4 text-campus" aria-hidden="true" />
+                  <p className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-white">
+                    <Calculator className="h-4 w-4 text-[#F8C2D6]" aria-hidden="true" />
                     OSRM route: {Number(routeEstimate.distance_km).toFixed(1)} km &middot; ~
                     {routeEstimate.duration_min} min
                   </p>
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-white/45">
                     Suggested fare (illustrative estimate, does not lock your price):{" "}
-                    <strong className="font-mono text-campus">
+                    <strong className="font-mono text-[#F8C2D6]">
                       {formatDzd(routeEstimate.suggested_fare_dzd)}
                     </strong>{" "}
                     per seat
@@ -469,13 +469,13 @@ export function PublishRidePage() {
 
                 <div className="flex items-center gap-2">
                   {fuelConfig?.fuels && (
-                    <label className="inline-flex items-center gap-1.5 text-xs text-muted">
+                    <label className="inline-flex items-center gap-1.5 text-xs text-white/45">
                       <Fuel className="h-3.5 w-3.5" aria-hidden="true" />
                       <select
                         aria-label="Fuel type for fare suggestion"
                         value={fuelType}
                         onChange={(e) => setFuelType(e.target.value)}
-                        className="min-h-[36px] rounded-control border border-border bg-surface px-2.5 text-xs text-charcoal"
+                        className="min-h-[36px] rounded-full bg-[#090909] px-3 text-xs text-white ring-1 ring-white/10"
                       >
                         {Object.entries(fuelConfig.fuels).map(([key, item]) => (
                           <option key={key} value={key}>
@@ -490,24 +490,24 @@ export function PublishRidePage() {
                     onClick={() =>
                       setBaseFare(String(Math.round(Number(routeEstimate.suggested_fare_dzd))))
                     }
-                    className="btn-press min-h-[36px] rounded-control border border-campus/40 bg-surface px-3 text-xs font-semibold text-campus hover:bg-sage/40"
+                    className="btn-press min-h-[36px] rounded-full bg-[#F8C2D6]/15 px-3.5 text-xs font-semibold text-[#F8C2D6] ring-1 ring-[#F8C2D6]/30 hover:bg-[#F8C2D6]/25"
                   >
                     Use suggestion
                   </button>
                 </div>
               </div>
-              <p className="mt-2 text-[11px] text-muted">{routeEstimate.disclaimer}</p>
+              <p className="mt-2 text-[11px] text-white/40">{routeEstimate.disclaimer}</p>
             </div>
           )}
         </WindowFrame>
 
         <WindowFrame title="04 · Comfort & Notes" subtitle="Optional tier">
-          <h2 className="font-heading text-lg font-bold text-charcoal">
+          <h2 className="font-sans text-lg font-semibold text-white">
             4. Comfort option &amp; notes
           </h2>
           <div className="mt-4 space-y-4">
             <label
-              className={`flex items-start gap-3 rounded-panel border border-border bg-elevated/60 p-4 ${
+              className={`window-row flex items-start gap-3 p-4 ${
                 isEditMode && existingLocks.hasActiveBookings
                   ? "cursor-not-allowed opacity-70"
                   : "cursor-pointer"
@@ -518,13 +518,13 @@ export function PublishRidePage() {
                 disabled={isEditMode && existingLocks.hasActiveBookings}
                 checked={comfortAvailable}
                 onChange={(e) => setComfortAvailable(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-border accent-campus"
+                className="mt-0.5 h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
               />
               <div className="text-sm">
-                <span className="font-semibold text-charcoal">
+                <span className="font-semibold text-white">
                   Offer Front Seat Comfort upgrade (+25% surcharge)
                 </span>
-                <p className="mt-0.5 text-xs text-muted">
+                <p className="mt-0.5 text-xs text-white/45">
                   Passengers may optionally pay +25% on one base seat fare to reserve the front
                   seat.
                   {parsedFare > 0 && comfortAvailable
@@ -535,7 +535,7 @@ export function PublishRidePage() {
             </label>
 
             <div>
-              <label htmlFor="pub-waypoints" className="block text-sm font-medium text-charcoal">
+              <label htmlFor="pub-waypoints" className="block text-sm font-medium text-white/80">
                 Optional stops along the way
               </label>
               <input
@@ -549,7 +549,7 @@ export function PublishRidePage() {
             </div>
 
             <div>
-              <label htmlFor="pub-notes" className="block text-sm font-medium text-charcoal">
+              <label htmlFor="pub-notes" className="block text-sm font-medium text-white/80">
                 Pickup notes for passengers (optional)
               </label>
               <textarea
@@ -559,19 +559,19 @@ export function PublishRidePage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Meeting point, luggage space, or punctuality guidelines"
-                className="mt-1.5 w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none"
+                className="mt-1.5 w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
               />
             </div>
           </div>
         </WindowFrame>
 
         <WindowFrame title="05 · Final Review" subtitle="Publish trip">
-          <h2 className="font-heading text-lg font-bold text-charcoal">
+          <h2 className="font-sans text-lg font-semibold text-white">
             5. Review &amp; {isEditMode ? "save changes" : "publish"}
           </h2>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 text-sm text-muted">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 text-sm text-white/50">
             <div className="inline-flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-campus" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-[#F8C2D6]" aria-hidden="true" />
               <span>
                 {departureLocation || "Departure"} → {destinationCampus || "Campus"} &middot;{" "}
                 <span className="font-mono">
@@ -583,14 +583,14 @@ export function PublishRidePage() {
             <div className="flex w-full gap-3 sm:w-auto">
               <Link
                 to={isEditMode ? "/my-rides" : "/explore"}
-                className="btn-press inline-flex min-h-[44px] flex-1 items-center justify-center rounded-control border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated sm:flex-initial"
+                className="btn-press inline-flex min-h-[42px] flex-1 items-center justify-center rounded-full bg-white/[0.05] px-4 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.09] sm:flex-initial"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-press inline-flex min-h-[44px] flex-1 items-center justify-center rounded-control bg-forest px-6 text-sm font-semibold text-onforest hover:bg-forest-hover disabled:opacity-60 sm:flex-initial"
+                className="btn-press inline-flex min-h-[42px] flex-1 items-center justify-center rounded-full bg-[#F8C2D6] px-6 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] disabled:opacity-60 sm:flex-initial"
               >
                 {submitting
                   ? isEditMode

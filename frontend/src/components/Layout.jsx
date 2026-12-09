@@ -12,7 +12,6 @@ import {
   Loader2,
   LogOut,
   Menu,
-  Moon,
   PlusCircle,
   UserCircle2,
   X,
@@ -31,46 +30,10 @@ const WORKSPACE_PREFIXES = [
   "/profile",
 ];
 
-function useAlgiersTime() {
-  const [label, setLabel] = useState(() => {
-    try {
-      return new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Africa/Algiers",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).format(new Date());
-    } catch {
-      return "20:00";
-    }
-  });
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      try {
-        setLabel(
-          new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Africa/Algiers",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          }).format(new Date())
-        );
-      } catch {
-        // Ignore clock formatting failures
-      }
-    }, 30000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return label;
-}
-
 export function Layout({ children }) {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const algiersTime = useAlgiersTime();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -412,15 +375,10 @@ export function Layout({ children }) {
 
       <header className="sticky top-0 z-40 overflow-x-clip border-b border-white/[0.06] bg-black/90 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 items-center">
             <Link to="/" className="min-w-0 py-1" onClick={() => setMobileMenuOpen(false)}>
               <BrandMark />
             </Link>
-
-            <span className="hidden items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#0B0B0D] px-3 py-1 font-mono text-[11px] text-[#9A9AA4] sm:inline-flex">
-              <Moon className="h-3 w-3 text-[#F8C2D6]" aria-hidden="true" />
-              <span>Alger &middot; {algiersTime}</span>
-            </span>
           </div>
 
           <nav
