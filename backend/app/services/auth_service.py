@@ -45,11 +45,25 @@ def register_user(db: Session, payload: RegisterRequest) -> TokenResponse:
     )
 
 
+def normalize_legacy_role(db: Session, user: User) -> User:
+    """Resolve any legacy row where can_drive == can_ride into strict Driver XOR Passenger."""
+    if bool(user.can_drive) == bool(user.can_ride):
+        has_ride = db.scalar(select(Ride.id).where(Ride.driver_id == user.id).limit(1)) is not None
+        is_driver = has_ride or ".driver@" in (user.email or "").lower()
+        user.can_drive = is_driver
+        user.can_ride = not is_driver
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    return user
+
+
 def login_user(db: Session, payload: LoginRequest) -> TokenResponse:
     user = db.scalar(select(User).where(User.email == payload.email))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise UnauthorizedError("Invalid email or password.", code="invalid_credentials")
 
+    normalize_legacy_role(db, user)
     settings = get_settings()
     token = create_access_token(user.id)
     return TokenResponse(

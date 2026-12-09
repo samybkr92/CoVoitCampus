@@ -10,6 +10,7 @@ from app.core.database import get_db
 from app.core.exceptions import UnauthorizedError
 from app.core.security import decode_access_token
 from app.models.user import User
+from app.services.auth_service import normalize_legacy_role
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -33,4 +34,4 @@ def get_current_user(
     user = db.scalar(select(User).where(User.id == user_id))
     if user is None:
         raise UnauthorizedError("User account no longer exists.", code="user_not_found")
-    return user
+    return normalize_legacy_role(db, user)
