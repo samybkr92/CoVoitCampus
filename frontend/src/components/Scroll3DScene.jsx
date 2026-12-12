@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { dayCycle } from "../lib/dayCycle";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 function makeRadialGlowTexture(innerRgba, outerRgba) {
@@ -61,11 +62,11 @@ function createFallbackFastback() {
   return car;
 }
 
-const SKY_DAY_TOP = new THREE.Color(0x182442);
-const SKY_DAY_MID = new THREE.Color(0x6c5988);
-const SKY_DAY_HORIZON = new THREE.Color(0xf8bfd3);
+const SKY_DAY_TOP = new THREE.Color(0x4a7bc0);
+const SKY_DAY_MID = new THREE.Color(0x9cb8e0);
+const SKY_DAY_HORIZON = new THREE.Color(0xfbe0e8);
 
-const SKY_SUNSET_TOP = new THREE.Color(0x0c040b);
+const SKY_SUNSET_TOP = new THREE.Color(0x2c1740);
 const SKY_SUNSET_MID = new THREE.Color(0x691e3c);
 const SKY_SUNSET_HORIZON = new THREE.Color(0xf59eb8);
 
@@ -80,8 +81,8 @@ const KEY_DAY_COL = new THREE.Color(0xfff5ea);
 const KEY_SET_COL = new THREE.Color(0xffa794);
 const KEY_NIGHT_COL = new THREE.Color(0xd2d8ff);
 
-const FOG_DAY = new THREE.Color(0x5276a6);
-const FOG_SUNSET = new THREE.Color(0x26101c);
+const FOG_DAY = new THREE.Color(0xb9cfe6);
+const FOG_SUNSET = new THREE.Color(0x6a2c48);
 const FOG_NIGHT = new THREE.Color(0x000000);
 
 const CLOUD_DAY_COL = new THREE.Color(0xfdf2f6);
@@ -92,6 +93,8 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
   const containerRef = useRef(null);
   const targetProgressRef = useRef(scrollProgress);
   const [webglReady, setWebglReady] = useState(true);
+  const [loadPct, setLoadPct] = useState(0);
+  const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
     targetProgressRef.current = Math.max(0, Math.min(1, scrollProgress));
@@ -642,6 +645,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       "/models/covoit_route.glb?v=8",
       (gltf) => {
         if (disposed) return;
+        setLoadPct(100);
+        window.setTimeout(() => {
+          if (!disposed) setSceneReady(true);
+        }, 250);
         const root = gltf.scene;
         const bodyNode = root.getObjectByName("HeroCarBody");
         const campusNode = root.getObjectByName("CampusBeacon");
@@ -840,23 +847,42 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
           applyPalette();
         }
       },
-      undefined,
-      () => {}
+      (evt) => {
+        if (!disposed && evt.lengthComputable) {
+          setLoadPct(Math.round((evt.loaded / evt.total) * 100));
+        }
+      },
+      () => {
+        if (!disposed) setSceneReady(true);
+      }
     );
 
-    const applyPalette = () => {
-      fallbackGroundMat.color.setHex(0x060508);
-      roadMat.color.setHex(0x0e0e12);
-      apronMat.color.setHex(0x171218);
-      medianMat.color.setHex(0x262229);
+    const GROUND = {
+      terrain: [0x6e8452, 0x4a2c3a, 0x14121b],
+      fallback: [0x6e8452, 0x3a2230, 0x060508],
+      road: [0x3b3d44, 0x241f2a, 0x0e0e12],
+      apron: [0x9a9486, 0x3a2a33, 0x171218],
+      median: [0xa4a4aa, 0x4a3a44, 0x262229],
+    };
+    const tmpColorA = new THREE.Color();
+    const tmpColorB = new THREE.Color();
+    const toneColor = (target, triple, sunset, night) => {
+      tmpColorA.setHex(triple[0]).lerp(tmpColorB.setHex(triple[1]), sunset);
+      target.copy(tmpColorA).lerp(tmpColorB.setHex(triple[2]), night);
+    };
+    const applyPalette = (sunset = 0, night = 0) => {
+      toneColor(fallbackGroundMat.color, GROUND.fallback, sunset, night);
+      toneColor(roadMat.color, GROUND.road, sunset, night);
+      toneColor(apronMat.color, GROUND.apron, sunset, night);
+      toneColor(medianMat.color, GROUND.median, sunset, night);
       particleMat.color.setHex(0xf9c5d8);
       if (valleyTerrain) {
         valleyTerrain.traverse((c) => {
-          if (c.isMesh && c.material) c.material.color.setHex(0x14121b);
+          if (c.isMesh && c.material) toneColor(c.material.color, GROUND.terrain, sunset, night);
         });
       }
     };
-    applyPalette();
+    applyPalette(0, 0);
 
     let pointerX = 0;
     let pointerY = 0;
@@ -894,21 +920,37 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     let wheelAngle = 0;
     const clock = new THREE.Clock();
     let rafId = 0;
+    let lastElapsed = 0;
+    let firstFrame = true;
+    let heroVisible = true;
+    let perfFrames = 0;
+    let perfTime = 0;
+    let currentDpr = renderer.getPixelRatio();
+
+    // Do not burn the GPU while the hero is scrolled out of view or the tab is hidden
+    const visibilityObserver =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              heroVisible = entry.isIntersecting;
+            },
+            { threshold: 0 }
+          )
+        : null;
+    visibilityObserver?.observe(container);
 
     const updateSkyAndLighting = (t, elapsed) => {
       skyUniforms.uTime.value = elapsed;
 
-      const nightOpening = 1.0 - THREE.MathUtils.smoothstep(t, 0.14, 0.34);
-      const sunsetMix =
-        THREE.MathUtils.smoothstep(t, 0.16, 0.36) *
-        (1.0 - THREE.MathUtils.smoothstep(t, 0.42, 0.6));
-      const dawnMix =
-        THREE.MathUtils.smoothstep(t, 0.44, 0.64) *
-        (1.0 - THREE.MathUtils.smoothstep(t, 0.72, 0.88));
-      const horizonNight = THREE.MathUtils.smoothstep(t, 0.74, 0.92);
-      const nightMix = Math.max(nightOpening, horizonNight * 0.88);
-      const dayBlend = THREE.MathUtils.clamp(1.0 - sunsetMix - nightMix, 0.0, 1.0);
-      const warmGlow = Math.max(sunsetMix, dawnMix * 0.45);
+      // Campus (bright day) -> Autoroute (golden sunset) -> Home (night)
+      const cycle = dayCycle(t);
+      const sunsetMix = cycle.sunset;
+      const nightMix = cycle.night;
+      const dayBlend = cycle.day;
+      const warmGlow = sunsetMix;
+
+      applyPalette(sunsetMix, nightMix);
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(0.98, 1.16, nightMix);
 
       skyUniforms.uTopColor.value
         .copy(SKY_DAY_TOP)
@@ -924,7 +966,10 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         .lerp(SKY_NIGHT_HORIZON, nightMix);
       scene.fog.color.copy(FOG_DAY).lerp(FOG_SUNSET, warmGlow).lerp(FOG_NIGHT, nightMix);
 
-      const sunElev = THREE.MathUtils.lerp(0.02, 0.24, dawnMix) - nightMix * 0.22;
+      // sun starts high over the campus, sinks through sunset, is gone by night
+      const sunElev =
+        THREE.MathUtils.lerp(0.34, 0.03, THREE.MathUtils.smoothstep(t, 0.08, 0.62)) -
+        nightMix * 0.26;
       const sunAzim = THREE.MathUtils.lerp(-0.46, 0.42, t);
       skyUniforms.uSunDir.value.set(sunAzim, sunElev, -0.86).normalize();
       skyUniforms.uSunColor.value.copy(SUN_SET_COL).lerp(SUN_DAY_COL, dayBlend);
@@ -934,7 +979,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       skyUniforms.uMoonDir.value
         .set(
           isPortraitView ? 0.055 : 0.27,
-          THREE.MathUtils.lerp(0.24, isPortraitView ? 0.3 : 0.39, nightOpening),
+          THREE.MathUtils.lerp(0.16, isPortraitView ? 0.3 : 0.39, nightMix),
           -0.88
         )
         .normalize();
@@ -948,39 +993,45 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
         22
       );
       keyLight.color.copy(KEY_DAY_COL).lerp(KEY_SET_COL, sunsetMix).lerp(KEY_NIGHT_COL, nightMix);
-      keyLight.intensity = THREE.MathUtils.lerp(2.25, 1.35, nightMix);
-      hemiLight.intensity = THREE.MathUtils.lerp(1.0, 0.44, nightMix);
-      rimLight.intensity = THREE.MathUtils.lerp(1.05, 1.72, nightMix);
+      keyLight.intensity = THREE.MathUtils.lerp(2.6, 1.35, Math.max(nightMix, sunsetMix * 0.45));
+      hemiLight.intensity = THREE.MathUtils.lerp(1.35, 0.44, Math.max(nightMix, sunsetMix * 0.5));
+      rimLight.intensity = THREE.MathUtils.lerp(0.55, 1.72, Math.max(nightMix, sunsetMix * 0.6));
 
       const glowLevel = Math.max(sunsetMix * 0.65, nightMix);
       if (campusGlassMat) {
-        campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.22, 1.35, glowLevel);
+        campusGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.04, 1.35, glowLevel);
       }
       cloudMat.color
         .copy(CLOUD_DAY_COL)
         .lerp(CLOUD_SUNSET_COL, sunsetMix)
         .lerp(CLOUD_NIGHT_COL, nightMix);
       cloudMat.opacity = THREE.MathUtils.lerp(0.64, 0.0, Math.min(1.0, nightMix * 1.2));
-      headDecal.material.opacity = THREE.MathUtils.lerp(0.18, 0.88, glowLevel);
-      tailDecal.material.opacity = THREE.MathUtils.lerp(0.2, 0.72, glowLevel);
-      headSpotLight.intensity = THREE.MathUtils.lerp(0.45, 3.2, glowLevel);
+      headDecal.material.opacity = THREE.MathUtils.lerp(0.02, 0.88, glowLevel);
+      tailDecal.material.opacity = THREE.MathUtils.lerp(0.1, 0.72, glowLevel);
+      headSpotLight.intensity = THREE.MathUtils.lerp(0.0, 3.2, glowLevel);
       lampHaloSprites.forEach((sp) => {
-        sp.material.opacity = THREE.MathUtils.lerp(0.1, 0.78, glowLevel);
+        sp.material.opacity = THREE.MathUtils.lerp(0.0, 0.78, glowLevel);
       });
       lampPointLights.forEach((pl) => {
-        pl.intensity = THREE.MathUtils.lerp(0.15, 1.35, glowLevel);
+        pl.intensity = THREE.MathUtils.lerp(0.0, 1.35, glowLevel);
       });
     };
 
     const updateFrame = () => {
       if (disposed) return;
+      if (!heroVisible || document.hidden) {
+        if (!prefersReducedMotion) rafId = window.requestAnimationFrame(updateFrame);
+        return;
+      }
       const elapsed = clock.getElapsedTime();
+      const dt = Math.min(0.25, Math.max(0, elapsed - lastElapsed));
+      lastElapsed = elapsed;
 
       if (prefersReducedMotion) {
         smoothProgress = 0.35;
       } else {
         const desired = targetProgressRef.current;
-        smoothProgress += (desired - smoothProgress) * 0.095;
+        smoothProgress += (desired - smoothProgress) * (1 - Math.exp(-dt * 5.5));
       }
 
       const deltaP = smoothProgress - prevProgress;
@@ -1091,7 +1142,12 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       desiredCamPos.x += pointerX * 0.68;
       desiredCamPos.y -= pointerY * 0.34;
 
-      camera.position.lerp(desiredCamPos, 0.1);
+      if (firstFrame) {
+        camera.position.copy(desiredCamPos);
+        firstFrame = false;
+      } else {
+        camera.position.lerp(desiredCamPos, 1 - Math.exp(-dt * 6.5));
+      }
       camera.lookAt(desiredLookAt);
 
       // Fixed architectural wordmark anchored behind Act I palms & cypresses (does not follow the moving car)
@@ -1119,6 +1175,21 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
       }
 
       renderer.render(scene, camera);
+
+      // Adaptive resolution: step the pixel ratio down on slower GPUs instead of stuttering
+      perfFrames += 1;
+      perfTime += dt;
+      if (perfFrames >= 45) {
+        const avg = perfTime / perfFrames;
+        if (avg > 0.034 && currentDpr > 1) {
+          currentDpr = Math.max(1, currentDpr - 0.25);
+          renderer.setPixelRatio(currentDpr);
+          renderer.setSize(currentViewW, currentViewH);
+        }
+        perfFrames = 0;
+        perfTime = 0;
+      }
+
       if (!prefersReducedMotion) {
         rafId = window.requestAnimationFrame(updateFrame);
       }
@@ -1142,6 +1213,7 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
     return () => {
       disposed = true;
       resizeObserver.disconnect();
+      visibilityObserver?.disconnect();
       window.cancelAnimationFrame(rafId);
       container.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
@@ -1186,10 +1258,28 @@ export default function Scroll3DScene({ scrollProgress = 0, className = "", comp
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={`cursor-grab select-none active:cursor-grabbing ${className}`}
-      aria-label="Interactive 3D Autoroute Est-Ouest and Algeria university corridor"
-    />
+    <div className={`relative overflow-hidden bg-black ${className}`}>
+      <div
+        ref={containerRef}
+        className="absolute inset-0 cursor-grab select-none active:cursor-grabbing"
+        aria-label="Interactive 3D Autoroute Est-Ouest and Algeria university corridor"
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black transition-opacity duration-700 ${
+          sceneReady ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <div className="h-[3px] w-44 overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-full rounded-full bg-[#F8C2D6] transition-[width] duration-300"
+            style={{ width: `${Math.max(8, loadPct)}%` }}
+          />
+        </div>
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-white/40">
+          {Math.max(0, loadPct)}%
+        </p>
+      </div>
+    </div>
   );
 }

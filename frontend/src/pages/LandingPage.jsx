@@ -18,7 +18,10 @@ import { api } from "../lib/api";
 import { AlgeriaCorridorMap } from "../components/AlgeriaCorridorMap";
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
 import { RideCard } from "../components/RideCard";
+import { MobileHero } from "../components/MobileHero";
+import { JourneyHud } from "../components/JourneyHud";
 import { useAuth } from "../context/AuthContext";
+import { useI18n } from "../i18n/I18nContext";
 
 const Scroll3DScene = lazy(() => import("../components/Scroll3DScene"));
 
@@ -144,6 +147,7 @@ const MARQUEE_OUTLINE = [
 ];
 
 export function LandingPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { user } = useAuth();
   const runwayRef = useRef(null);
@@ -237,49 +241,52 @@ export function LandingPage() {
       {/* ===================================================================== */}
       {/* 1. CLEAN FULL-BLEED 4-ACT 3D SCENARIO (COVOITCAMPUS BEHIND TREES)     */}
       {/* ===================================================================== */}
-      <section id="journey" ref={runwayRef} className="relative bg-black lg:h-[380vh]">
-        <div className="relative flex min-h-[540px] flex-col justify-between overflow-hidden sm:min-h-[600px] lg:sticky lg:top-[68px] lg:h-[calc(100svh-68px)] lg:min-h-[600px]">
+      <section
+        id="journey"
+        ref={runwayRef}
+        className="relative bg-black h-[250vh] md:h-[330vh] lg:h-[380vh]"
+      >
+        <div className="sticky top-[68px] h-[calc(100svh-68px)] min-h-[560px] overflow-hidden">
           <div className="absolute inset-0 z-0">
             {isDesktop3D ? (
-              <Suspense fallback={<div className="h-full w-full bg-black" />}>
-                <Scroll3DScene scrollProgress={scrollProgress} className="h-full w-full" />
-              </Suspense>
+              <>
+                <Suspense fallback={<div className="h-full w-full bg-black" />}>
+                  <Scroll3DScene scrollProgress={scrollProgress} className="h-full w-full" />
+                </Suspense>
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
+                  style={{
+                    background:
+                      "linear-gradient(0deg, #000000 0%, rgba(0,0,0,0.62) 45%, rgba(0,0,0,0) 100%)",
+                  }}
+                />
+              </>
             ) : (
-              <img
-                src="/textures/hero_mobile.jpg?v=3"
-                alt="CoVoitCampus autoroute night scene with palm trees, cypress trees, crescent moon, and rideshare car"
-                className="h-full w-full object-cover object-center"
-              />
+              <MobileHero progress={scrollProgress} />
             )}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
-              style={{
-                background:
-                  "linear-gradient(0deg, #000000 0%, rgba(0,0,0,0.62) 45%, rgba(0,0,0,0) 100%)",
-              }}
-            />
           </div>
 
-          {/* Unobstructed viewport showcasing Crescent Moon, Stars, Giant COVOITCAMPUS behind Palms/Cypresses & Autoroute */}
-          <div className="min-h-[420px] flex-1 sm:min-h-[500px]" />
-
-          {/* Clean Right-Aligned CTA Action Strip (No Night/Sunset/Dawn/Horizon Step Pills) */}
-          <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-end gap-2.5 px-4 pb-6 sm:px-6 sm:pb-8">
-            <a
-              href="#search-band"
-              className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-black/80 px-4 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-md transition-colors hover:ring-[#F8C2D6]/50"
-            >
-              <MapIcon className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
-              <span>Search route</span>
-            </a>
-            <Link
-              to="/explore"
-              className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-[#0B0B0B] transition-all duration-150 hover:bg-[#FCE0EB]"
-            >
-              <span>Explore rides</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
+          {isDesktop3D && (
+            <div className="absolute inset-x-0 bottom-0 z-10 mx-auto flex w-full max-w-6xl items-end justify-between gap-4 px-4 pb-6 sm:px-6 sm:pb-8">
+              <JourneyHud progress={scrollProgress} />
+              <div className="flex items-center gap-2.5">
+                <a
+                  href="#search-band"
+                  className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-black/80 px-4 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-md transition-colors hover:ring-[#F8C2D6]/50"
+                >
+                  <MapIcon className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
+                  <span>{t("Search route")}</span>
+                </a>
+                <Link
+                  to="/explore"
+                  className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-[#0B0B0B] transition-all duration-150 hover:bg-[#FCE0EB]"
+                >
+                  <span>{t("Explore rides")}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -292,11 +299,12 @@ export function LandingPage() {
       >
         <div className="max-w-4xl">
           <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#F8C2D6]">
-            AUTOROUTE EST-OUEST &middot; STUDENT NETWORK
+            {t("AUTOROUTE EST-OUEST · STUDENT NETWORK")}
           </p>
           <h1 className="font-wide mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.1rem]">
-            You commute across Algeria every morning. Your classmates share the same highway.
-            Connect every empty seat cleanly.
+            {t(
+              "You commute across Algeria every morning. Your classmates share the same highway. Connect every empty seat cleanly."
+            )}
           </h1>
         </div>
 
@@ -307,7 +315,7 @@ export function LandingPage() {
               8+
             </p>
             <p className="mt-2.5 text-xs leading-relaxed text-white/45">
-              Wilayas linked: Alger, Boumerdès, Blida, Tipaza, Tizi Ouzou, Béjaïa, Oran
+              {t("Wilayas linked: Alger, Boumerdès, Blida, Tipaza, Tizi Ouzou, Béjaïa, Oran")}
             </p>
           </div>
           <div className="window-shell p-6">
@@ -315,7 +323,7 @@ export function LandingPage() {
               1
             </p>
             <p className="mt-2.5 text-xs leading-relaxed text-white/45">
-              Unified workspace to publish departures, lock seats atomically &amp; track arrivals
+              {t("Unified workspace to publish departures, lock seats atomically & track arrivals")}
             </p>
           </div>
         </div>
@@ -324,10 +332,10 @@ export function LandingPage() {
         <form onSubmit={handleSearch} className="window-shell mt-8 p-2.5">
           <div className="grid grid-cols-1 items-center gap-2 lg:grid-cols-[1fr_auto_1fr_0.75fr_auto]">
             <LocationAutocomplete
-              label="Departure"
-              ariaLabel="Departure town"
+              label={t("Departure")}
+              ariaLabel={t("Departure town")}
               hideLabel
-              placeholder="From (e.g. Boumerdès, Tipaza)"
+              placeholder={t("From (e.g. Boumerdès, Tipaza)")}
               value={departure}
               onChange={setDeparture}
               inputClassName="h-11 rounded-full bg-[#090909] text-sm text-white ring-1 ring-white/10 placeholder:text-white/35"
@@ -336,17 +344,17 @@ export function LandingPage() {
             <button
               type="button"
               onClick={handleSwap}
-              aria-label="Swap departure and campus"
+              aria-label={t("Swap departure and campus")}
               className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.04] text-white/60 ring-1 ring-white/10 transition-colors hover:text-[#F8C2D6]"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <LocationAutocomplete
-              label="Destination campus"
-              ariaLabel="Destination campus"
+              label={t("Destination campus")}
+              ariaLabel={t("Destination campus")}
               hideLabel
-              placeholder="Campus (e.g. USTHB, Alger)"
+              placeholder={t("Campus (e.g. USTHB, Alger)")}
               value={destination}
               onChange={setDestination}
               inputClassName="h-11 rounded-full bg-[#090909] text-sm text-white ring-1 ring-white/10 placeholder:text-white/35"
@@ -359,7 +367,7 @@ export function LandingPage() {
               />
               <input
                 type="date"
-                aria-label="Travel date"
+                aria-label={t("Travel date")}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="h-11 w-full rounded-full bg-[#090909] pl-10 pr-3 text-sm text-white ring-1 ring-white/10 [color-scheme:dark] focus:outline-none focus:ring-[#F8C2D6]/60"
@@ -370,7 +378,7 @@ export function LandingPage() {
               type="submit"
               className="btn-press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F8C2D6] px-6 text-sm font-semibold text-[#0B0B0B] transition-all duration-150 hover:bg-[#FCE0EB]"
             >
-              Find rides
+              {t("Find rides")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
@@ -388,7 +396,7 @@ export function LandingPage() {
                 key={`solid-${idx}`}
                 className="font-display inline-flex items-center gap-8 text-3xl font-bold uppercase tracking-[-0.025em] text-white sm:text-5xl lg:text-6xl"
               >
-                <span>{item}</span>
+                <span>{t(item)}</span>
                 <span className="text-xl text-[#F8C2D6] sm:text-2xl">✦</span>
               </span>
             ))}
@@ -400,7 +408,7 @@ export function LandingPage() {
                 key={`outline-${idx}`}
                 className="font-display text-display-outline inline-flex items-center gap-8 text-3xl font-bold uppercase tracking-[-0.025em] sm:text-5xl lg:text-6xl"
               >
-                <span>{item}</span>
+                <span>{t(item)}</span>
                 <span className="text-xl text-[#F8C2D6]/75 [-webkit-text-stroke:0px] sm:text-2xl">
                   ✦
                 </span>
@@ -417,7 +425,7 @@ export function LandingPage() {
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F8C2D6] text-black">
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
-            {user ? "Publish a campus ride" : "Create student account"}
+            {user ? t("Publish a campus ride") : t("Create student account")}
           </Link>
         </div>
       </section>
@@ -434,14 +442,14 @@ export function LandingPage() {
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/45">
-              PROCESS
+              {t("PROCESS")}
             </p>
             <h2 className="font-wide mt-2 text-3xl font-semibold uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.25rem]">
-              HOW IT WORKS.
+              {t("HOW IT WORKS.")}
             </h2>
           </div>
           <p className="max-w-xs text-[13px] leading-relaxed text-white/45">
-            Four clear steps, followed live from your student workspace.
+            {t("Four clear steps, followed live from your student workspace.")}
           </p>
         </div>
 
@@ -457,9 +465,9 @@ export function LandingPage() {
                   {st.num}
                 </span>
                 <h3 className="mt-5 font-sans text-base font-semibold tracking-tight text-white">
-                  {st.title}
+                  {t(st.title)}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-white/45">{st.desc}</p>
+                <p className="mt-2 text-xs leading-relaxed text-white/45">{t(st.desc)}</p>
               </div>
             ))}
           </div>
@@ -473,14 +481,14 @@ export function LandingPage() {
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/45">
-              INFRASTRUCTURE
+              {t("INFRASTRUCTURE")}
             </p>
             <h2 className="font-wide mt-2 text-3xl font-semibold uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.25rem]">
-              EVERYTHING, ON ROUTE.
+              {t("EVERYTHING, ON ROUTE.")}
             </h2>
           </div>
           <p className="max-w-xs text-[13px] leading-relaxed text-white/45">
-            Engineered concurrency protection and transparent pricing across all corridors.
+            {t("Engineered concurrency protection and transparent pricing across all corridors.")}
           </p>
         </div>
 
@@ -503,18 +511,18 @@ export function LandingPage() {
 
                 <div className="my-6 mt-auto">
                   <h3 className="font-sans text-[19px] font-semibold tracking-[-0.015em] text-white">
-                    {step.title}
+                    {t(step.title)}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-white/45">{step.desc}</p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-white/45">{t(step.desc)}</p>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-white/[0.06] pt-4">
                   <span className="font-mono text-[11px] font-medium text-white/70">
-                    {step.meta}
+                    {t(step.meta)}
                   </span>
                   <Link
                     to={step.to}
-                    aria-label={`${step.title} — continue`}
+                    aria-label={`${t(step.title)} — ${t("continue")}`}
                     className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-150 ${
                       step.highlight
                         ? "bg-[#F8C2D6] text-[#0B0B0B] shadow-sm group-hover:bg-[#FCE0EB]"
@@ -537,14 +545,14 @@ export function LandingPage() {
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/45">
-              FLEXIBLE MODES
+              {t("FLEXIBLE MODES")}
             </p>
             <h2 className="font-wide mt-2 text-3xl font-semibold uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.25rem]">
-              ZERO COMMITMENT.
+              {t("ZERO COMMITMENT.")}
             </h2>
           </div>
           <p className="max-w-xs text-[13px] leading-relaxed text-white/45">
-            Switch freely between passenger requests, comfort front seats, and driver offers.
+            {t("Switch freely between passenger requests, comfort front seats, and driver offers.")}
           </p>
         </div>
 
@@ -558,13 +566,13 @@ export function LandingPage() {
                   : "bg-[#0E0E0E] text-white ring-1 ring-white/[0.06]"
               }`}
             >
-              <h3 className="font-sans text-xl font-semibold tracking-tight">{mode.title}</h3>
+              <h3 className="font-sans text-xl font-semibold tracking-tight">{t(mode.title)}</h3>
               <p
                 className={`mt-2 text-xs leading-relaxed ${
                   mode.featured ? "text-[#291E24]" : "text-white/45"
                 }`}
               >
-                {mode.subtitle}
+                {t(mode.subtitle)}
               </p>
 
               <ul className="mt-6 space-y-3">
@@ -579,7 +587,7 @@ export function LandingPage() {
                     <span
                       className={mode.featured ? "font-medium text-[#110D10]" : "text-white/65"}
                     >
-                      {perk}
+                      {t(perk)}
                     </span>
                   </li>
                 ))}
@@ -596,7 +604,7 @@ export function LandingPage() {
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F8C2D6] text-[#0B0B0B]">
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
-            Start riding on campus routes
+            {t("Start riding on campus routes")}
           </Link>
         </div>
       </section>
@@ -611,17 +619,17 @@ export function LandingPage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#7E7E87]">
-              LIVE DEPARTURES
+              {t("LIVE DEPARTURES")}
             </p>
             <h2 className="font-heading mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl">
-              Upcoming campus rides
+              {t("Upcoming campus rides")}
             </h2>
           </div>
           <Link
             to="/explore"
             className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#0B0B0D] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-[#F8C2D6]/50 hover:text-[#F8C2D6]"
           >
-            View all rides
+            {t("View all rides")}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -644,16 +652,16 @@ export function LandingPage() {
               <Car className="h-5 w-5" aria-hidden="true" />
             </div>
             <p className="font-heading text-base font-semibold text-white">
-              No upcoming rides posted yet
+              {t("No upcoming rides posted yet")}
             </p>
             <p className="mx-auto mt-1 max-w-md text-xs text-[#7E7E87]">
-              Be the first student driver on your corridor today and split fuel costs fairly.
+              {t("Be the first student driver on your corridor today and split fuel costs fairly.")}
             </p>
             <Link
               to="/publish"
               className="btn-press mt-5 inline-flex items-center gap-2 rounded-full bg-[#F8C2D6] px-5 py-2.5 text-xs font-semibold text-black transition-colors hover:bg-[#FCE0EB]"
             >
-              Publish a ride
+              {t("Publish a ride")}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

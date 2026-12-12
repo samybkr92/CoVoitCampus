@@ -3,8 +3,10 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, Eye, EyeOff, KeyRound } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { useI18n } from "../i18n/I18nContext";
 
 export function LoginPage() {
+  const { t } = useI18n();
   const { login } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -23,10 +25,10 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(email.trim(), password);
-      showToast(`Welcome back, ${user.display_name}.`);
+      showToast(t("Welcome back, {name}.", { name: user.display_name }));
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setError(err.message || "Sign-in failed. Check your credentials.");
+      setError(err.message || t("Sign-in failed. Check your credentials."));
     } finally {
       setSubmitting(false);
     }
@@ -42,10 +44,10 @@ export function LoginPage() {
     <div className="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
       <div className="window-shell p-6 sm:p-8">
         <h1 className="font-wide text-2xl font-semibold tracking-tight text-white">
-          Sign in to CoVoitCampus
+          {t("Sign in to CoVoitCampus")}
         </h1>
         <p className="mt-1.5 text-sm text-white/45">
-          Manage your campus rides, booking requests, and profile.
+          {t("Manage your campus rides, booking requests, and profile.")}
         </p>
 
         {error && (
@@ -61,7 +63,7 @@ export function LoginPage() {
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <label htmlFor="login-email" className="block text-sm font-medium text-white/80">
-              Email address
+              {t("Email address")}
             </label>
             <input
               id="login-email"
@@ -77,7 +79,7 @@ export function LoginPage() {
 
           <div>
             <label htmlFor="login-password" className="block text-sm font-medium text-white/80">
-              Password
+              {t("Password")}
             </label>
             <div className="relative mt-1.5">
               <input
@@ -92,7 +94,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("Hide password") : t("Show password")}
                 className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-white/50 hover:text-white"
               >
                 {showPassword ? (
@@ -109,17 +111,17 @@ export function LoginPage() {
             disabled={submitting}
             className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] disabled:opacity-60"
           >
-            {submitting ? "Signing in…" : "Sign in"}
+            {submitting ? t("Signing in…") : t("Sign in")}
           </button>
         </form>
 
         <div className="window-row mt-6 p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-white">
             <KeyRound className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
-            <span>Demo accounts (development seed only)</span>
+            <span>{t("Demo accounts (development seed only)")}</span>
           </div>
           <p className="mt-1 text-xs text-white/45">
-            Click to fill fictional student credentials from the seeded demo database:
+            {t("Click to fill fictional student credentials from the seeded demo database:")}
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
@@ -127,22 +129,22 @@ export function LoginPage() {
               onClick={() => fillDemo("yanis.driver@demo.covoitcampus.dz")}
               className="btn-press min-h-[38px] rounded-full bg-white/[0.05] px-3 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.09]"
             >
-              Yanis (Driver)
+              {t("Yanis (Driver)")}
             </button>
             <button
               type="button"
               onClick={() => fillDemo("sofiane.passenger@demo.covoitcampus.dz")}
               className="btn-press min-h-[38px] rounded-full bg-white/[0.05] px-3 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.09]"
             >
-              Sofiane (Passenger)
+              {t("Sofiane (Passenger)")}
             </button>
           </div>
         </div>
 
         <p className="mt-5 text-center text-sm text-white/45">
-          New to CoVoitCampus?{" "}
+          {t("New to CoVoitCampus?")}{" "}
           <Link to="/register" className="font-medium text-[#F8C2D6] hover:underline">
-            Create an account
+            {t("Create an account")}
           </Link>
         </p>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { useI18n } from "../i18n/I18nContext";
 
 export function ModalDialog({
   open,
@@ -10,6 +11,7 @@ export function ModalDialog({
   closeOnBackdrop = true,
   maxWidthClass = "max-w-lg",
 }) {
+  const { t } = useI18n();
   const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
 
@@ -91,7 +93,7 @@ export function ModalDialog({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/60 hover:bg-white/[0.1] hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />

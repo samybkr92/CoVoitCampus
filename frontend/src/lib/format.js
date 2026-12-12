@@ -1,28 +1,30 @@
+import { getLanguage, getLocale } from "../i18n/runtime";
+
 export function formatDzd(value) {
   const numeric = Number(value ?? 0);
   if (Number.isNaN(numeric)) {
     return "0 DZD";
   }
-  return `${Math.round(numeric).toLocaleString("en-US")} DZD`;
+  return `${Math.round(numeric).toLocaleString(getLanguage() === "fr" ? "fr-FR" : "en-US")} DZD`;
 }
 
 export function formatRideDateTime(isoString) {
   if (!isoString) return { date: "", time: "", full: "" };
   const d = new Date(isoString);
-  const date = new Intl.DateTimeFormat("en-GB", {
+  const date = new Intl.DateTimeFormat(getLocale(), {
     weekday: "short",
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "Africa/Algiers",
   }).format(d);
-  const time = new Intl.DateTimeFormat("en-GB", {
+  const time = new Intl.DateTimeFormat(getLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
     timeZone: "Africa/Algiers",
   }).format(d);
-  return { date, time, full: `${date} at ${time}` };
+  return { date, time, full: `${date} ${getLanguage() === "fr" ? "à" : "at"} ${time}` };
 }
 
 export function toLocalDateTimeInputs(isoString) {

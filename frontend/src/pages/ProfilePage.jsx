@@ -5,8 +5,10 @@ import { useToast } from "../context/ToastContext";
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
 import { getInitials } from "../lib/format";
 import WindowFrame from "../components/WindowFrame";
+import { useI18n } from "../i18n/I18nContext";
 
 export function ProfilePage() {
+  const { t } = useI18n();
   const { user, updateProfile } = useAuth();
   const { showToast } = useToast();
 
@@ -36,9 +38,9 @@ export function ProfilePage() {
         can_drive: isDriver,
         can_ride: !isDriver,
       });
-      showToast("Profile updated.");
+      showToast(t("Profile updated."));
     } catch (err) {
-      setError(err.message || "Could not update profile.");
+      setError(err.message || t("Could not update profile."));
     } finally {
       setSaving(false);
     }
@@ -50,7 +52,7 @@ export function ProfilePage() {
         {avatarUrl ? (
           <img
             src={avatarUrl}
-            alt={displayName || "Profile avatar"}
+            alt={displayName || t("Profile avatar")}
             className="h-14 w-14 rounded-full object-cover ring-1 ring-white/15"
           />
         ) : (
@@ -60,10 +62,10 @@ export function ProfilePage() {
         )}
         <div>
           <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
-            Your student profile
+            {t("Your student profile")}
           </h1>
           <p className="mt-1 text-sm text-white/45">
-            Manage your public campus identity and active profile role (Driver or Passenger).
+            {t("Manage your public campus identity and active profile role (Driver or Passenger).")}
           </p>
         </div>
       </div>
@@ -80,16 +82,16 @@ export function ProfilePage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="min-w-0 space-y-6 lg:col-span-8">
-          <WindowFrame title="Public student card" subtitle="Visible on rides">
+          <WindowFrame title={t("Public student card")} subtitle={t("Visible on rides")}>
             <div className="flex items-center gap-2 text-xs font-medium text-[#F8C2D6]">
               <Eye className="h-4 w-4" aria-hidden="true" />
-              <h2>Public profile (visible to other CoVoitCampus students)</h2>
+              <h2>{t("Public profile (visible to other CoVoitCampus students)")}</h2>
             </div>
 
             <div className="mt-4 space-y-4">
               <div>
                 <label htmlFor="prof-name" className="block text-sm font-medium text-white/80">
-                  Display name <span className="text-[#F8C2D6]">*</span>
+                  {t("Display name")} <span className="text-[#F8C2D6]">*</span>
                 </label>
                 <input
                   id="prof-name"
@@ -105,22 +107,22 @@ export function ProfilePage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <LocationAutocomplete
-                  label="University / Academic hub"
+                  label={t("University / Academic hub")}
                   value={university}
                   onChange={setUniversity}
-                  placeholder="e.g. USTHB — Bab Ezzouar"
+                  placeholder={t("e.g. USTHB — Bab Ezzouar")}
                 />
                 <LocationAutocomplete
-                  label="Usual departure municipality"
+                  label={t("Usual departure municipality")}
                   value={municipality}
                   onChange={setMunicipality}
-                  placeholder="Optional (e.g. Rouiba)"
+                  placeholder={t("Optional (e.g. Rouiba)")}
                 />
               </div>
 
               <div>
                 <label htmlFor="prof-avatar" className="block text-sm font-medium text-white/80">
-                  External avatar URL (optional)
+                  {t("External avatar URL (optional)")}
                 </label>
                 <input
                   id="prof-avatar"
@@ -131,13 +133,13 @@ export function ProfilePage() {
                   className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
                 />
                 <p className="mt-1 text-xs text-white/40">
-                  Uses an external image link (no file uploads stored on ephemeral hosting).
+                  {t("Uses an external image link (no file uploads stored on ephemeral hosting).")}
                 </p>
               </div>
 
               <div>
                 <label htmlFor="prof-bio" className="block text-sm font-medium text-white/80">
-                  Short bio (optional)
+                  {t("Short bio (optional)")}
                 </label>
                 <textarea
                   id="prof-bio"
@@ -145,18 +147,19 @@ export function ProfilePage() {
                   maxLength={400}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Department, study year, or preferred commute habits"
+                  placeholder={t("Department, study year, or preferred commute habits")}
                   className="mt-1.5 w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
                 />
               </div>
 
               <fieldset className="window-row p-4">
                 <legend className="px-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/45">
-                  Active profile role (Exclusive)
+                  {t("Active profile role (Exclusive)")}
                 </legend>
                 <p className="mt-1 text-xs text-white/45">
-                  You can act as either a Passenger or a Driver at any given time—never both
-                  simultaneously. Cancel open trips or bookings before switching roles.
+                  {t(
+                    "You can act as either a Passenger or a Driver at any given time—never both simultaneously. Cancel open trips or bookings before switching roles."
+                  )}
                 </p>
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   <label
@@ -178,8 +181,12 @@ export function ProfilePage() {
                       <Users className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
                     </span>
                     <div>
-                      <span className="block text-sm font-semibold text-white">Passenger</span>
-                      <span className="block text-[11px] text-white/45">Request seats only</span>
+                      <span className="block text-sm font-semibold text-white">
+                        {t("Passenger")}
+                      </span>
+                      <span className="block text-[11px] text-white/45">
+                        {t("Request seats only")}
+                      </span>
                     </div>
                   </label>
 
@@ -202,8 +209,10 @@ export function ProfilePage() {
                       <Car className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
                     </span>
                     <div>
-                      <span className="block text-sm font-semibold text-white">Driver</span>
-                      <span className="block text-[11px] text-white/45">Publish rides only</span>
+                      <span className="block text-sm font-semibold text-white">{t("Driver")}</span>
+                      <span className="block text-[11px] text-white/45">
+                        {t("Publish rides only")}
+                      </span>
                     </div>
                   </label>
                 </div>
@@ -216,30 +225,31 @@ export function ProfilePage() {
                 disabled={saving}
                 className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-[#F8C2D6] px-6 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] disabled:opacity-60"
               >
-                {saving ? "Saving…" : "Save profile changes"}
+                {saving ? "Saving…" : t("Save profile changes")}
               </button>
             </div>
           </WindowFrame>
         </form>
 
         <aside className="min-w-0 space-y-4 lg:col-span-4">
-          <WindowFrame title="Private account" subtitle="Hidden from rides">
+          <WindowFrame title={t("Private account")} subtitle={t("Hidden from rides")}>
             <div className="flex items-center gap-2 text-sm font-medium text-white">
               <Lock className="h-4 w-4 text-[#F8C2D6]" aria-hidden="true" />
-              <h2>Private account details</h2>
+              <h2>{t("Private account details")}</h2>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-white/45">
-              Only visible to you. Your email address is never returned on public profiles or ride
-              listings.
+              {t(
+                "Only visible to you. Your email address is never returned on public profiles or ride listings."
+              )}
             </p>
             <div className="window-row mt-4 p-3.5">
-              <p className="font-mono text-[11px] text-white/45">Signed-in email</p>
+              <p className="font-mono text-[11px] text-white/45">{t("Signed-in email")}</p>
               <p className="mt-0.5 break-all text-sm font-medium text-white">{user?.email}</p>
             </div>
             <div className="window-row mt-3 p-3.5">
-              <p className="font-mono text-[11px] text-white/45">Active account role</p>
+              <p className="font-mono text-[11px] text-white/45">{t("Active account role")}</p>
               <p className="mt-0.5 text-sm font-semibold text-[#F8C2D6]">
-                {role === "DRIVER" ? "Driver" : "Passenger"}
+                {role === "DRIVER" ? t("Driver") : t("Passenger")}
               </p>
             </div>
           </WindowFrame>
