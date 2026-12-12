@@ -1,0 +1,23 @@
+# Render Blueprint — FastAPI backend on a free Web Service (Docker runtime).
+# Database: Neon or Supabase (free, persistent). Frontend: Vercel / Cloudflare Pages / Firebase Hosting.
+# Dashboard: New + -> Blueprint -> select this repository. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: covoitcampus-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true # random value generated once by Render
+      - key: DATABASE_URL
+        sync: false # paste the Neon/Supabase pooled connection string in the dashboard
+      - key: CORS_ORIGINS
+        sync: false # your deployed frontend origin, e.g. https://covoitcampus.vercel.app
+      - key: LOCAL_TIMEZONE
+        value: Africa/Algiers
