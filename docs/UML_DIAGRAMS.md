@@ -20,19 +20,26 @@ flowchart LR
         UC6(["Request Seats + Front Seat Comfort"])
         UC7(["Accept or Reject Booking Requests"])
         UC8(["View & Cancel Own Bookings"])
+        UC9(["Switch Active Role (Driver / Passenger)"])
     end
 
     Driver --> UC1
     Driver --> UC2
     Driver --> UC3
     Driver --> UC7
+    Driver --> UC9
 
     Passenger --> UC1
     Passenger --> UC4
     Passenger --> UC5
     Passenger --> UC6
     Passenger --> UC8
+    Passenger --> UC9
 ```
+
+> **UC9** is allowed only when the account has no active published rides (Driver -> Passenger) and no
+> pending/confirmed bookings (Passenger -> Driver); otherwise the API answers `409`
+> (`active_rides_prevent_role_switch` / `active_bookings_prevent_role_switch`).
 
 ---
 
@@ -273,4 +280,22 @@ flowchart LR
     Backend -- "TLS / PostgreSQL Wire (SQLAlchemy + psycopg)" --> Database
     Backend -- "HTTPS / GeoJSON (4s timeout + DB cache)" --> OSRM
     Backend -- "HTTPS / JSON (3s timeout, optional geocode)" --> OSM
+```
+
+### 6b. Alternative Topology (Render backend, `render.yaml`)
+
+```mermaid
+flowchart LR
+    Browser["Student Browser\nReact SPA + Leaflet Map"]
+    Frontend["Frontend Static Hosting\nVercel / Cloudflare Pages / Firebase Hosting"]
+    Backend["Backend API Service\nFastAPI in Docker\nRender Web Service (free)"]
+    Database[("PostgreSQL\nNeon / Supabase")]
+    OSRM["OSRM Public Routing\nrouter.project-osrm.org"]
+    OSM["OpenStreetMap Tiles\ntile.openstreetmap.org"]
+
+    Browser -- "HTTPS (Static Assets)" --> Frontend
+    Browser -- "HTTPS / REST JSON (JWT Bearer, CORS allowlist)" --> Backend
+    Browser -- "HTTPS (Map Tiles)" --> OSM
+    Backend -- "TLS / PostgreSQL Wire (SQLAlchemy + psycopg)" --> Database
+    Backend -- "HTTPS / GeoJSON (4s timeout + DB cache)" --> OSRM
 ```
