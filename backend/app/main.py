@@ -40,7 +40,7 @@ async def validation_exception_handler(
     msg = first_err.get("msg", "Invalid input.")
     human_msg = f"{field}: {msg}" if field else msg
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=422,  # Unprocessable Content (constant renamed across Starlette versions)
         content={
             "detail": {
                 "code": "validation_error",

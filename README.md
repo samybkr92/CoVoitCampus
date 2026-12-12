@@ -34,6 +34,13 @@
 
 ---
 
+## Frontend Experience Notes
+
+- **Languages (EN / FR):** switch from the header (or the workspace sidebar). The choice is stored in `localStorage`; first visit follows the browser language. Strings live in `frontend/src/i18n/fr.js` (English source text is the key, missing entries fall back to English and log `[i18n] missing FR translation` in dev). Use `const { t } = useI18n()` inside components, `translate()` from `i18n/runtime.js` elsewhere. Dates/prices follow the selected locale and static API error messages are translated too.
+- **Landing journey:** the hero tells one story - **Campus in daylight -> golden sunset on the Autoroute -> Home at night**. Desktop uses the 3D scene (`Scroll3DScene`), phones use the illustrated `MobileHero`; both read the same clock from `src/lib/dayCycle.js`.
+- **Brand intro:** a 5 second logo animation (`LogoSplash`) plays once per browser session. Click / Esc / Enter skips it. Add `?splash=1` to force it or `?splash=0` to disable it.
+- **Roles:** an account is a **Driver or a Passenger** (enforced by the API). The UI now makes that visible: role toggle with confirmation (`RoleSwitchDialog`), role colours (pink = passenger, amber = driver), role-aware mobile tab bar, and route guards (`<ProtectedRoute role="driver">`) so a passenger opening a driver page gets a one-tap switch instead of API errors.
+
 ## Local Installation & Setup
 
 ### Prerequisites
@@ -90,15 +97,26 @@ Running `backend/seed.py` creates these **fictional development-only** student a
 
 ---
 
+## Run Everything with Docker (optional)
+
+```bash
+docker compose up --build                       # app: http://localhost:8080  |  API docs: http://localhost:8080/api/docs
+docker compose --profile seed run --rm seed     # load the demo accounts and rides
+```
+
+PostgreSQL, the FastAPI backend and the nginx-served React app start together; migrations run automatically.
+
+---
+
 ## Running Tests & Quality Checks
 
 ### Backend (`pytest`, `black`, `ruff`)
 
 ```bash
 cd backend
-.venv/bin/pytest -v
-.venv/bin/black --check app tests seed.py
-.venv/bin/ruff check app tests seed.py
+.venv/bin/pytest -v --cov=app --cov-fail-under=80   # 33 tests: unit (pricing, 2-hour rule, state machine) + integration (API, RBAC, roles, concurrency)
+.venv/bin/black --check .
+.venv/bin/ruff check .
 ```
 
 ### Frontend (`Prettier`, `ESLint`, `Vite build`)
@@ -107,6 +125,7 @@ cd backend
 cd frontend
 npm run format:check
 npm run lint
+npm run i18n:check   # every UI string and API error message has a French entry
 npm run build
 ```
 
@@ -116,6 +135,6 @@ npm run build
 
 - [UML Diagrams (Use Case, Class, Sequence, State Machine, Activity, Deployment)](./docs/UML_DIAGRAMS.md)
 - [Architecture Decision Record (ADR)](./docs/ADR.md)
-- [Free-Tier Deployment Guide](./docs/DEPLOYMENT.md)
+- [Free-Tier Deployment Guide (Vercel + Neon, or Render + Vercel/Cloudflare + Neon, or Docker)](./docs/DEPLOYMENT.md)
 - [Sprint 1 Report](./docs/SPRINT_1.md)
 - [Sprint 2 Report](./docs/SPRINT_2.md)

@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useState } from "react";
+import { useI18n } from "../i18n/I18nContext";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
 const ToastContext = createContext(null);
 
 export function ToastProvider({ children }) {
+  const { t } = useI18n();
   const [toasts, setToasts] = useState([]);
 
   const dismiss = useCallback((id) => {
@@ -26,7 +28,7 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+        className="pointer-events-none fixed bottom-[84px] right-4 z-[130] sm:bottom-4 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
       >
         {toasts.map((toast) => {
           const styles =
@@ -48,7 +50,7 @@ export function ToastProvider({ children }) {
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                aria-label="Dismiss notification"
+                aria-label={t("Dismiss notification")}
                 className="rounded p-1 text-muted hover:text-charcoal"
               >
                 <X className="h-4 w-4" aria-hidden="true" />

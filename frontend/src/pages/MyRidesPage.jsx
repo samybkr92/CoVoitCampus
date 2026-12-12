@@ -22,8 +22,10 @@ import { formatDzd, formatRideDateTime, getInitials } from "../lib/format";
 import { ModalDialog } from "../components/ModalDialog";
 import { BookingStatusBadge, RideStatusBadge } from "../components/StatusBadge";
 import WindowFrame from "../components/WindowFrame";
+import { useI18n } from "../i18n/I18nContext";
 
 export function MyRidesPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const { showToast } = useToast();
   const [rides, setRides] = useState([]);
@@ -46,11 +48,11 @@ export function MyRidesPage() {
       const data = await api.myRides();
       setRides(data || []);
     } catch (err) {
-      setError(err.message || "Could not load your rides.");
+      setError(err.message || t("Could not load your rides."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (user && !user.can_drive) {
@@ -71,7 +73,7 @@ export function MyRidesPage() {
       const list = await api.rideBookings(rideId);
       setBookingsByRide((prev) => ({ ...prev, [rideId]: list }));
     } catch (err) {
-      showToast(err.message || "Could not load booking requests.", "error");
+      showToast(err.message || t("Could not load booking requests."), "error");
     } finally {
       setLoadingBookingsRideId(null);
     }
@@ -82,10 +84,10 @@ export function MyRidesPage() {
     try {
       if (decision === "accept") {
         await api.acceptBooking(bookingId);
-        showToast("Booking accepted and seats updated.");
+        showToast(t("Booking accepted and seats updated."));
       } else {
         await api.rejectBooking(bookingId);
-        showToast("Booking request declined.", "info");
+        showToast(t("Booking request declined."), "info");
       }
       const [updatedBookings, updatedRides] = await Promise.all([
         api.rideBookings(rideId),
@@ -94,7 +96,7 @@ export function MyRidesPage() {
       setBookingsByRide((prev) => ({ ...prev, [rideId]: updatedBookings }));
       setRides(updatedRides);
     } catch (err) {
-      showToast(err.message || "Could not update booking request.", "error");
+      showToast(err.message || t("Could not update booking request."), "error");
       loadRides();
     } finally {
       setActionBusyId(null);
@@ -106,11 +108,11 @@ export function MyRidesPage() {
     setCancellingRide(true);
     try {
       await api.cancelRide(cancelTarget.id);
-      showToast("Ride cancelled.");
+      showToast(t("Ride cancelled."));
       setCancelTarget(null);
       await loadRides();
     } catch (err) {
-      showToast(err.message || "Could not cancel ride.", "error");
+      showToast(err.message || t("Could not cancel ride."), "error");
     } finally {
       setCancellingRide(false);
     }
@@ -142,26 +144,27 @@ export function MyRidesPage() {
   if (user && !user.can_drive) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <WindowFrame title="Driver role required">
+        <WindowFrame title={t("Driver role required")}>
           <h1 className="font-wide text-2xl font-semibold text-white">
-            Your account is currently registered as a Passenger
+            {t("Your account is currently registered as a Passenger")}
           </h1>
           <p className="mt-2 text-sm text-white/45">
-            Students cannot act as both Driver and Passenger at the same time. Switch your active
-            role to Driver inside your profile to publish and manage trips.
+            {t(
+              "Students cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish and manage trips."
+            )}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               to="/profile"
               className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
             >
-              Switch role in Profile
+              {t("Switch role in Profile")}
             </Link>
             <Link
               to="/my-bookings"
               className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-white/[0.06] px-5 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.1]"
             >
-              View my bookings
+              {t("View my bookings")}
             </Link>
           </div>
         </WindowFrame>
@@ -174,20 +177,20 @@ export function MyRidesPage() {
       {/* Header Row — Exact DiarCare Clean Wide Display Title + 1-line Subtitle */}
       <div>
         <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
-          Dashboard
+          {t("Dashboard")}
         </h1>
         <p className="mt-1 text-sm text-white/45">
-          Here is what awaits your corridor departures and incoming seat requests.
+          {t("Here is what awaits your corridor departures and incoming seat requests.")}
         </p>
       </div>
 
       {/* 4 KPI Stat Cards (Exact DiarCare #0E0E0E Rounded-3XL + Borderless Icon Chip + Wide Digit) */}
       <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
-          { label: "Pending requests", value: pendingRequestsTotal, Icon: Inbox },
-          { label: "Upcoming trips", value: upcomingRides.length, Icon: Car },
-          { label: "Open seats", value: openSeatsTotal, Icon: Users },
-          { label: "Confirmed seats", value: acceptedSeatsTotal, Icon: Check },
+          { label: t("Pending requests"), value: pendingRequestsTotal, Icon: Inbox },
+          { label: t("Upcoming trips"), value: upcomingRides.length, Icon: Car },
+          { label: t("Open seats"), value: openSeatsTotal, Icon: Users },
+          { label: t("Confirmed seats"), value: acceptedSeatsTotal, Icon: Check },
         ].map(({ label, value, Icon }) => (
           <div key={label} className="window-shell p-5">
             <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-white/60">
@@ -207,12 +210,12 @@ export function MyRidesPage() {
           {/* Window 1: Upcoming departures (matches Nouvelles demandes) */}
           <div className="window-shell p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-sm font-medium text-white">Upcoming departures</h2>
+              <h2 className="text-sm font-medium text-white">{t("Upcoming departures")}</h2>
               <Link
                 to="/explore"
                 className="inline-flex items-center gap-1.5 text-xs text-white/50 transition-colors hover:text-[#F8C2D6]"
               >
-                <span>All corridor trips</span>
+                <span>{t("All corridor trips")}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -230,7 +233,7 @@ export function MyRidesPage() {
               >
                 <AlertCircle className="mt-0.5 h-5 w-5 text-danger" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-white">Could not load your rides</p>
+                  <p className="font-semibold text-white">{t("Could not load your rides")}</p>
                   <p className="mt-0.5 text-muted">{error}</p>
                 </div>
               </div>
@@ -239,9 +242,11 @@ export function MyRidesPage() {
                 <span className="window-icon-badge inline-flex h-10 w-10 items-center justify-center text-white/45">
                   <Inbox className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-sm font-medium text-white">No upcoming trips</p>
+                <p className="mt-3 text-sm font-medium text-white">{t("No upcoming trips")}</p>
                 <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/40">
-                  Publish a commute route from the sidebar when you are ready to accept seats.
+                  {t(
+                    "Publish a commute route from the sidebar when you are ready to accept seats."
+                  )}
                 </p>
               </div>
             ) : (
@@ -255,7 +260,7 @@ export function MyRidesPage() {
                   return (
                     <WindowFrame
                       key={ride.id}
-                      title={`Trip · ${ride.id.slice(0, 6)}`}
+                      title={t("Trip · {id}", { id: ride.id.slice(0, 6) })}
                       badge={<RideStatusBadge status={ride.status} />}
                     >
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -280,15 +285,21 @@ export function MyRidesPage() {
                           <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
                             <span className="inline-flex items-center gap-1.5 font-mono text-charcoal">
                               <Users className="h-3.5 w-3.5 text-campus" aria-hidden="true" />
-                              {ride.available_seats} / {ride.initial_capacity} seats left
+                              {ride.available_seats} / {ride.initial_capacity} {t("seats left")}
                             </span>
                             <span className="font-mono font-bold text-campus">
-                              {formatDzd(ride.base_fare_dzd)} / seat
+                              {formatDzd(ride.base_fare_dzd)} {t("/ seat")}
                             </span>
                             {ride.pending_requests_count > 0 && (
                               <span className="rounded-full border border-campus/30 bg-sage px-2.5 py-0.5 text-[11px] font-semibold text-campus">
-                                {ride.pending_requests_count} pending request
-                                {ride.pending_requests_count > 1 ? "s" : ""}
+                                {t(
+                                  ride.pending_requests_count > 1
+                                    ? "{count} pending requests"
+                                    : "{count} pending request",
+                                  {
+                                    count: ride.pending_requests_count,
+                                  }
+                                )}
                               </span>
                             )}
                           </div>
@@ -300,7 +311,7 @@ export function MyRidesPage() {
                             onClick={() => loadBookingsForRide(ride.id)}
                             className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-border bg-elevated px-3.5 text-xs font-semibold text-charcoal hover:border-campus/40"
                           >
-                            {isExpanded ? "Hide requests" : "Manage requests"}
+                            {isExpanded ? t("Hide requests") : t("Manage requests")}
                           </button>
 
                           {canModify && (
@@ -310,7 +321,7 @@ export function MyRidesPage() {
                                 className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-medium text-charcoal hover:bg-elevated"
                               >
                                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                Edit
+                                {t("Edit")}
                               </Link>
                               <button
                                 type="button"
@@ -318,7 +329,7 @@ export function MyRidesPage() {
                                 className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-danger/35 bg-surface px-3.5 text-xs font-medium text-danger hover:bg-danger-soft"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                Cancel ride
+                                {t("Cancel ride")}
                               </button>
                             </>
                           )}
@@ -328,14 +339,14 @@ export function MyRidesPage() {
                       {isExpanded && (
                         <div className="mt-5 border-t border-border pt-4">
                           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
-                            Booking requests
+                            {t("Booking requests")}
                           </h3>
 
                           {loadingBookingsRideId === ride.id ? (
-                            <p className="mt-3 text-sm text-muted">Loading requests…</p>
+                            <p className="mt-3 text-sm text-muted">{t("Loading requests…")}</p>
                           ) : rideBookings.length === 0 ? (
                             <div className="window-dashed mt-3 p-4 text-center text-xs text-muted">
-                              No students have requested seats on this ride yet.
+                              {t("No students have requested seats on this ride yet.")}
                             </div>
                           ) : (
                             <div className="mt-3 space-y-2.5">
@@ -357,15 +368,16 @@ export function MyRidesPage() {
 
                                     <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
                                       <span className="font-mono">
-                                        {b.seat_count} seat{b.seat_count > 1 ? "s" : ""}
+                                        {b.seat_count} {t("seat")}
+                                        {b.seat_count > 1 ? "s" : ""}
                                       </span>
                                       <span className="font-mono font-bold text-campus">
-                                        Total: {formatDzd(b.total_fare_snapshot_dzd)}
+                                        {t("Total:")} {formatDzd(b.total_fare_snapshot_dzd)}
                                       </span>
                                       {b.front_seat_comfort && (
                                         <span className="inline-flex items-center gap-1 font-medium text-campus">
                                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                                          Front Seat Comfort
+                                          {t("Front Seat Comfort")}
                                         </span>
                                       )}
                                     </div>
@@ -385,7 +397,7 @@ export function MyRidesPage() {
                                         className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-charcoal hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                                       >
                                         <X className="h-3.5 w-3.5" aria-hidden="true" />
-                                        Decline
+                                        {t("Decline")}
                                       </button>
                                       <button
                                         type="button"
@@ -396,13 +408,13 @@ export function MyRidesPage() {
                                         onClick={() => handleDecision(b.id, ride.id, "accept")}
                                         title={
                                           ride.available_seats < b.seat_count
-                                            ? "Not enough seats remaining"
-                                            : "Accept request and reserve seats"
+                                            ? t("Not enough seats remaining")
+                                            : t("Accept request and reserve seats")
                                         }
                                         className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-forest px-4 text-xs font-semibold text-onforest hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-50"
                                       >
                                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                        {actionBusyId === b.id ? "Updating…" : "Accept"}
+                                        {actionBusyId === b.id ? "Updating…" : t("Accept")}
                                       </button>
                                     </div>
                                   )}
@@ -422,14 +434,15 @@ export function MyRidesPage() {
           {/* Window 2: Completed & past trips (matches Dossiers papiers ouverts) */}
           <div className="window-shell p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-sm font-medium text-white">Completed &amp; past trips</h2>
+              <h2 className="text-sm font-medium text-white">{t("Completed & past trips")}</h2>
               <div className="flex items-center gap-2 text-xs text-white/45">
                 <button
                   type="button"
                   onClick={() => setTab("completed")}
                   className={tab === "completed" ? "text-[#F8C2D6]" : "hover:text-white"}
                 >
-                  Past ({completedRides.length})
+                  {t("Past (")}
+                  {completedRides.length})
                 </button>
                 <span>&middot;</span>
                 <button
@@ -437,7 +450,8 @@ export function MyRidesPage() {
                   onClick={() => setTab("cancelled")}
                   className={tab === "cancelled" ? "text-[#F8C2D6]" : "hover:text-white"}
                 >
-                  Cancelled ({cancelledRides.length})
+                  {t("Cancelled (")}
+                  {cancelledRides.length})
                 </button>
               </div>
             </div>
@@ -447,9 +461,9 @@ export function MyRidesPage() {
                 <span className="window-icon-badge inline-flex h-10 w-10 items-center justify-center text-white/45">
                   <Car className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-sm font-medium text-white">No archived trips</p>
+                <p className="mt-3 text-sm font-medium text-white">{t("No archived trips")}</p>
                 <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/40">
-                  Completed or cancelled student carpools are stored here automatically.
+                  {t("Completed or cancelled student carpools are stored here automatically.")}
                 </p>
               </div>
             ) : (
@@ -478,7 +492,7 @@ export function MyRidesPage() {
         {/* Right Side Bento Stack (Exact DiarCare "À faire" + "Prochains rendez-vous") */}
         <aside className="min-w-0 space-y-5">
           <div className="window-shell p-6">
-            <h2 className="text-sm font-medium text-white">Action queue</h2>
+            <h2 className="text-sm font-medium text-white">{t("Action queue")}</h2>
             <div className="mt-4 space-y-2.5">
               <div className="window-row flex items-center justify-between px-4 py-3 text-xs">
                 <span className="flex items-center gap-3 text-white">
@@ -486,9 +500,12 @@ export function MyRidesPage() {
                     <Inbox className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>
-                    <strong className="font-semibold">{pendingRequestsTotal}</strong> pending
-                    request
-                    {pendingRequestsTotal === 1 ? "" : "s"} to review
+                    <strong className="font-semibold">{pendingRequestsTotal}</strong>{" "}
+                    {t(
+                      pendingRequestsTotal === 1
+                        ? "pending request to review"
+                        : "pending requests to review"
+                    )}
                   </span>
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
@@ -502,7 +519,7 @@ export function MyRidesPage() {
                   <span className="window-icon-badge inline-flex h-8 w-8 items-center justify-center text-white/55">
                     <PlusCircle className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span>Publish new corridor trip</span>
+                  <span>{t("Publish new corridor trip")}</span>
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
               </Link>
@@ -516,7 +533,8 @@ export function MyRidesPage() {
                     <Car className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>
-                    <strong className="font-semibold">{openSeatsTotal}</strong> open corridor seats
+                    <strong className="font-semibold">{openSeatsTotal}</strong>{" "}
+                    {t("open corridor seats")}
                   </span>
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
@@ -530,7 +548,7 @@ export function MyRidesPage() {
                   <span className="window-icon-badge inline-flex h-8 w-8 items-center justify-center text-white/55">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span>Verify campus vehicle profile</span>
+                  <span>{t("Verify campus vehicle profile")}</span>
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
               </Link>
@@ -538,13 +556,15 @@ export function MyRidesPage() {
           </div>
 
           <div className="window-shell p-6">
-            <h2 className="text-sm font-medium text-white">Next departures</h2>
+            <h2 className="text-sm font-medium text-white">{t("Next departures")}</h2>
             {upcomingRides.length === 0 ? (
               <div className="window-dashed mt-4 flex flex-col items-center justify-center px-5 py-10 text-center">
                 <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-white/45">
                   <Calendar className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-xs text-white/40">No scheduled corridor departures yet.</p>
+                <p className="mt-3 text-xs text-white/40">
+                  {t("No scheduled corridor departures yet.")}
+                </p>
               </div>
             ) : (
               <div className="mt-4 space-y-2.5">
@@ -577,8 +597,10 @@ export function MyRidesPage() {
       <ModalDialog
         open={Boolean(cancelTarget)}
         onClose={() => !cancellingRide && setCancelTarget(null)}
-        title="Cancel this ride?"
-        description="Cancelling a ride notifies all pending and confirmed passengers and cannot be undone."
+        title={t("Cancel this ride?")}
+        description={t(
+          "Cancelling a ride notifies all pending and confirmed passengers and cannot be undone."
+        )}
         closeOnBackdrop={!cancellingRide}
       >
         <div className="space-y-4 text-sm">
@@ -595,7 +617,7 @@ export function MyRidesPage() {
               onClick={() => setCancelTarget(null)}
               className="btn-press min-h-[44px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
             >
-              Keep ride
+              {t("Keep ride")}
             </button>
             <button
               type="button"
@@ -603,7 +625,7 @@ export function MyRidesPage() {
               onClick={handleCancelRide}
               className="btn-press min-h-[44px] rounded-full bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
-              {cancellingRide ? "Cancelling…" : "Confirm cancellation"}
+              {cancellingRide ? "Cancelling…" : t("Confirm cancellation")}
             </button>
           </div>
         </div>

@@ -2,8 +2,10 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Calendar, Clock, MapPin, ShieldCheck, Users } from "lucide-react";
 import { formatDzd, formatRideDateTime, getInitials } from "../lib/format";
 import { RideStatusBadge } from "./StatusBadge";
+import { useI18n } from "../i18n/I18nContext";
 
 export function RideCard({ ride }) {
+  const { t } = useI18n();
   const dt = formatRideDateTime(ride.departure_at);
 
   return (
@@ -23,7 +25,7 @@ export function RideCard({ ride }) {
               {ride.distance_km && (
                 <span className="inline-flex items-center gap-1 font-mono text-white/45">
                   <MapPin className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
-                  {Number(ride.distance_km).toFixed(0)} km
+                  {Number(ride.distance_km).toFixed(0)} {t("km")}
                 </span>
               )}
             </div>
@@ -39,7 +41,9 @@ export function RideCard({ ride }) {
               <span>{ride.destination_campus}</span>
             </h3>
             {ride.waypoints && ride.waypoints.length > 0 && (
-              <p className="mt-1 text-xs text-white/45">Stops: {ride.waypoints.join(" · ")}</p>
+              <p className="mt-1 text-xs text-white/45">
+                {t("Stops:")} {ride.waypoints.join(" · ")}
+              </p>
             )}
           </div>
 
@@ -69,13 +73,14 @@ export function RideCard({ ride }) {
               <span className="font-mono">
                 {ride.available_seats}/{ride.initial_capacity}
               </span>
-              <span className="text-white/45">open</span>
+              <span className="text-white/45">{t("open")}</span>
             </span>
 
             {ride.comfort_available && (
               <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs font-medium text-[#F8C2D6]">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Front +{formatDzd(ride.comfort_surcharge_preview_dzd)}
+                {t("Front +")}
+                {formatDzd(ride.comfort_surcharge_preview_dzd)}
               </span>
             )}
           </div>
@@ -86,13 +91,13 @@ export function RideCard({ ride }) {
             <p className="font-wide text-2xl font-semibold tracking-tight text-[#F8C2D6]">
               {formatDzd(ride.base_fare_dzd)}
             </p>
-            <p className="text-xs text-white/45">per seat</p>
+            <p className="text-xs text-white/45">{t("per seat")}</p>
           </div>
           <Link
             to={`/rides/${ride.id}`}
             className="btn-press inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#F8C2D6] px-4 py-2 text-xs font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] sm:w-full"
           >
-            <span>View &amp; book</span>
+            <span>{t("View & book")}</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

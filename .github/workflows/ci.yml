@@ -44,18 +44,18 @@ jobs:
           pip install -r requirements.txt
 
       - name: Check formatting with black
-        run: black --check app tests seed.py
+        run: black --check .
 
       - name: Lint with ruff
-        run: ruff check app tests seed.py
+        run: ruff check .
 
       - name: Verify Alembic migrations on PostgreSQL
         env:
           DATABASE_URL: postgresql+psycopg://covoit:covoit_ci_password@localhost:5432/covoitcampus_ci
         run: alembic upgrade head
 
-      - name: Run pytest unit and integration suite
-        run: pytest -v
+      - name: Run pytest unit + integration suite (coverage gate 80%)
+        run: pytest -v --cov=app --cov-report=term-missing:skip-covered --cov-fail-under=80
 
   frontend:
     name: Frontend Lint & Build
@@ -79,6 +79,9 @@ jobs:
 
       - name: Check formatting with Prettier
         run: npm run format:check
+
+      - name: Check EN/FR translations are in sync
+        run: npm run i18n:check
 
       - name: Lint with ESLint
         run: npm run lint

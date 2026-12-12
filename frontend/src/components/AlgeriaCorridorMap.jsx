@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Compass, MapPin, Navigation } from "lucide-react";
 
 import algeriaOutline from "../data/algeriaOutline.json";
+import { useI18n } from "../i18n/I18nContext";
 
 function proj([lon, lat]) {
   const cosMid = 0.883;
@@ -163,6 +164,7 @@ const WILAYA_HUBS = [
 ];
 
 export function AlgeriaCorridorMap() {
+  const { t } = useI18n();
   const [selectedId, setSelectedId] = useState("alger");
   const activeHub = WILAYA_HUBS.find((h) => h.id === selectedId) || WILAYA_HUBS[3];
   const [activeX, activeY] = proj(activeHub.coords);
@@ -172,15 +174,16 @@ export function AlgeriaCorridorMap() {
       <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#F8C2D6]">
-            CORRIDORS &middot; ALGÉRIE
+            {t("CORRIDORS · ALGÉRIE")}
           </p>
           <h2 className="font-wide mt-2 text-3xl font-semibold uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.25rem]">
-            ACROSS ALGERIA.
+            {t("ACROSS ALGERIA.")}
           </h2>
         </div>
         <p className="max-w-xs text-sm leading-relaxed text-white/50">
-          Verified student routes along the 1,216 km Autoroute Est-Ouest and northern university
-          hubs.
+          {t(
+            "Verified student routes along the 1,216 km Autoroute Est-Ouest and northern university hubs."
+          )}
         </p>
       </div>
 
@@ -190,17 +193,21 @@ export function AlgeriaCorridorMap() {
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">
               <Compass className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
-              National Corridor Network
+              {t("National Corridor Network")}
             </span>
             <span className="rounded-full bg-[#141414] px-2.5 py-0.5 font-mono text-[10px] text-[#F8C2D6] ring-1 ring-white/[0.07]">
-              {activeHub.coords[1].toFixed(2)}° N · {activeHub.coords[0].toFixed(2)}° E
+              {activeHub.coords[1].toFixed(2)}
+              {t("° N ·")} {activeHub.coords[0].toFixed(2)}
+              {t("° E")}
             </span>
           </div>
 
           <svg
             viewBox="0 0 600 500"
             role="img"
-            aria-label="Dot-matrix cartographic map of Algeria highlighting the Autoroute Est-Ouest"
+            aria-label={t(
+              "Dot-matrix cartographic map of Algeria highlighting the Autoroute Est-Ouest"
+            )}
             className="mx-auto h-auto max-h-[360px] w-full"
           >
             <defs>
@@ -255,7 +262,7 @@ export function AlgeriaCorridorMap() {
               letterSpacing="3.5"
               fontFamily="JetBrains Mono, monospace"
             >
-              MER MÉDITERRANÉE
+              {t("MER MÉDITERRANÉE")}
             </text>
 
             {/* Interior Architectural Dot-Matrix Fill clipped to 139-pt Algeria Border */}
@@ -383,8 +390,8 @@ export function AlgeriaCorridorMap() {
           {/* Magnified Northern Autoroute Corridor Strip */}
           <div className="window-row px-4 py-3.5">
             <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
-              <span>Zoom &middot; Northern Autoroute (Oran ↔ Béjaïa)</span>
-              <span className="text-[#F8C2D6]">Select hub</span>
+              <span>{t("Zoom · Northern Autoroute (Oran ↔ Béjaïa)")}</span>
+              <span className="text-[#F8C2D6]">{t("Select hub")}</span>
             </div>
 
             <div className="relative h-14">
@@ -413,7 +420,7 @@ export function AlgeriaCorridorMap() {
                       className={`mt-2 whitespace-nowrap text-[10px] font-medium transition-colors ${
                         isSelected
                           ? "font-bold text-campus"
-                          : "text-muted group-hover:text-charcoal"
+                          : "hidden text-muted group-hover:text-charcoal sm:inline"
                       }`}
                     >
                       {hub.wilaya}
@@ -429,7 +436,7 @@ export function AlgeriaCorridorMap() {
         <div className="flex flex-col justify-between gap-5 lg:col-span-5">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">
-              Select a Wilaya hub
+              {t("Select a Wilaya hub")}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {WILAYA_HUBS.map((hub) => {
@@ -456,7 +463,7 @@ export function AlgeriaCorridorMap() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F8C2D6]">
-                  Wilaya {activeHub.code}
+                  {t("Wilaya")} {activeHub.code}
                 </p>
                 <h3 className="font-wide mt-1 text-2xl font-semibold tracking-tight text-white">
                   {activeHub.wilaya}
@@ -467,24 +474,24 @@ export function AlgeriaCorridorMap() {
               </span>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-white/50">{activeHub.summary}</p>
+            <p className="mt-3 text-sm leading-relaxed text-white/50">{t(activeHub.summary)}</p>
 
             <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-4 text-xs">
               <div>
-                <dt className="font-mono uppercase text-white/40">Primary Campuses</dt>
+                <dt className="font-mono uppercase text-white/40">{t("Primary Campuses")}</dt>
                 <dd className="mt-1 font-medium text-white">{activeHub.campus}</dd>
               </div>
               <div>
-                <dt className="font-mono uppercase text-white/40">Typical Share</dt>
+                <dt className="font-mono uppercase text-white/40">{t("Typical Share")}</dt>
                 <dd className="mt-1 font-mono font-semibold text-[#F8C2D6]">
                   {activeHub.typicalFare}
                 </dd>
               </div>
               <div className="col-span-2">
-                <dt className="font-mono uppercase text-white/40">Autoroute Axis</dt>
+                <dt className="font-mono uppercase text-white/40">{t("Autoroute Axis")}</dt>
                 <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
                   <Navigation className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
-                  {activeHub.corridor} · {activeHub.distance}
+                  {activeHub.corridor} · {t(activeHub.distance)}
                 </dd>
               </div>
             </dl>
@@ -494,7 +501,7 @@ export function AlgeriaCorridorMap() {
             to={`/explore?${activeHub.queryParam}=${encodeURIComponent(activeHub.searchValue)}`}
             className="btn-press inline-flex min-h-[46px] items-center justify-between rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] transition-all duration-150 hover:bg-[#FCE0EB]"
           >
-            <span>Browse {activeHub.wilaya} rides</span>
+            <span>{t("Browse {wilaya} rides", { wilaya: activeHub.wilaya })}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

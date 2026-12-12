@@ -8,8 +8,10 @@ import { combineAlgiersDateTimeToIso, formatDzd, toLocalDateTimeInputs } from ".
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
 import { RouteMap } from "../components/RouteMap";
 import WindowFrame from "../components/WindowFrame";
+import { useI18n } from "../i18n/I18nContext";
 
 export function PublishRidePage() {
+  const { t } = useI18n();
   const { rideId } = useParams();
   const isEditMode = Boolean(rideId);
   const { user } = useAuth();
@@ -88,7 +90,7 @@ export function PublishRidePage() {
         });
       })
       .catch((err) => {
-        if (active) setError(err.message || "Could not load ride for editing.");
+        if (active) setError(err.message || t("Could not load ride for editing."));
       })
       .finally(() => {
         if (active) setLoadingExisting(false);
@@ -96,7 +98,7 @@ export function PublishRidePage() {
     return () => {
       active = false;
     };
-  }, [isEditMode, rideId]);
+  }, [isEditMode, rideId, t]);
 
   const handleEstimateRoute = async (selectedFuel = fuelType) => {
     if (
@@ -166,7 +168,7 @@ export function PublishRidePage() {
           waypoints,
           notes: notes.trim() || null,
         });
-        showToast("Ride updated successfully.");
+        showToast(t("Ride updated successfully."));
         navigate("/my-rides");
       } else {
         const created = await api.createRide({
@@ -183,11 +185,11 @@ export function PublishRidePage() {
           waypoints,
           notes: notes.trim() || null,
         });
-        showToast("Ride published! Students can now find and request seats.");
+        showToast(t("Ride published! Students can now find and request seats."));
         navigate(`/rides/${created.id}`);
       }
     } catch (err) {
-      setError(err.message || "Could not save ride.");
+      setError(err.message || t("Could not save ride."));
       window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
       setSubmitting(false);
@@ -205,26 +207,27 @@ export function PublishRidePage() {
   if (user && !user.can_drive) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <WindowFrame title="Driver role required">
+        <WindowFrame title={t("Driver role required")}>
           <h1 className="font-wide text-2xl font-semibold text-white">
-            Your account is registered as a Passenger
+            {t("Your account is registered as a Passenger")}
           </h1>
           <p className="mt-2 text-sm text-white/45">
-            Students cannot act as both Driver and Passenger at the same time. Switch your active
-            role to Driver inside your profile to publish trips.
+            {t(
+              "Students cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish trips."
+            )}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               to="/profile"
               className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
             >
-              Switch role in Profile
+              {t("Switch role in Profile")}
             </Link>
             <Link
               to="/explore"
               className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-white/[0.06] px-5 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.1]"
             >
-              Browse rides
+              {t("Browse rides")}
             </Link>
           </div>
         </WindowFrame>
@@ -241,11 +244,12 @@ export function PublishRidePage() {
     <div className="mx-auto max-w-4xl px-6 py-8 lg:px-8">
       <div>
         <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
-          {isEditMode ? "Edit upcoming ride" : "Publish a campus ride"}
+          {isEditMode ? t("Edit upcoming ride") : t("Publish a campus ride")}
         </h1>
         <p className="mt-1.5 text-sm text-white/45">
-          Set your town-to-campus itinerary. Active driver rides must be scheduled at least 2 hours
-          apart and cannot overlap.
+          {t(
+            "Set your town-to-campus itinerary. Active driver rides must be scheduled at least 2 hours apart and cannot overlap."
+          )}
         </p>
       </div>
 
@@ -253,12 +257,15 @@ export function PublishRidePage() {
         <div className="mt-5 flex items-start gap-3 rounded-panel border border-amberbrand/35 bg-amberbrand-soft p-4 text-sm text-charcoal">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-amberbrand" aria-hidden="true" />
           <div>
-            <p className="font-semibold">Some ride fields are locked due to existing bookings</p>
+            <p className="font-semibold">
+              {t("Some ride fields are locked due to existing bookings")}
+            </p>
             <p className="mt-0.5 text-xs text-muted">
-              Base fare and Front Seat Comfort cannot be changed while pending or accepted requests
-              exist.
+              {t(
+                "Base fare and Front Seat Comfort cannot be changed while pending or accepted requests exist."
+              )}
               {existingLocks.hasAcceptedBookings
-                ? ` Departure time is also locked and capacity cannot drop below ${existingLocks.acceptedSeats} accepted seat(s).`
+                ? ` ${t("Departure time is also locked and capacity cannot drop below {seats} accepted seat(s).", { seats: existingLocks.acceptedSeats })}`
                 : ""}
             </p>
           </div>
@@ -272,25 +279,26 @@ export function PublishRidePage() {
         >
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div className="text-charcoal">
-            <p className="font-semibold">Could not publish ride</p>
+            <p className="font-semibold">{t("Could not publish ride")}</p>
             <p className="mt-0.5">{error}</p>
           </div>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-        <WindowFrame title="01 · Corridor" subtitle="Departure & destination">
+        <WindowFrame title={t("01 · Corridor")} subtitle={t("Departure & destination")}>
           <h2 className="font-heading text-lg font-bold text-charcoal">
-            1. Departure &amp; destination
+            {t("1. Departure & destination")}
           </h2>
           <p className="mt-1 text-xs text-muted">
-            Choose a preset town/campus or click &ldquo;Find coords&rdquo; to enable road distance
-            estimation and map preview.
+            {t(
+              "Choose a preset town/campus or click “Find coords” to enable road distance estimation and map preview."
+            )}
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <LocationAutocomplete
-              label="Departure municipality"
+              label={t("Departure municipality")}
               required
               value={departureLocation}
               onChange={(val) => {
@@ -310,16 +318,18 @@ export function PublishRidePage() {
                     }
               }
               selectedCoords={departureLat !== null}
-              placeholder="e.g. Rouiba"
+              placeholder={t("e.g. Rouiba")}
               helpText={
                 isEditMode
-                  ? "Origin cannot be changed when editing; cancel and republish to change route."
-                  : "Town or neighborhood pickup point."
+                  ? t(
+                      "Origin cannot be changed when editing; cancel and republish to change route."
+                    )
+                  : t("Town or neighborhood pickup point.")
               }
             />
 
             <LocationAutocomplete
-              label="Destination campus"
+              label={t("Destination campus")}
               required
               value={destinationCampus}
               onChange={(val) => {
@@ -339,8 +349,8 @@ export function PublishRidePage() {
                     }
               }
               selectedCoords={destinationLat !== null}
-              placeholder="e.g. USTHB — Bab Ezzouar"
-              helpText="University hub or faculty campus."
+              placeholder={t("e.g. USTHB — Bab Ezzouar")}
+              helpText={t("University hub or faculty campus.")}
             />
           </div>
 
@@ -359,7 +369,7 @@ export function PublishRidePage() {
 
               {estimating && (
                 <p className="font-mono text-xs text-muted">
-                  Calculating OSRM road distance and suggested fare…
+                  {t("Calculating OSRM road distance and suggested fare…")}
                 </p>
               )}
 
@@ -373,15 +383,15 @@ export function PublishRidePage() {
           )}
         </WindowFrame>
 
-        <WindowFrame title="02 · Schedule" subtitle="Local Algiers time">
-          <h2 className="font-heading text-lg font-bold text-charcoal">2. Date &amp; time</h2>
+        <WindowFrame title={t("02 · Schedule")} subtitle={t("Local Algiers time")}>
+          <h2 className="font-heading text-lg font-bold text-charcoal">{t("2. Date & time")}</h2>
           <p className="mt-1 text-xs text-muted">
-            Times are in local campus time (Africa/Algiers, UTC+1) and stored in UTC.
+            {t("Times are in local campus time (Africa/Algiers, UTC+1) and stored in UTC.")}
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pub-date" className="block text-sm font-medium text-charcoal">
-                Departure date <span className="text-danger">*</span>
+                {t("Departure date")} <span className="text-danger">*</span>
               </label>
               <input
                 id="pub-date"
@@ -395,7 +405,7 @@ export function PublishRidePage() {
             </div>
             <div>
               <label htmlFor="pub-time" className="block text-sm font-medium text-charcoal">
-                Departure time <span className="text-danger">*</span>
+                {t("Departure time")} <span className="text-danger">*</span>
               </label>
               <input
                 id="pub-time"
@@ -410,12 +420,12 @@ export function PublishRidePage() {
           </div>
         </WindowFrame>
 
-        <WindowFrame title="03 · Capacity & Pricing" subtitle="DZD per seat">
-          <h2 className="font-heading text-lg font-bold text-charcoal">3. Seats &amp; fare</h2>
+        <WindowFrame title={t("03 · Capacity & Pricing")} subtitle={t("DZD per seat")}>
+          <h2 className="font-heading text-lg font-bold text-charcoal">{t("3. Seats & fare")}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pub-seats" className="block text-sm font-medium text-charcoal">
-                Passenger seats offered <span className="text-danger">*</span>
+                {t("Passenger seats offered")} <span className="text-danger">*</span>
               </label>
               <select
                 id="pub-seats"
@@ -425,16 +435,19 @@ export function PublishRidePage() {
               >
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>
-                    {n} seat{n > 1 ? "s" : ""}
+                    {n} {t("seat")}
+                    {n > 1 ? "s" : ""}
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-muted">Available seats for students (1–6 seats).</p>
+              <p className="mt-1 text-xs text-muted">
+                {t("Available seats for students (1–6 seats).")}
+              </p>
             </div>
 
             <div>
               <label htmlFor="pub-fare" className="block text-sm font-medium text-charcoal">
-                Base fare per seat (DZD) <span className="text-danger">*</span>
+                {t("Base fare per seat (DZD)")} <span className="text-danger">*</span>
               </label>
               <input
                 id="pub-fare"
@@ -446,13 +459,13 @@ export function PublishRidePage() {
                 disabled={isEditMode && existingLocks.hasActiveBookings}
                 value={baseFare}
                 onChange={(e) => setBaseFare(e.target.value)}
-                placeholder="e.g. 150"
+                placeholder={t("e.g. 150")}
                 className={inputCls}
               />
               <p className="mt-1 text-xs text-muted">
                 {isEditMode && existingLocks.hasActiveBookings
-                  ? "Locked while pending or accepted bookings exist."
-                  : "You set the final base fare in Algerian Dinars (DZD)."}
+                  ? t("Locked while pending or accepted bookings exist.")
+                  : t("You set the final base fare in Algerian Dinars (DZD).")}
               </p>
             </div>
           </div>
@@ -463,15 +476,15 @@ export function PublishRidePage() {
                 <div className="space-y-1">
                   <p className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-white">
                     <Calculator className="h-4 w-4 text-[#F8C2D6]" aria-hidden="true" />
-                    OSRM route: {Number(routeEstimate.distance_km).toFixed(1)} km &middot; ~
-                    {routeEstimate.duration_min} min
+                    {t("OSRM route:")} {Number(routeEstimate.distance_km).toFixed(1)} {t("km · ~")}
+                    {routeEstimate.duration_min} {t("min")}
                   </p>
                   <p className="text-xs text-white/45">
-                    Suggested fare (illustrative estimate, does not lock your price):{" "}
+                    {t("Suggested fare (illustrative estimate, does not lock your price):")}{" "}
                     <strong className="font-mono text-[#F8C2D6]">
                       {formatDzd(routeEstimate.suggested_fare_dzd)}
                     </strong>{" "}
-                    per seat
+                    {t("per seat")}
                   </p>
                 </div>
 
@@ -480,7 +493,7 @@ export function PublishRidePage() {
                     <label className="inline-flex items-center gap-1.5 text-xs text-white/45">
                       <Fuel className="h-3.5 w-3.5" aria-hidden="true" />
                       <select
-                        aria-label="Fuel type for fare suggestion"
+                        aria-label={t("Fuel type for fare suggestion")}
                         value={fuelType}
                         onChange={(e) => setFuelType(e.target.value)}
                         className="min-h-[36px] rounded-full bg-[#090909] px-3 text-xs text-white ring-1 ring-white/10"
@@ -500,7 +513,7 @@ export function PublishRidePage() {
                     }
                     className="btn-press min-h-[36px] rounded-full bg-[#F8C2D6]/15 px-3.5 text-xs font-semibold text-[#F8C2D6] ring-1 ring-[#F8C2D6]/30 hover:bg-[#F8C2D6]/25"
                   >
-                    Use suggestion
+                    {t("Use suggestion")}
                   </button>
                 </div>
               </div>
@@ -509,9 +522,9 @@ export function PublishRidePage() {
           )}
         </WindowFrame>
 
-        <WindowFrame title="04 · Comfort & Notes" subtitle="Optional tier">
+        <WindowFrame title={t("04 · Comfort & Notes")} subtitle={t("Optional tier")}>
           <h2 className="font-sans text-lg font-semibold text-white">
-            4. Comfort option &amp; notes
+            {t("4. Comfort option & notes")}
           </h2>
           <div className="mt-4 space-y-4">
             <label
@@ -530,13 +543,14 @@ export function PublishRidePage() {
               />
               <div className="text-sm">
                 <span className="font-semibold text-white">
-                  Offer Front Seat Comfort upgrade (+25% surcharge)
+                  {t("Offer Front Seat Comfort upgrade (+25% surcharge)")}
                 </span>
                 <p className="mt-0.5 text-xs text-white/45">
-                  Passengers may optionally pay +25% on one base seat fare to reserve the front
-                  seat.
+                  {t(
+                    "Passengers may optionally pay +25% on one base seat fare to reserve the front seat."
+                  )}
                   {parsedFare > 0 && comfortAvailable
-                    ? ` On ${formatDzd(parsedFare)}, the surcharge is +${formatDzd(comfortPreview)} (${formatDzd(parsedFare + comfortPreview)} total).`
+                    ? ` ${t("On {fare}, the surcharge is +{extra} ({total} total).", { fare: formatDzd(parsedFare), extra: formatDzd(comfortPreview), total: formatDzd(parsedFare + comfortPreview) })}`
                     : ""}
                 </p>
               </div>
@@ -544,21 +558,21 @@ export function PublishRidePage() {
 
             <div>
               <label htmlFor="pub-waypoints" className="block text-sm font-medium text-white/80">
-                Optional stops along the way
+                {t("Optional stops along the way")}
               </label>
               <input
                 id="pub-waypoints"
                 type="text"
                 value={waypointsText}
                 onChange={(e) => setWaypointsText(e.target.value)}
-                placeholder="Comma-separated stops, e.g. Dar El Beida, Bab Ezzouar Station"
+                placeholder={t("Comma-separated stops, e.g. Dar El Beida, Bab Ezzouar Station")}
                 className={inputCls}
               />
             </div>
 
             <div>
               <label htmlFor="pub-notes" className="block text-sm font-medium text-white/80">
-                Pickup notes for passengers (optional)
+                {t("Pickup notes for passengers (optional)")}
               </label>
               <textarea
                 id="pub-notes"
@@ -566,25 +580,26 @@ export function PublishRidePage() {
                 maxLength={600}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Meeting point, luggage space, or punctuality guidelines"
+                placeholder={t("Meeting point, luggage space, or punctuality guidelines")}
                 className="mt-1.5 w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
               />
             </div>
           </div>
         </WindowFrame>
 
-        <WindowFrame title="05 · Final Review" subtitle="Publish trip">
+        <WindowFrame title={t("05 · Final Review")} subtitle={t("Publish trip")}>
           <h2 className="font-sans text-lg font-semibold text-white">
-            5. Review &amp; {isEditMode ? "save changes" : "publish"}
+            {t("5. Review &")} {isEditMode ? t("save changes") : "publish"}
           </h2>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-4 text-sm text-white/50">
             <div className="inline-flex items-center gap-2">
               <MapPin className="h-4 w-4 text-[#F8C2D6]" aria-hidden="true" />
               <span>
-                {departureLocation || "Departure"} → {destinationCampus || "Campus"} &middot;{" "}
+                {departureLocation || t("Departure")} → {destinationCampus || t("Campus")} &middot;{" "}
                 <span className="font-mono">
-                  {capacity} seat{Number(capacity) > 1 ? "s" : ""} &middot;{" "}
-                  {parsedFare > 0 ? formatDzd(parsedFare) : "Set base fare"}
+                  {capacity} {t("seat")}
+                  {Number(capacity) > 1 ? "s" : ""} &middot;{" "}
+                  {parsedFare > 0 ? formatDzd(parsedFare) : t("Set base fare")}
                 </span>
               </span>
             </div>
@@ -593,7 +608,7 @@ export function PublishRidePage() {
                 to={isEditMode ? "/my-rides" : "/explore"}
                 className="btn-press inline-flex min-h-[42px] flex-1 items-center justify-center rounded-full bg-white/[0.05] px-4 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.09] sm:flex-initial"
               >
-                Cancel
+                {t("Cancel")}
               </Link>
               <button
                 type="submit"
@@ -605,8 +620,8 @@ export function PublishRidePage() {
                     ? "Saving…"
                     : "Publishing…"
                   : isEditMode
-                    ? "Save ride changes"
-                    : "Publish ride"}
+                    ? t("Save ride changes")
+                    : t("Publish ride")}
               </button>
             </div>
           </div>

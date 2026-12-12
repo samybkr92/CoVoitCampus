@@ -4,8 +4,10 @@ import { AlertCircle, Car, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
+import { useI18n } from "../i18n/I18nContext";
 
 export function RegisterPage() {
+  const { t } = useI18n();
   const { register } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -37,11 +39,14 @@ export function RegisterPage() {
         can_ride: !isDriver,
       });
       showToast(
-        `Account created as ${isDriver ? "Driver" : "Passenger"}. Welcome, ${user.display_name}.`
+        t("Account created as {role}. Welcome, {name}.", {
+          role: isDriver ? t("Driver") : t("Passenger"),
+          name: user.display_name,
+        })
       );
       navigate(isDriver ? "/my-rides" : "/explore", { replace: true });
     } catch (err) {
-      setError(err.message || "Could not create account.");
+      setError(err.message || t("Could not create account."));
     } finally {
       setSubmitting(false);
     }
@@ -51,10 +56,12 @@ export function RegisterPage() {
     <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-14">
       <div className="window-shell p-6 sm:p-8">
         <h1 className="font-wide text-2xl font-semibold tracking-tight text-white">
-          Create your student account
+          {t("Create your student account")}
         </h1>
         <p className="mt-1.5 text-sm text-white/45">
-          Choose one profile role — Passenger or Driver. You cannot act as both at the same time.
+          {t(
+            "Choose one profile role — Passenger or Driver. You cannot act as both at the same time."
+          )}
         </p>
 
         {error && (
@@ -70,7 +77,7 @@ export function RegisterPage() {
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <label htmlFor="reg-name" className="block text-sm font-medium text-white/80">
-              Display name <span className="text-[#F8C2D6]">*</span>
+              {t("Display name")} <span className="text-[#F8C2D6]">*</span>
             </label>
             <input
               id="reg-name"
@@ -80,14 +87,14 @@ export function RegisterPage() {
               maxLength={80}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="e.g. Amine Belkacem"
+              placeholder={t("e.g. Amine Belkacem")}
               className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
             />
           </div>
 
           <div>
             <label htmlFor="reg-email" className="block text-sm font-medium text-white/80">
-              Email address <span className="text-[#F8C2D6]">*</span>
+              {t("Email address")} <span className="text-[#F8C2D6]">*</span>
             </label>
             <input
               id="reg-email"
@@ -100,13 +107,13 @@ export function RegisterPage() {
               className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
             />
             <p className="mt-1 text-xs text-white/40">
-              Kept private on your account and never shown on public ride cards.
+              {t("Kept private on your account and never shown on public ride cards.")}
             </p>
           </div>
 
           <div>
             <label htmlFor="reg-password" className="block text-sm font-medium text-white/80">
-              Password <span className="text-[#F8C2D6]">*</span>
+              {t("Password")} <span className="text-[#F8C2D6]">*</span>
             </label>
             <input
               id="reg-password"
@@ -116,29 +123,29 @@ export function RegisterPage() {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters"
+              placeholder={t("Minimum 8 characters")}
               className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <LocationAutocomplete
-              label="University or campus"
+              label={t("University or campus")}
               value={university}
               onChange={setUniversity}
-              placeholder="e.g. USTHB — Bab Ezzouar"
+              placeholder={t("e.g. USTHB — Bab Ezzouar")}
             />
             <LocationAutocomplete
-              label="Usual departure town"
+              label={t("Usual departure town")}
               value={municipality}
               onChange={setMunicipality}
-              placeholder="Optional (e.g. Rouiba)"
+              placeholder={t("Optional (e.g. Rouiba)")}
             />
           </div>
 
           <fieldset className="window-row p-4">
             <legend className="px-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/45">
-              Account Role (Select one)
+              {t("Account Role (Select one)")}
             </legend>
             <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <label
@@ -160,9 +167,9 @@ export function RegisterPage() {
                   <Users className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
                 </span>
                 <div>
-                  <span className="block text-sm font-semibold text-white">Passenger</span>
+                  <span className="block text-sm font-semibold text-white">{t("Passenger")}</span>
                   <span className="block text-[11px] text-white/45">
-                    Search &amp; request seats on campus trips
+                    {t("Search & request seats on campus trips")}
                   </span>
                 </div>
               </label>
@@ -186,9 +193,9 @@ export function RegisterPage() {
                   <Car className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
                 </span>
                 <div>
-                  <span className="block text-sm font-semibold text-white">Driver</span>
+                  <span className="block text-sm font-semibold text-white">{t("Driver")}</span>
                   <span className="block text-[11px] text-white/45">
-                    Publish routes &amp; approve passenger seats
+                    {t("Publish routes & approve passenger seats")}
                   </span>
                 </div>
               </label>
@@ -200,14 +207,14 @@ export function RegisterPage() {
             disabled={submitting}
             className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] disabled:opacity-60"
           >
-            {submitting ? "Creating account…" : "Create account"}
+            {submitting ? t("Creating account…") : t("Create account")}
           </button>
         </form>
 
         <p className="mt-5 text-center text-sm text-white/45">
-          Already registered?{" "}
+          {t("Already registered?")}{" "}
           <Link to="/login" className="font-medium text-[#F8C2D6] hover:underline">
-            Sign in
+            {t("Sign in")}
           </Link>
         </p>
       </div>

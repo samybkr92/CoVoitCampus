@@ -1,4 +1,5 @@
 import { CheckCircle2, Clock, Slash, Users, XCircle } from "lucide-react";
+import { useI18n } from "../i18n/I18nContext";
 
 const RIDE_STATUS_META = {
   PUBLISHED: {
@@ -47,6 +48,7 @@ const BOOKING_STATUS_META = {
 };
 
 export function RideStatusBadge({ status }) {
+  const { t } = useI18n();
   const meta = RIDE_STATUS_META[status] || RIDE_STATUS_META.PUBLISHED;
   const Icon = meta.Icon;
   return (
@@ -54,12 +56,13 @@ export function RideStatusBadge({ status }) {
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.classes}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{meta.label}</span>
+      <span>{t(meta.label)}</span>
     </span>
   );
 }
 
 export function BookingStatusBadge({ status }) {
+  const { t } = useI18n();
   const meta = BOOKING_STATUS_META[status] || BOOKING_STATUS_META.PENDING;
   const Icon = meta.Icon;
   return (
@@ -67,7 +70,7 @@ export function BookingStatusBadge({ status }) {
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.classes}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{meta.label}</span>
+      <span>{t(meta.label)}</span>
     </span>
   );
 }
