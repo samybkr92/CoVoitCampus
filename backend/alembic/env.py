@@ -1,9 +1,9 @@
 import os
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from alembic import context
 from app.core.config import Settings, get_settings
 from app.core.database import Base
 from app.models import Booking, Ride, RouteCache, User  # noqa: F401
