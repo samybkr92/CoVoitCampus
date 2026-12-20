@@ -14,9 +14,9 @@
 - **Kanban Board**: `[Add public GitHub Projects or Trello URL here]`
 
 ### Team Members (3 Students)
-- **samybkr92** (`@samybkr92`): Full-Stack Architecture, Backend Services, CI/CD & Vercel/Neon Deployment
-- **DIDA-KH**: (`@DIDA-KH`):
-- **[Teammate 3 — Pending Push]**: `<Full Name / @GitHubHandle>`
+- **samybkr92** (`@samybkr92`): Tech Lead, Front-End, UI/UX & Localization Lead 
+- **DIDA-KH**: (`@DIDA-KH`): External APIs, DevOps, QA & Agile Lead
+- **Aidi Oussama**: (`@GitHubHandle`):Core Back-End, Database & Security Lead
 
 ---
 
