@@ -16,7 +16,7 @@
 ### Team Members (3 Students)
 
 - **Boubekeur Samy** (`@samybkr92`): Tech Lead, Front-End, UI/UX & Localization Lead 
-- **Aidi Oussama**: (`@GitHubHandle`):Core Back-End, Database & Security Lead
+- **Aidi Oussama**: (`@Rog-ge`):Core Back-End, Database & Security Lead
 - **Khaled Mohamed Redha**: (`@DIDA-KH`): External APIs, DevOps, QA & Agile Lead
 
 ---
