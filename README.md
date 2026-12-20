@@ -14,9 +14,10 @@
 - **Kanban Board**: `[Add public GitHub Projects or Trello URL here]`
 
 ### Team Members (3 Students)
-- **samybkr92** (`@samybkr92`): Tech Lead, Front-End, UI/UX & Localization Lead 
-- **DIDA-KH**: (`@DIDA-KH`): External APIs, DevOps, QA & Agile Lead
+
+- **Boubkeur Samy** (`@samybkr92`): Tech Lead, Front-End, UI/UX & Localization Lead 
 - **Aidi Oussama**: (`@GitHubHandle`):Core Back-End, Database & Security Lead
+- **Khaled Mohamed Redha**: (`@DIDA-KH`): External APIs, DevOps, QA & Agile Lead
 
 ---
 
