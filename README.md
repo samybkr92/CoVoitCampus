@@ -15,7 +15,7 @@
 
 ### Team Members (3 Students)
 - **samybkr92** (`@samybkr92`): Full-Stack Architecture, Backend Services, CI/CD & Vercel/Neon Deployment
-- **[Teammate 2 — Pending Push]**: `<Full Name / @GitHubHandle>`
+- **DIDA-KH**: (`@DIDA-KH`):
 - **[Teammate 3 — Pending Push]**: `<Full Name / @GitHubHandle>`
 
 ---
