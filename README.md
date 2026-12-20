@@ -11,7 +11,7 @@
 - **Deployed Frontend URL**: https://covoitcampus.vercel.app
 - **Deployed Backend API URL**: https://covoitcampus.vercel.app/api
 - **Interactive OpenAPI Docs**: https://covoitcampus.vercel.app/api/docs
-- **Kanban Board**: https://github.com/users/DIDA-KH/projects/1
+- **Kanban Board**: 
 
 ### Team Members (3 Students)
 
