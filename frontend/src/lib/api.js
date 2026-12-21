@@ -1,3 +1,5 @@
+import { translate } from "../i18n/runtime";
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(
   /\/+$/,
   ""
@@ -67,14 +69,16 @@ async function request(path, { method = "GET", body = null, auth = true, signal 
     if (!response.ok) {
       const detail = data?.detail;
       if (detail && typeof detail === "object") {
-        throw new ApiError(detail.message || "Request failed.", {
+        throw new ApiError(translate(detail.message || "Request failed."), {
           status: response.status,
           code: detail.code || "api_error",
           errors: detail.errors || null,
         });
       }
       throw new ApiError(
-        typeof detail === "string" ? detail : `Request failed with status ${response.status}.`,
+        typeof detail === "string"
+          ? translate(detail)
+          : translate("Request failed with status {status}.", { status: response.status }),
         { status: response.status }
       );
     }
@@ -88,7 +92,9 @@ async function request(path, { method = "GET", body = null, auth = true, signal 
       throw err;
     }
     throw new ApiError(
-      "Could not reach the CoVoitCampus server. If using free hosting, it may still be waking up.",
+      translate(
+        "Could not reach the CoVoitCampus server. If using free hosting, it may still be waking up."
+      ),
       { status: 0, code: "network_error" }
     );
   } finally {

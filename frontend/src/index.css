@@ -3,74 +3,46 @@
 @tailwind utilities;
 
 :root {
-  --color-ivory: 245 244 239;
-  --color-surface: 255 255 255;
-  --color-elevated: 235 239 233;
-  --color-charcoal: 15 24 20;
-  --color-muted: 80 96 89;
-  --color-border: 205 216 208;
-  --color-forest: 12 63 49;
-  --color-forest-hover: 8 47 36;
-  --color-campus: 18 118 90;
-  --color-campus-hover: 14 94 71;
-  --color-sage: 224 239 231;
-  --color-sage-strong: 196 222 208;
-  --color-amber: 217 125 32;
-  --color-amber-soft: 254 242 223;
-  --color-danger: 185 56 45;
-  --color-danger-soft: 253 236 234;
-  --color-success: 20 128 90;
-  --color-success-soft: 224 246 237;
-  --shadow-window:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 3px 10px rgba(12, 63, 49, 0.06),
-    0 20px 44px -14px rgba(15, 24, 20, 0.12);
-  --shadow-window-lg:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 10px 24px rgba(12, 63, 49, 0.11),
-    0 32px 68px -16px rgba(15, 24, 20, 0.19);
-}
-
-.dark {
-  --color-ivory: 6 11 9;
-  --color-surface: 13 21 18;
-  --color-elevated: 19 31 27;
-  --color-charcoal: 241 246 243;
-  --color-muted: 146 168 158;
-  --color-border: 34 52 45;
-  --color-forest: 15 98 75;
-  --color-forest-hover: 20 124 96;
-  --color-campus: 52 211 153;
-  --color-campus-hover: 110 231 183;
-  --color-sage: 18 43 35;
-  --color-sage-strong: 26 59 48;
-  --color-amber: 245 158 11;
-  --color-amber-soft: 56 38 14;
-  --color-danger: 248 113 113;
-  --color-danger-soft: 64 23 23;
-  --color-success: 52 211 153;
-  --color-success-soft: 16 54 41;
-  --shadow-window:
-    0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 6px 16px rgba(0, 0, 0, 0.45),
-    0 22px 48px -14px rgba(0, 0, 0, 0.72);
-  --shadow-window-lg:
-    0 1px 0 rgba(255, 255, 255, 0.11) inset, 0 12px 28px rgba(0, 0, 0, 0.58),
-    0 34px 72px -16px rgba(0, 0, 0, 0.85);
+  color-scheme: dark;
+  --color-ivory: 0 0 0;
+  --color-surface: 14 14 14;
+  --color-elevated: 26 26 26;
+  --color-charcoal: 247 245 246;
+  --color-muted: 145 145 152;
+  --color-border: 36 36 38;
+  --color-forest: 248 194 214;
+  --color-forest-hover: 252 222 233;
+  --color-on-forest: 11 11 11;
+  --color-campus: 248 194 214;
+  --color-campus-hover: 253 224 235;
+  --color-sage: 28 17 23;
+  --color-sage-strong: 44 25 35;
+  --color-amber: 246 184 122;
+  --color-amber-soft: 36 25 17;
+  --color-danger: 251 113 133;
+  --color-danger-soft: 44 16 23;
+  --color-success: 248 194 214;
+  --color-success-soft: 28 17 23;
+  --shadow-window: 0 20px 44px -20px rgba(0, 0, 0, 0.9);
+  --shadow-window-lg: 0 28px 64px -18px rgba(0, 0, 0, 0.95);
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: #000000;
+  color-scheme: dark;
 }
 
 body {
-  background-color: rgb(var(--color-ivory));
+  background-color: #000000;
   color: rgb(var(--color-charcoal));
   font-family:
-    "DM Sans",
+    "Archivo",
     system-ui,
     -apple-system,
     sans-serif;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  font-stretch: 100%;
+  font-variation-settings: "wdth" 100;
 }
 
 h1,
@@ -79,63 +51,89 @@ h3,
 h4,
 .font-heading {
   font-family:
-    "Syne",
+    "Archivo",
     system-ui,
     -apple-system,
     sans-serif;
+  font-stretch: 100%;
+  font-variation-settings: "wdth" 100;
 }
 
-/* Architectural coordinate grid + subtle horizon depth */
-.bg-architectural-grid {
-  background-image:
-    radial-gradient(ellipse 75% 55% at 72% 18%, rgba(18, 118, 90, 0.08), transparent 70%),
-    linear-gradient(to right, rgba(18, 118, 90, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(18, 118, 90, 0.045) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    48px 48px,
-    48px 48px;
+.font-display,
+.font-wide {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
 }
 
-.dark .bg-architectural-grid {
-  background-image:
-    radial-gradient(ellipse 75% 55% at 72% 18%, rgba(52, 211, 153, 0.1), transparent 70%),
-    linear-gradient(to right, rgba(52, 211, 153, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(52, 211, 153, 0.045) 1px, transparent 1px);
+.text-display-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(248, 194, 214, 0.28);
 }
 
-/* Bespoke Asymmetric Architectural Window Shapes (replaces generic uniform boxes) */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marqueeScroll 38s linear infinite reverse;
+}
+
+/* Exact DiarCare Bento Surface Geometry (#0E0E0E, rounded-3xl, ring-white/[0.06], borderless icon chips) */
 .window-shell {
-  background-color: rgb(var(--color-surface));
-  border: 1px solid rgb(var(--color-border));
-  box-shadow: var(--shadow-window);
-  border-radius: 26px 6px 26px 6px;
+  background-color: #0e0e0e;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    var(--shadow-window);
+  border-radius: 24px;
 }
 
 .window-glass {
-  background-color: rgb(var(--color-surface) / 0.8);
-  border: 1px solid rgb(var(--color-border) / 0.9);
-  box-shadow: var(--shadow-window-lg);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border-radius: 28px 8px 28px 8px;
+  background-color: rgba(14, 14, 14, 0.88);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    var(--shadow-window-lg);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border-radius: 24px;
 }
 
 .window-capsule {
-  background-color: rgb(var(--color-surface) / 0.86);
-  border: 1px solid rgb(var(--color-border) / 0.9);
-  box-shadow: var(--shadow-window-lg);
+  background-color: rgba(14, 14, 14, 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    var(--shadow-window-lg);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border-radius: 22px;
+  border-radius: 24px;
 }
 
-.window-titlebar {
-  background-color: rgb(var(--color-elevated) / 0.62);
-  border-bottom: 1px solid rgb(var(--color-border) / 0.75);
+.window-dashed {
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  background-color: transparent;
+  border-radius: 16px;
 }
 
-/* Tactile hover & press polish */
+.window-row {
+  background-color: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+}
+
+.window-icon-badge {
+  background-color: #1a1a1a;
+  border-radius: 10px;
+}
+
 .card-interactive {
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -144,7 +142,8 @@ h4,
 }
 
 .card-interactive:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
+  border-color: rgba(248, 194, 214, 0.36);
   box-shadow: var(--shadow-window-lg);
 }
 
@@ -160,28 +159,27 @@ h4,
   transform: scale(0.975);
 }
 
-/* Leaflet map container tweaks */
 .leaflet-container {
   font-family:
-    "DM Sans",
+    "Archivo",
     system-ui,
     -apple-system,
     sans-serif;
-  border-radius: 20px 6px 20px 6px;
+  border-radius: 18px;
   z-index: 1;
 }
 
-.dark .leaflet-tile-pane {
-  filter: invert(92%) hue-rotate(155deg) brightness(92%) contrast(92%) saturate(85%);
+.leaflet-tile-pane {
+  filter: invert(94%) hue-rotate(195deg) brightness(90%) contrast(94%) saturate(75%);
 }
 
-.dark .leaflet-control-attribution {
-  background: rgba(13, 21, 18, 0.88) !important;
-  color: #92a89e !important;
+.leaflet-control-attribution {
+  background: rgba(11, 11, 13, 0.92) !important;
+  color: #8a8a93 !important;
 }
 
-.dark .leaflet-control-attribution a {
-  color: #34d399 !important;
+.leaflet-control-attribution a {
+  color: #f8c2d6 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -189,8 +187,277 @@ h4,
     scroll-behavior: auto;
   }
 
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none;
+  }
+
   .card-interactive:hover,
   .btn-press:active:not(:disabled) {
     transform: none;
+  }
+}
+
+/* =========================================================================
+   5s BRAND INTRO (components/LogoSplash.jsx)
+   One easing curve for everything so the whole sequence feels like one move.
+   ========================================================================= */
+.splash-root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 650ms ease,
+    transform 650ms var(--ease);
+}
+.splash-root.splash-leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.splash-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(48% 40% at 50% 46%, rgba(248, 194, 214, 0.2), transparent 70%),
+    radial-gradient(70% 55% at 50% 100%, rgba(248, 194, 214, 0.08), transparent 75%);
+  opacity: 0;
+  animation: splashFade 1.6s ease-out 0.1s forwards;
+}
+
+.splash-logo {
+  opacity: 0;
+  transform: scale(0.88);
+  animation:
+    splashFade 0.7s ease-out forwards,
+    splashPop 1.5s var(--ease) forwards,
+    splashBreath 1.8s ease-in-out 3.1s 1 both;
+  filter: drop-shadow(0 0 26px rgba(248, 194, 214, 0.18));
+}
+
+.splash-fill {
+  opacity: 0;
+  animation: splashFade 0.8s ease-out 0.5s forwards;
+}
+.splash-frame,
+.splash-horizon,
+.splash-bridge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.splash-frame {
+  animation: splashDraw 1.5s var(--ease) 0.1s forwards;
+}
+.splash-glow {
+  opacity: 0;
+  animation: splashFade 1.4s ease-out 0.8s forwards;
+}
+.splash-horizon {
+  animation: splashDraw 1.1s var(--ease) 1.1s forwards;
+}
+
+.splash-ribbon {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: splashRise 1.2s var(--ease) forwards;
+}
+.splash-ribbon-l {
+  animation-delay: 0.95s;
+}
+.splash-ribbon-r {
+  animation-delay: 1.15s;
+}
+.splash-apex {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: splashDrop 0.9s var(--ease) 1.7s forwards;
+}
+
+.splash-bridge {
+  animation: splashDraw 0.9s var(--ease) 2.2s forwards;
+}
+.splash-node {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: splashNode 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.splash-node-a {
+  animation-delay: 2.65s;
+}
+.splash-node-b {
+  animation-delay: 2.85s;
+}
+
+.splash-dash {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: splashDash 0.7s var(--ease) forwards;
+}
+.splash-dash-1 {
+  animation-delay: 3s;
+}
+.splash-dash-2 {
+  animation-delay: 3.15s;
+}
+.splash-dash-3 {
+  animation-delay: 3.3s;
+}
+.splash-ground {
+  opacity: 0;
+  animation: splashFade 0.8s ease-out 3.3s forwards;
+}
+
+.splash-word {
+  opacity: 0;
+  letter-spacing: 0.5em;
+  filter: blur(6px);
+  animation: splashWord 1.5s var(--ease) 2.9s forwards;
+}
+.splash-tag {
+  opacity: 0;
+  animation: splashFade 1s ease-out 3.5s forwards;
+}
+
+.splash-bar-fill {
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: splashBar 4.35s linear forwards;
+}
+
+@keyframes splashFade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes splashPop {
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes splashBreath {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 26px rgba(248, 194, 214, 0.18));
+  }
+  50% {
+    filter: drop-shadow(0 0 40px rgba(248, 194, 214, 0.42));
+  }
+}
+@keyframes splashDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes splashRise {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+@keyframes splashDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.4) rotate(-45deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+@keyframes splashNode {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes splashDash {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+@keyframes splashWord {
+  to {
+    opacity: 1;
+    letter-spacing: 0.11em;
+    filter: blur(0);
+  }
+}
+@keyframes splashBar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- phone hero (components/MobileHero.jsx) ---- */
+.mh-star {
+  animation: mhTwinkle 3.2s ease-in-out infinite;
+}
+.mh-cloud {
+  animation: mhDrift 46s linear infinite;
+}
+.mh-car {
+  animation: mhBob 0.9s ease-in-out infinite;
+}
+.mh-bounce {
+  animation: mhBounce 1.6s ease-in-out infinite;
+}
+@keyframes mhTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes mhDrift {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+@keyframes mhBob {
+  0%,
+  100% {
+    margin-top: 0;
+  }
+  50% {
+    margin-top: -0.7px;
+  }
+}
+@keyframes mhBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-star,
+  .mh-cloud,
+  .mh-car,
+  .mh-bounce {
+    animation: none;
   }
 }

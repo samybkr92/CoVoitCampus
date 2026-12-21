@@ -19,8 +19,10 @@ import { ModalDialog } from "../components/ModalDialog";
 import { RouteMap } from "../components/RouteMap";
 import { RideStatusBadge } from "../components/StatusBadge";
 import WindowFrame from "../components/WindowFrame";
+import { useI18n } from "../i18n/I18nContext";
 
 export function RideDetailPage() {
+  const { t } = useI18n();
   const { rideId } = useParams();
   const { user, isAuthenticated } = useAuth();
   const { showToast } = useToast();
@@ -53,11 +55,11 @@ export function RideDetailPage() {
         setSeatCount((prev) => Math.min(prev, data.available_seats));
       }
     } catch (err) {
-      setError(err.message || "Could not load ride details.");
+      setError(err.message || t("Could not load ride details."));
     } finally {
       setLoading(false);
     }
-  }, [rideId]);
+  }, [rideId, t]);
 
   useEffect(() => {
     loadRide();
@@ -102,10 +104,10 @@ export function RideDetailPage() {
         passenger_note: passengerNote.trim() || null,
       });
       setConfirmOpen(false);
-      showToast("Booking request sent to the driver.");
+      showToast(t("Booking request sent to the driver."));
       navigate("/my-bookings");
     } catch (err) {
-      setBookingError(err.message || "Could not submit booking request.");
+      setBookingError(err.message || t("Could not submit booking request."));
     } finally {
       setBookingSubmitting(false);
     }
@@ -123,14 +125,14 @@ export function RideDetailPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="rounded-panel border border-danger/35 bg-danger-soft p-6">
-          <h1 className="font-heading text-xl font-bold text-charcoal">Ride unavailable</h1>
-          <p className="mt-1 text-sm text-muted">{error || "This ride could not be found."}</p>
+          <h1 className="font-heading text-xl font-bold text-charcoal">{t("Ride unavailable")}</h1>
+          <p className="mt-1 text-sm text-muted">{error || t("This ride could not be found.")}</p>
           <Link
             to="/explore"
-            className="btn-press mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-white"
+            className="btn-press mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-onforest"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to ride search
+            {t("Back to ride search")}
           </Link>
         </div>
       </div>
@@ -149,15 +151,17 @@ export function RideDetailPage() {
 
   let unavailableReason = "";
   if (isDriver) {
-    unavailableReason = "This is your own published ride. Manage requests from My rides.";
+    unavailableReason = t("This is your own published ride. Manage requests from My rides.");
   } else if (ride.status === "CANCELLED") {
-    unavailableReason = "This ride was cancelled by the driver.";
+    unavailableReason = t("This ride was cancelled by the driver.");
   } else if (ride.status === "FULL" || ride.available_seats === 0) {
-    unavailableReason = "All seats on this ride have already been confirmed.";
+    unavailableReason = t("All seats on this ride have already been confirmed.");
   } else if (ride.status === "COMPLETED" || isDeparted) {
-    unavailableReason = "This ride has already departed.";
+    unavailableReason = t("This ride has already departed.");
   } else if (user && !user.can_ride) {
-    unavailableReason = "Passenger capability is disabled on your profile.";
+    unavailableReason = t(
+      "Driver accounts cannot reserve seats as passengers at the same time. Switch to Passenger in Profile if needed."
+    );
   }
 
   return (
@@ -167,14 +171,14 @@ export function RideDetailPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-campus hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to search results
+        {t("Back to search results")}
       </Link>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-12 lg:items-start">
         <div className="min-w-0 space-y-6 lg:col-span-7">
           <WindowFrame
-            title="Route Itinerary"
-            subtitle={`Trip ${ride.id.slice(0, 6)}`}
+            title={t("Route Itinerary")}
+            subtitle={t("Trip {id}", { id: ride.id.slice(0, 6) })}
             badge={<RideStatusBadge status={ride.status} />}
           >
             <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted">
@@ -184,19 +188,19 @@ export function RideDetailPage() {
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium text-charcoal">
                 <Clock className="h-4 w-4 text-campus" aria-hidden="true" />
-                {dt.time} (Africa/Algiers)
+                {dt.time} {t("(Africa/Algiers)")}
               </span>
             </div>
 
-            <h1 className="mt-4 flex flex-wrap items-center gap-2.5 font-heading text-2xl font-extrabold tracking-tight text-charcoal sm:text-3xl">
+            <h1 className="font-wide mt-4 flex flex-wrap items-center gap-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               <span>{ride.departure_location}</span>
-              <ArrowRight className="h-5 w-5 shrink-0 text-campus" aria-hidden="true" />
+              <ArrowRight className="h-5 w-5 shrink-0 text-[#F8C2D6]" aria-hidden="true" />
               <span>{ride.destination_campus}</span>
             </h1>
 
             <div className="mt-5 grid grid-cols-1 gap-4 border-t border-border pt-4 text-sm sm:grid-cols-3">
               <div>
-                <p className="text-xs text-muted">Seats available</p>
+                <p className="text-xs text-muted">{t("Seats available")}</p>
                 <p className="mt-0.5 inline-flex items-center gap-1.5 font-mono font-semibold text-charcoal">
                   <Users className="h-4 w-4 text-campus" aria-hidden="true" />
                   {ride.available_seats} / {ride.initial_capacity}
@@ -204,17 +208,17 @@ export function RideDetailPage() {
               </div>
               {ride.distance_km !== null && ride.distance_km !== undefined && (
                 <div>
-                  <p className="text-xs text-muted">Road distance (OSRM)</p>
+                  <p className="text-xs text-muted">{t("Road distance (OSRM)")}</p>
                   <p className="mt-0.5 inline-flex items-center gap-1.5 font-mono font-semibold text-charcoal">
                     <MapPin className="h-4 w-4 text-campus" aria-hidden="true" />
-                    {Number(ride.distance_km).toFixed(1)} km
+                    {Number(ride.distance_km).toFixed(1)} {t("km")}
                     {ride.estimated_duration_min ? ` (~${ride.estimated_duration_min}m)` : ""}
                   </p>
                 </div>
               )}
               <div>
-                <p className="text-xs text-muted">Base fare per seat</p>
-                <p className="mt-0.5 font-mono font-bold text-forest dark:text-campus">
+                <p className="text-xs text-muted">{t("Base fare per seat")}</p>
+                <p className="mt-0.5 font-mono font-bold text-campus">
                   {formatDzd(ride.base_fare_dzd)}
                 </p>
               </div>
@@ -223,7 +227,7 @@ export function RideDetailPage() {
             {ride.waypoints && ride.waypoints.length > 0 && (
               <div className="mt-4 rounded-panel border border-border bg-elevated/60 px-4 py-3 text-sm">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Intermediate stops
+                  {t("Intermediate stops")}
                 </p>
                 <p className="mt-1 text-charcoal">{ride.waypoints.join(" → ")}</p>
               </div>
@@ -232,7 +236,7 @@ export function RideDetailPage() {
             {ride.notes && (
               <div className="mt-4 border-t border-border pt-4">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Driver note
+                  {t("Driver note")}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-charcoal">{ride.notes}</p>
               </div>
@@ -249,7 +253,7 @@ export function RideDetailPage() {
             geometryGeojson={ride.route_geometry}
           />
 
-          <WindowFrame title="Student Driver">
+          <WindowFrame title={t("Student Driver")}>
             <div className="flex items-start gap-3.5">
               {ride.driver?.avatar_url ? (
                 <img
@@ -258,7 +262,7 @@ export function RideDetailPage() {
                   className="h-12 w-12 rounded-full border border-border object-cover"
                 />
               ) : (
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage font-heading text-sm font-bold text-forest dark:text-campus">
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage font-heading text-sm font-bold text-campus">
                   {getInitials(ride.driver?.display_name)}
                 </span>
               )}
@@ -271,7 +275,7 @@ export function RideDetailPage() {
                 )}
                 {ride.driver?.usual_departure_municipality && (
                   <p className="text-xs text-muted">
-                    Usually departs from {ride.driver.usual_departure_municipality}
+                    {t("Usually departs from")} {ride.driver.usual_departure_municipality}
                   </p>
                 )}
                 {ride.driver?.bio && (
@@ -283,10 +287,12 @@ export function RideDetailPage() {
         </div>
 
         <aside className="min-w-0 lg:sticky lg:top-24 lg:col-span-5">
-          <WindowFrame title="Seat Reservation" subtitle="Atomic confirmation">
-            <h2 className="font-heading text-xl font-extrabold text-charcoal">Request a seat</h2>
+          <WindowFrame title={t("Seat Reservation")} subtitle={t("Atomic confirmation")}>
+            <h2 className="font-heading text-xl font-extrabold text-charcoal">
+              {t("Request a seat")}
+            </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              Seats are reserved atomically only when the driver accepts your request.
+              {t("Seats are reserved atomically only when the driver accepts your request.")}
             </p>
 
             {!canRequestBooking ? (
@@ -300,7 +306,7 @@ export function RideDetailPage() {
                         to="/my-rides"
                         className="mt-2 inline-block text-xs font-semibold text-campus hover:underline"
                       >
-                        Go to My rides →
+                        {t("Go to My rides →")}
                       </Link>
                     )}
                   </div>
@@ -309,38 +315,41 @@ export function RideDetailPage() {
             ) : (
               <div className="mt-5 space-y-4">
                 {/* Interactive Car Cabin Seat & Comfort Picker */}
-                <div className="rounded-panel border border-border bg-elevated/55 p-4">
+                <div className="window-row p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
-                      Interactive Cabin Selection
+                    <span className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-white/45">
+                      {t("Interactive Cabin Selection")}
                     </span>
-                    <span className="font-mono text-xs font-bold text-campus">
-                      {seatCount} seat{seatCount > 1 ? "s" : ""} selected
+                    <span className="font-mono text-xs font-semibold text-[#F8C2D6]">
+                      {seatCount} {t("seat")}
+                      {seatCount > 1 ? "s" : ""} {t("selected")}
                     </span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="flex min-h-[46px] items-center justify-center rounded-control border border-border/70 bg-surface/60 px-3 font-mono text-[11px] text-muted">
-                      Driver Seat
+                    <div className="flex min-h-[46px] items-center justify-center rounded-xl bg-black/50 px-3 font-mono text-[11px] text-white/45 ring-1 ring-white/[0.06]">
+                      {t("Driver Seat")}
                     </div>
                     <button
                       type="button"
                       disabled={!ride.comfort_available}
                       onClick={() => setFrontSeatComfort((v) => !v)}
-                      className={`btn-press flex min-h-[46px] flex-col items-center justify-center rounded-control border px-2 py-1 text-center transition-all ${
+                      className={`btn-press flex min-h-[46px] flex-col items-center justify-center rounded-xl px-2 py-1 text-center transition-all ${
                         !ride.comfort_available
-                          ? "cursor-not-allowed border-border/60 bg-surface/40 text-muted/60"
+                          ? "cursor-not-allowed bg-black/30 text-white/30 ring-1 ring-white/[0.05]"
                           : frontSeatComfort
-                            ? "border-amberbrand bg-amberbrand-soft text-charcoal ring-1 ring-amberbrand/50"
-                            : "border-border bg-surface text-charcoal hover:border-campus/50"
+                            ? "bg-[#F8C2D6] text-[#0B0B0B]"
+                            : "bg-black/60 text-white ring-1 ring-white/10 hover:ring-[#F8C2D6]/50"
                       }`}
                     >
-                      <span className="text-[11px] font-bold">
-                        {ride.comfort_available ? "Front Seat (+25%)" : "Front Unavailable"}
+                      <span className="text-[11px] font-semibold">
+                        {ride.comfort_available ? t("Front Seat (+25%)") : t("Front Unavailable")}
                       </span>
                       {ride.comfort_available && (
-                        <span className="font-mono text-[10px] text-amberbrand">
-                          {frontSeatComfort ? "Selected" : "Tap to upgrade"}
+                        <span
+                          className={`font-mono text-[10px] ${frontSeatComfort ? "text-[#0B0B0B]/75" : "text-[#F8C2D6]"}`}
+                        >
+                          {frontSeatComfort ? t("Selected") : t("Tap to upgrade")}
                         </span>
                       )}
                     </button>
@@ -355,16 +364,17 @@ export function RideDetailPage() {
                         key={n}
                         type="button"
                         onClick={() => setSeatCount(n)}
-                        className={`btn-press flex min-h-[44px] flex-col items-center justify-center rounded-control border text-xs font-semibold transition-all ${
+                        className={`btn-press flex min-h-[44px] flex-col items-center justify-center rounded-xl text-xs font-semibold transition-all ${
                           seatCount === n
-                            ? "border-campus bg-forest text-white"
+                            ? "bg-[#F8C2D6] text-[#0B0B0B]"
                             : seatCount > n
-                              ? "border-campus/50 bg-sage text-forest dark:text-campus"
-                              : "border-border bg-surface text-charcoal hover:border-campus/40"
+                              ? "bg-[#F8C2D6]/15 text-[#F8C2D6] ring-1 ring-[#F8C2D6]/40"
+                              : "bg-black/60 text-white ring-1 ring-white/10 hover:ring-[#F8C2D6]/40"
                         }`}
                       >
                         <span className="font-mono">
-                          {n} seat{n > 1 ? "s" : ""}
+                          {n} {t("seat")}
+                          {n > 1 ? "s" : ""}
                         </span>
                       </button>
                     ))}
@@ -372,51 +382,53 @@ export function RideDetailPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="book-seats" className="block text-sm font-medium text-charcoal">
-                    Number of seats
+                  <label htmlFor="book-seats" className="block text-sm font-medium text-white/80">
+                    {t("Number of seats")}
                   </label>
                   <select
                     id="book-seats"
                     value={seatCount}
                     onChange={(e) => setSeatCount(Number(e.target.value))}
-                    className="mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60"
                   >
                     {Array.from({ length: ride.available_seats }, (_, idx) => idx + 1).map((n) => (
                       <option key={n} value={n}>
-                        {n} seat{n > 1 ? "s" : ""}
+                        {n} {t("seat")}
+                        {n > 1 ? "s" : ""}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 {ride.comfort_available ? (
-                  <label className="flex cursor-pointer items-start gap-3 rounded-panel border border-border bg-elevated/60 p-3.5">
+                  <label className="window-row flex cursor-pointer items-start gap-3 p-3.5">
                     <input
                       type="checkbox"
                       checked={frontSeatComfort}
                       onChange={(e) => setFrontSeatComfort(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-border text-forest"
+                      className="mt-0.5 h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
                     />
                     <div className="text-sm">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-charcoal">
-                        <ShieldCheck className="h-4 w-4 text-campus" aria-hidden="true" />
-                        Front Seat Comfort (+25%)
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                        <ShieldCheck className="h-4 w-4 text-[#F8C2D6]" aria-hidden="true" />
+                        {t("Front Seat Comfort (+25%)")}
                       </span>
-                      <p className="mt-0.5 text-xs text-muted">
-                        Reserve the front passenger seat for +
-                        {formatDzd(ride.comfort_surcharge_preview_dzd)} (25% of one base seat fare).
+                      <p className="mt-0.5 text-xs text-white/45">
+                        {t("Reserve the front passenger seat for +")}
+                        {formatDzd(ride.comfort_surcharge_preview_dzd)}{" "}
+                        {t("(25% of one base seat fare).")}
                       </p>
                     </div>
                   </label>
                 ) : (
-                  <p className="rounded-panel border border-border bg-elevated/60 px-3.5 py-2.5 text-xs text-muted">
-                    Front Seat Comfort upgrade is not offered on this ride.
+                  <p className="window-row px-3.5 py-2.5 text-xs text-white/45">
+                    {t("Front Seat Comfort upgrade is not offered on this ride.")}
                   </p>
                 )}
 
                 <div>
-                  <label htmlFor="book-note" className="block text-sm font-medium text-charcoal">
-                    Note for the driver (optional)
+                  <label htmlFor="book-note" className="block text-sm font-medium text-white/80">
+                    {t("Note for the driver (optional)")}
                   </label>
                   <textarea
                     id="book-note"
@@ -424,36 +436,36 @@ export function RideDetailPage() {
                     maxLength={300}
                     value={passengerNote}
                     onChange={(e) => setPassengerNote(e.target.value)}
-                    placeholder="Pickup landmark or schedule detail"
-                    className="mt-1.5 w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none"
+                    placeholder={t("Pickup landmark or schedule detail")}
+                    className="mt-1.5 w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
                   />
                 </div>
 
-                <div className="rounded-panel border border-border bg-elevated/70 p-4 text-sm">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wide text-muted">
-                    Price breakdown (calculated by server)
+                <div className="window-row p-4 text-sm">
+                  <p className="font-mono text-[10.5px] font-medium uppercase tracking-wide text-white/45">
+                    {t("Price breakdown (calculated by server)")}
                   </p>
                   {fareLoading || !farePreview ? (
-                    <p className="mt-2 text-xs text-muted">Calculating fare…</p>
+                    <p className="mt-2 text-xs text-white/45">{t("Calculating fare…")}</p>
                   ) : (
                     <dl className="mt-2.5 space-y-1.5">
                       <div className="flex justify-between">
-                        <dt className="text-muted">
-                          Base fare ({farePreview.seat_count} &times;{" "}
-                          {formatDzd(farePreview.unit_base_fare_dzd)})
+                        <dt className="text-white/45">
+                          {t("Base fare (")}
+                          {farePreview.seat_count} × {formatDzd(farePreview.unit_base_fare_dzd)})
                         </dt>
-                        <dd className="font-mono font-medium text-charcoal">
+                        <dd className="font-mono font-medium text-white">
                           {formatDzd(farePreview.base_fare_total_dzd)}
                         </dd>
                       </div>
                       <div className="flex justify-between">
-                        <dt className="text-muted">Front Seat Comfort (+25%)</dt>
-                        <dd className="font-mono font-medium text-charcoal">
+                        <dt className="text-white/45">{t("Front Seat Comfort (+25%)")}</dt>
+                        <dd className="font-mono font-medium text-white">
                           {formatDzd(farePreview.comfort_surcharge_dzd)}
                         </dd>
                       </div>
-                      <div className="flex justify-between border-t border-border pt-2 font-mono text-base font-bold text-forest dark:text-campus">
-                        <dt>Total</dt>
+                      <div className="flex justify-between border-t border-white/[0.06] pt-2 font-mono text-base font-semibold text-[#F8C2D6]">
+                        <dt>{t("Total")}</dt>
                         <dd>{formatDzd(farePreview.total_fare_dzd)}</dd>
                       </div>
                     </dl>
@@ -463,17 +475,18 @@ export function RideDetailPage() {
                 <button
                   type="button"
                   onClick={handleOpenConfirm}
-                  className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-control bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+                  className="btn-press inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
                 >
-                  {isAuthenticated ? "Review & request booking" : "Sign in to request seat"}
+                  {isAuthenticated ? t("Review & request booking") : t("Sign in to request seat")}
                 </button>
               </div>
             )}
 
             <div className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted">
-              <strong className="text-charcoal">Cancellation policy:</strong> Pending requests can
-              be cancelled anytime before departure. Once accepted by the driver, bookings may be
-              cancelled online up to 60 minutes before departure.
+              <strong className="text-charcoal">{t("Cancellation policy:")}</strong>{" "}
+              {t(
+                "Pending requests can be cancelled anytime before departure. Once accepted by the driver, bookings may be cancelled online up to 60 minutes before departure."
+              )}
             </div>
           </WindowFrame>
         </aside>
@@ -482,8 +495,10 @@ export function RideDetailPage() {
       <ModalDialog
         open={confirmOpen}
         onClose={() => !bookingSubmitting && setConfirmOpen(false)}
-        title="Confirm booking request"
-        description="Review your trip and fare snapshot before sending your request to the driver."
+        title={t("Confirm booking request")}
+        description={t(
+          "Review your trip and fare snapshot before sending your request to the driver."
+        )}
         closeOnBackdrop={!bookingSubmitting}
       >
         <div className="space-y-4 text-sm">
@@ -504,18 +519,18 @@ export function RideDetailPage() {
             <p className="font-mono text-xs text-muted">{dt.full}</p>
             <div className="space-y-1 border-t border-border pt-2">
               <div className="flex justify-between">
-                <span className="text-muted">Seats requested</span>
+                <span className="text-muted">{t("Seats requested")}</span>
                 <span className="font-mono font-medium text-charcoal">{seatCount}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted">Front Seat Comfort</span>
+                <span className="text-muted">{t("Front Seat Comfort")}</span>
                 <span className="font-medium text-charcoal">
-                  {frontSeatComfort ? "Selected (+25%)" : "Not selected"}
+                  {frontSeatComfort ? t("Selected (+25%)") : t("Not selected")}
                 </span>
               </div>
               {farePreview && (
-                <div className="flex justify-between pt-1 font-mono text-base font-bold text-forest dark:text-campus">
-                  <span>Total fare snapshot</span>
+                <div className="flex justify-between pt-1 font-mono text-base font-bold text-campus">
+                  <span>{t("Total fare snapshot")}</span>
                   <span>{formatDzd(farePreview.total_fare_dzd)}</span>
                 </div>
               )}
@@ -523,8 +538,8 @@ export function RideDetailPage() {
           </div>
 
           <p className="text-xs leading-relaxed text-muted">
-            Your seats are confirmed only once <strong>{ride.driver?.display_name}</strong> accepts
-            the request.
+            {t("Your seats are confirmed only once")} <strong>{ride.driver?.display_name}</strong>{" "}
+            {t("accepts the request.")}
           </p>
 
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
@@ -532,17 +547,17 @@ export function RideDetailPage() {
               type="button"
               disabled={bookingSubmitting}
               onClick={() => setConfirmOpen(false)}
-              className="btn-press min-h-[44px] rounded-control border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
+              className="btn-press min-h-[42px] rounded-full bg-white/[0.06] px-5 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.1]"
             >
-              Back
+              {t("Back")}
             </button>
             <button
               type="button"
               disabled={bookingSubmitting}
               onClick={handleConfirmBooking}
-              className="btn-press min-h-[44px] rounded-control bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover disabled:opacity-60"
+              className="btn-press min-h-[42px] rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB] disabled:opacity-60"
             >
-              {bookingSubmitting ? "Sending request…" : "Send booking request"}
+              {bookingSubmitting ? t("Sending request…") : t("Send booking request")}
             </button>
           </div>
         </div>

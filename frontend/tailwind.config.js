@@ -9,6 +9,7 @@ export default {
           DEFAULT: "rgb(var(--color-forest) / <alpha-value>)",
           hover: "rgb(var(--color-forest-hover) / <alpha-value>)",
         },
+        onforest: "rgb(var(--color-on-forest) / <alpha-value>)",
         campus: {
           DEFAULT: "rgb(var(--color-campus) / <alpha-value>)",
           hover: "rgb(var(--color-campus-hover) / <alpha-value>)",
@@ -37,10 +38,10 @@ export default {
         },
       },
       fontFamily: {
-        heading: ['"Syne"', "system-ui", "-apple-system", "sans-serif"],
-        serif: ['"Instrument Serif"', "Georgia", "serif"],
-        sans: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ['"Archivo"', "system-ui", "-apple-system", "sans-serif"],
+        heading: ['"Archivo"', "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Archivo"', "system-ui", "-apple-system", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
         window: "var(--shadow-window)",
@@ -49,10 +50,10 @@ export default {
         cardHover: "var(--shadow-window-lg)",
       },
       borderRadius: {
-        card: "22px",
-        window: "26px",
+        card: "20px",
+        window: "22px",
         panel: "14px",
-        control: "10px",
+        control: "12px",
         dialog: "24px",
       },
     },

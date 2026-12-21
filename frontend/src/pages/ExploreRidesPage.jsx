@@ -15,8 +15,10 @@ import { api } from "../lib/api";
 import { LocationAutocomplete } from "../components/LocationAutocomplete";
 import { RideCard } from "../components/RideCard";
 import WindowFrame from "../components/WindowFrame";
+import { useI18n } from "../i18n/I18nContext";
 
 export function ExploreRidesPage() {
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [departure, setDeparture] = useState(searchParams.get("departure") || "");
@@ -65,9 +67,9 @@ export function ExploreRidesPage() {
     if (timeFrom) items.push({ key: "time_from", label: `After ${timeFrom}` });
     if (timeTo) items.push({ key: "time_to", label: `Before ${timeTo}` });
     if (maxPrice) items.push({ key: "max_price", label: `Max ${maxPrice} DZD` });
-    if (comfortOnly) items.push({ key: "comfort_only", label: "Front Seat Comfort" });
+    if (comfortOnly) items.push({ key: "comfort_only", label: t("Front Seat Comfort") });
     return items;
-  }, [departure, destination, date, seats, timeFrom, timeTo, maxPrice, comfortOnly]);
+  }, [departure, destination, date, seats, timeFrom, timeTo, maxPrice, comfortOnly, t]);
 
   const fetchRides = useCallback(
     async ({ silent = false } = {}) => {
@@ -93,13 +95,13 @@ export function ExploreRidesPage() {
         setRides(res.items || []);
         setMeta(res.meta || { total: 0, page: 1, limit: 10, pages: 1 });
       } catch (err) {
-        setError(err.message || "Unable to load rides.");
+        setError(err.message || t("Unable to load rides."));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [departure, destination, date, seats, timeFrom, timeTo, maxPrice, comfortOnly, page]
+    [departure, destination, date, seats, timeFrom, timeTo, maxPrice, comfortOnly, page, t]
   );
 
   useEffect(() => {
@@ -205,54 +207,62 @@ export function ExploreRidesPage() {
   };
 
   const inputCls =
-    "mt-1.5 min-h-[44px] w-full rounded-control border border-border bg-surface px-3.5 py-2 text-sm text-charcoal focus:border-campus focus:outline-none";
+    "mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60 [color-scheme:dark]";
 
   return (
-    <div className="bg-architectural-grid min-h-full">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="min-h-full">
+      <div className="mx-auto max-w-6xl px-6 py-8 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-campus">
-              Live Campus Directory
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#F8C2D6]">
+              {t("Live Campus Directory")}
             </p>
-            <h1 className="mt-1 font-heading text-3xl font-extrabold tracking-tight text-charcoal sm:text-4xl">
-              Find a{" "}
-              <span className="font-serif text-[1.12em] font-normal italic text-forest dark:text-campus">
-                campus
-              </span>{" "}
-              ride
+            <h1 className="font-wide mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+              {t("Explore *campus* rides")
+                .split("*")
+                .map((part, i) =>
+                  i === 1 ? (
+                    <span key={i} className="text-[#F8C2D6]">
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  )
+                )}
             </h1>
-            <p className="mt-1 text-sm text-muted">
-              Compare student carpools by municipality, campus hub, departure window, and DZD fare.
+            <p className="mt-1 text-sm text-white/45">
+              {t(
+                "Compare student carpools by municipality, campus hub, departure window, and DZD fare."
+              )}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/publish"
-              className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+              className="btn-press inline-flex min-h-[40px] items-center rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
             >
-              Offer a ride
+              {t("Offer a ride")}
             </Link>
           </div>
         </div>
 
         {/* Fast Quick-Filter Pills + Sort Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border bg-surface/90 p-3 backdrop-blur-md">
+        <div className="window-shell mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
               aria-expanded={filtersOpen}
-              className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold ${
+              className={`btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${
                 filtersOpen
-                  ? "border-campus bg-sage text-forest dark:text-campus"
-                  : "border-border bg-elevated/70 text-charcoal hover:bg-elevated"
+                  ? "bg-[#F8C2D6] text-[#0B0B0B]"
+                  : "bg-white/[0.05] text-white/80 ring-1 ring-white/[0.08] hover:text-white"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{filtersOpen ? "Hide filters" : "Route & time filters"}</span>
+              <span>{filtersOpen ? t("Hide filters") : t("Route & time filters")}</span>
               {activeFilters.length > 0 && (
-                <span className="ml-0.5 rounded-full bg-forest px-1.5 py-0.5 font-mono text-[10px] text-white">
+                <span className="ml-0.5 rounded-full bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
                   {activeFilters.length}
                 </span>
               )}
@@ -261,42 +271,42 @@ export function ExploreRidesPage() {
             <button
               type="button"
               onClick={toggleQuickComfort}
-              className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium ${
+              className={`btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors ${
                 comfortOnly
-                  ? "border-campus bg-sage text-forest dark:text-campus font-semibold"
-                  : "border-border bg-surface text-charcoal hover:bg-elevated"
+                  ? "bg-[#F8C2D6] font-semibold text-[#0B0B0B]"
+                  : "bg-white/[0.04] text-white/80 ring-1 ring-white/[0.08] hover:text-white"
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-campus" aria-hidden="true" />
-              Front Comfort
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("Front Comfort")}
             </button>
 
             <button
               type="button"
               onClick={toggleUnder200}
-              className={`btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-medium ${
+              className={`btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 font-mono text-xs font-medium transition-colors ${
                 maxPrice === "200"
-                  ? "border-campus bg-sage text-forest dark:text-campus font-semibold"
-                  : "border-border bg-surface text-charcoal hover:bg-elevated"
+                  ? "bg-[#F8C2D6] font-semibold text-[#0B0B0B]"
+                  : "bg-white/[0.04] text-white/80 ring-1 ring-white/[0.08] hover:text-white"
               }`}
             >
-              <Filter className="h-3 w-3 text-campus" aria-hidden="true" />
-              &le; 200 DZD
+              <Filter className="h-3 w-3" aria-hidden="true" />
+              {t("≤ 200 DZD")}
             </button>
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs text-muted">
-              <ArrowUpDown className="h-3.5 w-3.5 text-campus" aria-hidden="true" />
+            <label className="inline-flex items-center gap-1.5 text-xs text-white/50">
+              <ArrowUpDown className="h-3.5 w-3.5 text-[#F8C2D6]" aria-hidden="true" />
               <select
-                aria-label="Sort rides"
+                aria-label={t("Sort rides")}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-[36px] rounded-full border border-border bg-surface px-3 text-xs font-medium text-charcoal focus:border-campus focus:outline-none"
+                className="min-h-[36px] rounded-full bg-[#090909] px-3 text-xs font-medium text-white ring-1 ring-white/10 focus:outline-none focus:ring-[#F8C2D6]/60"
               >
-                <option value="earliest">Earliest departure</option>
-                <option value="price_asc">Lowest fare (DZD)</option>
-                <option value="seats_desc">Most seats available</option>
+                <option value="earliest">{t("Earliest departure")}</option>
+                <option value="price_asc">{t("Lowest fare (DZD)")}</option>
+                <option value="seats_desc">{t("Most seats available")}</option>
               </select>
             </label>
 
@@ -304,13 +314,13 @@ export function ExploreRidesPage() {
               type="button"
               onClick={() => fetchRides({ silent: true })}
               disabled={refreshing || loading}
-              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-medium text-charcoal hover:bg-elevated disabled:opacity-60"
+              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-white/[0.04] px-3 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.08] disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
                 aria-hidden="true"
               />
-              <span className="hidden sm:inline">{refreshing ? "Refreshing…" : "Refresh"}</span>
+              <span className="hidden sm:inline">{refreshing ? "Refreshing…" : t("Refresh")}</span>
             </button>
           </div>
         </div>
@@ -318,27 +328,27 @@ export function ExploreRidesPage() {
         {/* Collapsible Corridor Filter Drawer */}
         {filtersOpen && (
           <div className="mt-4">
-            <WindowFrame title="Corridor Filters" subtitle="Refine route & schedule">
+            <WindowFrame title={t("Corridor Filters")} subtitle={t("Refine route & schedule")}>
               <form onSubmit={handleApply} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <LocationAutocomplete
-                    label="Departure"
+                    label={t("Departure")}
                     value={departure}
                     onChange={setDeparture}
-                    placeholder="Municipality or town"
+                    placeholder={t("Municipality or town")}
                   />
                   <LocationAutocomplete
-                    label="Destination campus"
+                    label={t("Destination campus")}
                     value={destination}
                     onChange={setDestination}
-                    placeholder="University or campus"
+                    placeholder={t("University or campus")}
                   />
                   <div>
                     <label
                       htmlFor="filter-date"
                       className="block text-sm font-medium text-charcoal"
                     >
-                      Travel date
+                      {t("Travel date")}
                     </label>
                     <input
                       id="filter-date"
@@ -353,7 +363,7 @@ export function ExploreRidesPage() {
                       htmlFor="filter-seats"
                       className="block text-sm font-medium text-charcoal"
                     >
-                      Minimum seats
+                      {t("Minimum seats")}
                     </label>
                     <select
                       id="filter-seats"
@@ -363,7 +373,8 @@ export function ExploreRidesPage() {
                     >
                       {[1, 2, 3, 4].map((n) => (
                         <option key={n} value={n}>
-                          {n} seat{n > 1 ? "s" : ""}
+                          {n} {t("seat")}
+                          {n > 1 ? "s" : ""}
                         </option>
                       ))}
                     </select>
@@ -376,7 +387,7 @@ export function ExploreRidesPage() {
                       htmlFor="filter-time-from"
                       className="block text-sm font-medium text-charcoal"
                     >
-                      Earliest departure
+                      {t("Earliest departure")}
                     </label>
                     <input
                       id="filter-time-from"
@@ -391,7 +402,7 @@ export function ExploreRidesPage() {
                       htmlFor="filter-time-to"
                       className="block text-sm font-medium text-charcoal"
                     >
-                      Latest departure
+                      {t("Latest departure")}
                     </label>
                     <input
                       id="filter-time-to"
@@ -406,7 +417,7 @@ export function ExploreRidesPage() {
                       htmlFor="filter-max-price"
                       className="block text-sm font-medium text-charcoal"
                     >
-                      Max base fare (DZD)
+                      {t("Max base fare (DZD)")}
                     </label>
                     <input
                       id="filter-max-price"
@@ -415,38 +426,38 @@ export function ExploreRidesPage() {
                       step="10"
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
-                      placeholder="e.g. 250"
+                      placeholder={t("e.g. 250")}
                       className={inputCls}
                     />
                   </div>
                   <div className="flex items-end">
-                    <label className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-control border border-border bg-elevated/70 px-3.5 py-2 text-sm font-medium text-charcoal">
+                    <label className="window-row flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-sm font-medium text-white">
                       <input
                         type="checkbox"
                         checked={comfortOnly}
                         onChange={(e) => setComfortOnly(e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-forest focus:ring-campus"
+                        className="h-4 w-4 rounded border-white/20 accent-[#F8C2D6]"
                       />
-                      Front Seat Comfort offered
+                      {t("Front Seat Comfort offered")}
                     </label>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-border pt-3">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.06] pt-4">
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="btn-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
+                    className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-white/[0.05] px-4 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.09]"
                   >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Reset
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("Reset")}
                   </button>
                   <button
                     type="submit"
-                    className="btn-press inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+                    className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#F8C2D6] px-5 text-xs font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
                   >
-                    <Search className="h-4 w-4" aria-hidden="true" />
-                    Apply filters
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("Apply filters")}
                   </button>
                 </div>
               </form>
@@ -458,15 +469,17 @@ export function ExploreRidesPage() {
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <p className="font-mono text-sm font-medium text-charcoal">
             {loading
-              ? "Searching rides…"
-              : `${meta.total} ride${meta.total === 1 ? "" : "s"} found`}
+              ? t("Searching rides…")
+              : t(meta.total === 1 ? "{count} ride found" : "{count} rides found", {
+                  count: meta.total,
+                })}
           </p>
           {activeFilters.map((f) => (
             <button
               key={f.key}
               type="button"
               onClick={() => clearSingleFilter(f.key)}
-              className="inline-flex items-center gap-1 rounded-full border border-campus/30 bg-sage px-2.5 py-1 text-xs font-medium text-forest hover:bg-sage-strong dark:text-campus"
+              className="inline-flex items-center gap-1 rounded-full border border-campus/30 bg-sage px-2.5 py-1 text-xs font-medium text-campus hover:bg-sage-strong"
             >
               <span>{f.label}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -478,7 +491,7 @@ export function ExploreRidesPage() {
               onClick={handleReset}
               className="text-xs font-semibold text-campus hover:underline"
             >
-              Clear all
+              {t("Clear all")}
             </button>
           )}
         </div>
@@ -499,45 +512,46 @@ export function ExploreRidesPage() {
               <div className="flex items-start gap-3">
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-charcoal">Could not load rides</p>
+                  <p className="font-semibold text-charcoal">{t("Could not load rides")}</p>
                   <p className="mt-0.5 text-sm text-muted">{error}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => fetchRides()}
-                className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-forest px-4 text-sm font-semibold text-white"
+                className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-forest px-4 text-sm font-semibold text-onforest"
               >
-                Try again
+                {t("Try again")}
               </button>
             </div>
           ) : sortedRides.length === 0 ? (
-            <WindowFrame title="No Matches" bodyClassName="p-8 text-center">
+            <div className="window-dashed p-8 text-center">
               <h2 className="font-heading text-lg font-bold text-charcoal">
-                No rides match your current filters
+                {t("No rides match your current filters")}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-                Try clearing the travel date, expanding the time window, raising the maximum DZD
-                fare, or searching a broader municipality name.
+                {t(
+                  "Try clearing the travel date, expanding the time window, raising the maximum DZD fare, or searching a broader municipality name."
+                )}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 {activeFilters.length > 0 && (
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-white"
+                    className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-forest px-5 text-sm font-semibold text-onforest hover:bg-forest-hover"
                   >
-                    Reset all filters
+                    {t("Reset all filters")}
                   </button>
                 )}
                 <Link
                   to="/publish"
                   className="btn-press inline-flex min-h-[44px] items-center rounded-full border border-border bg-surface px-5 text-sm font-semibold text-charcoal hover:bg-elevated"
                 >
-                  Publish a ride on this route
+                  {t("Publish a ride on this route")}
                 </Link>
               </div>
-            </WindowFrame>
+            </div>
           ) : (
             sortedRides.map((ride) => <RideCard key={ride.id} ride={ride} />)
           )}
@@ -546,11 +560,11 @@ export function ExploreRidesPage() {
         {/* Pagination */}
         {meta.pages > 1 && (
           <nav
-            aria-label="Pagination"
+            aria-label={t("Pagination")}
             className="mt-6 flex items-center justify-between border-t border-border pt-4"
           >
             <p className="font-mono text-sm text-muted">
-              Page {meta.page} of {meta.pages}
+              {t("Page")} {meta.page} {t("of")} {meta.pages}
             </p>
             <div className="flex gap-2">
               <button
@@ -563,7 +577,7 @@ export function ExploreRidesPage() {
                 }}
                 className="btn-press min-h-[40px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Previous
+                {t("Previous")}
               </button>
               <button
                 type="button"
@@ -575,7 +589,7 @@ export function ExploreRidesPage() {
                 }}
                 className="btn-press min-h-[40px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Next
+                {t("Next")}
               </button>
             </div>
           </nav>

@@ -5,7 +5,7 @@ export default function WindowFrame({
   rightSlot,
   children,
   variant = "solid",
-  shape = "asymmetric",
+  shape = "card",
   clipContent = false,
   className = "",
   bodyClassName = "p-5 sm:p-6",
@@ -13,15 +13,13 @@ export default function WindowFrame({
   interactive = false,
 }) {
   let shellCls = "window-shell";
-  let headerRadiusCls = "rounded-tl-[25px] rounded-tr-[5px]";
   if (variant === "glass") {
     shellCls = shape === "capsule" ? "window-capsule" : "window-glass";
-    headerRadiusCls =
-      shape === "capsule" ? "rounded-t-[21px]" : "rounded-tl-[27px] rounded-tr-[7px]";
   } else if (shape === "capsule") {
-    shellCls = "rounded-[22px] border border-border bg-surface shadow-window";
-    headerRadiusCls = "rounded-t-[21px]";
+    shellCls = "window-capsule";
   }
+
+  const hasHeader = Boolean(title || badge || rightSlot);
 
   return (
     <section
@@ -29,30 +27,31 @@ export default function WindowFrame({
         interactive ? "card-interactive" : ""
       } ${className}`}
     >
-      {(title || badge || rightSlot) && (
-        <header
-          className={`window-titlebar flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 ${headerRadiusCls} ${headerClassName}`}
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-block h-2 w-2 rotate-45 bg-campus" aria-hidden="true" />
-            {title && (
-              <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
-                {title}
-              </span>
-            )}
-            {subtitle && (
-              <span className="hidden truncate text-xs text-muted/75 sm:inline">
-                &mdash; {subtitle}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {badge}
-            {rightSlot}
-          </div>
-        </header>
-      )}
-      <div className={bodyClassName}>{children}</div>
+      <div className={bodyClassName}>
+        {hasHeader && (
+          <header
+            className={`mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3.5 ${headerClassName}`}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              {title && (
+                <span className="truncate font-heading text-sm font-semibold tracking-tight text-white">
+                  {title}
+                </span>
+              )}
+              {subtitle && (
+                <span className="hidden truncate text-xs text-muted sm:inline">
+                  &middot; {subtitle}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {badge}
+              {rightSlot}
+            </div>
+          </header>
+        )}
+        {children}
+      </div>
     </section>
   );
 }

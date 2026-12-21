@@ -1,9 +1,14 @@
 import { useEffect, useId, useState } from "react";
 import { MapPin, Search } from "lucide-react";
 import { api } from "../lib/api";
+import { useI18n } from "../i18n/I18nContext";
 
 export function LocationAutocomplete({
   label,
+  ariaLabel,
+  hideLabel = false,
+  inputClassName = "",
+  dropdownDirection = "down",
   value,
   onChange,
   onSelectLocation,
@@ -13,6 +18,7 @@ export function LocationAutocomplete({
   required = false,
   selectedCoords = null,
 }) {
+  const { t } = useI18n();
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState([]);
@@ -50,22 +56,29 @@ export function LocationAutocomplete({
 
   return (
     <div className="relative min-w-0">
-      <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={inputId} className="block text-sm font-medium text-charcoal">
-          {label} {required && <span className="text-danger">*</span>}
+      {hideLabel ? (
+        <label htmlFor={inputId} className="sr-only">
+          {ariaLabel || label || placeholder}
         </label>
-        {selectedCoords ? (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-campus">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            Coordinates linked
-          </span>
-        ) : null}
-      </div>
+      ) : (
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor={inputId} className="block text-sm font-medium text-charcoal">
+            {label} {required && <span className="text-danger">*</span>}
+          </label>
+          {selectedCoords ? (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-campus">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("Coordinates linked")}
+            </span>
+          ) : null}
+        </div>
+      )}
 
-      <div className="mt-1.5 flex gap-2">
+      <div className={`${hideLabel ? "" : "mt-1.5 "}flex gap-2`}>
         <input
           id={inputId}
           type="text"
+          aria-label={ariaLabel || label || placeholder}
           value={value}
           onChange={(e) => {
             onChange(e.target.value);
@@ -84,20 +97,22 @@ export function LocationAutocomplete({
           }}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
-          className={`min-h-[44px] min-w-0 flex-1 rounded-control border bg-surface px-3.5 py-2 text-sm text-charcoal placeholder:text-muted/70 focus:outline-none ${
-            error ? "border-danger" : "border-border focus:border-campus"
-          }`}
+          className={`min-h-[44px] min-w-0 flex-1 rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 placeholder:text-white/35 focus:outline-none ${
+            error ? "ring-red-400/60" : "ring-white/[0.10] focus:ring-[#F8C2D6]/60"
+          } ${inputClassName}`}
         />
         {onSelectLocation && (
           <button
             type="button"
             onClick={handleRemoteLookup}
             disabled={searchingRemote || !value || value.trim().length < 3}
-            title="Search coordinates via OpenStreetMap"
-            className="btn-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-control border border-border bg-elevated/70 px-3 text-xs font-medium text-charcoal hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-50"
+            title={t("Search coordinates via OpenStreetMap")}
+            className="btn-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 text-xs font-medium text-white ring-1 ring-white/10 hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">{searchingRemote ? "Finding…" : "Find coords"}</span>
+            <span className="hidden sm:inline">
+              {searchingRemote ? "Finding…" : t("Find coords")}
+            </span>
           </button>
         )}
       </div>
@@ -105,8 +120,10 @@ export function LocationAutocomplete({
       {open && options.length > 0 && (
         <ul
           role="listbox"
-          aria-label={`${label} suggestions`}
-          className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-panel border border-border bg-surface py-1 shadow-windowLg"
+          aria-label={t("{field} suggestions", { field: ariaLabel || label || t("Location") })}
+          className={`absolute left-0 right-0 z-30 max-h-56 overflow-y-auto rounded-2xl bg-[#0E0E0E] py-1.5 shadow-windowLg ring-1 ring-white/10 ${
+            dropdownDirection === "up" ? "bottom-full mb-1.5" : "mt-1.5"
+          }`}
         >
           {options.map((opt, idx) => (
             <li key={`${opt.name}-${opt.lat}-${idx}`}>
@@ -125,9 +142,9 @@ export function LocationAutocomplete({
                 <span className="font-medium text-charcoal">{opt.display_name}</span>
                 <span className="shrink-0 font-mono text-[11px] text-muted">
                   {opt.source === "preset_campus"
-                    ? "Campus"
+                    ? t("Campus")
                     : opt.source === "preset_municipality"
-                      ? "Town"
+                      ? t("Town")
                       : "OSM"}
                 </span>
               </button>

@@ -3,18 +3,22 @@ import { Link } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
+  BookmarkCheck,
   Calendar,
+  CheckCircle2,
   Clock,
-  Compass,
   ShieldCheck,
   Slash,
+  Users,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { api } from "../lib/api";
 import { formatDzd, formatRideDateTime } from "../lib/format";
 import { ModalDialog } from "../components/ModalDialog";
 import { BookingStatusBadge } from "../components/StatusBadge";
 import WindowFrame from "../components/WindowFrame";
+import { useI18n } from "../i18n/I18nContext";
 
 const STATUS_EXPLANATION = {
   PENDING: "Waiting for the driver to review and reserve your seat(s).",
@@ -24,6 +28,8 @@ const STATUS_EXPLANATION = {
 };
 
 export function MyBookingsPage() {
+  const { t } = useI18n();
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,59 +44,106 @@ export function MyBookingsPage() {
       const data = await api.myBookings();
       setBookings(data || []);
     } catch (err) {
-      setError(err.message || "Could not load your bookings.");
+      setError(err.message || t("Could not load your bookings."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
+    if (user && !user.can_ride) {
+      setLoading(false);
+      return;
+    }
     loadBookings();
-  }, [loadBookings]);
+  }, [loadBookings, user]);
 
   const handleConfirmCancel = async () => {
     if (!cancelTarget) return;
     setCancelling(true);
     try {
       await api.cancelBooking(cancelTarget.id);
-      showToast("Booking cancelled.");
+      showToast(t("Booking cancelled."));
       setCancelTarget(null);
       await loadBookings();
     } catch (err) {
-      showToast(err.message || "Could not cancel booking.", "error");
+      showToast(err.message || t("Could not cancel booking."), "error");
     } finally {
       setCancelling(false);
     }
   };
 
-  return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-charcoal">
-            My bookings
+  const pendingCount = bookings.filter((b) => b.status === "PENDING").length;
+  const acceptedBookings = bookings.filter((b) => b.status === "ACCEPTED");
+  const confirmedSeats = acceptedBookings.reduce((acc, b) => acc + Number(b.seat_count || 0), 0);
+
+  if (user && !user.can_ride) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+        <WindowFrame title={t("Passenger role required")}>
+          <h1 className="font-wide text-2xl font-semibold text-white">
+            {t("Your account is currently registered as a Driver")}
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            Track request confirmations, saved DZD fare snapshots, and cancellation eligibility.
+          <p className="mt-2 text-sm text-white/45">
+            {t(
+              "Drivers cannot book seats as passengers at the same time. Manage your published trips on the Driver Dashboard, or switch your active role inside Profile."
+            )}
           </p>
-        </div>
-        <Link
-          to="/explore"
-          className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-control bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-hover"
-        >
-          <Compass className="h-4 w-4" aria-hidden="true" />
-          Explore rides
-        </Link>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              to="/my-rides"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#F8C2D6] px-5 text-sm font-semibold text-[#0B0B0B] hover:bg-[#FCE0EB]"
+            >
+              {t("Go to Driver Dashboard")}
+            </Link>
+            <Link
+              to="/profile"
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-white/[0.06] px-5 text-sm font-medium text-white ring-1 ring-white/15 hover:bg-white/[0.1]"
+            >
+              {t("Switch role in Profile")}
+            </Link>
+          </div>
+        </WindowFrame>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+      <div>
+        <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+          {t("My bookings")}
+        </h1>
+        <p className="mt-1 text-sm text-white/45">
+          {t("Track seat confirmations, saved DZD fare snapshots, and cancellation deadlines.")}
+        </p>
+      </div>
+
+      {/* 4 KPI Stat Cards (Exact DiarCare Proportions & Wide Digits) */}
+      <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { label: t("Total requests"), value: bookings.length, Icon: BookmarkCheck },
+          { label: t("Pending review"), value: pendingCount, Icon: Clock },
+          { label: t("Confirmed trips"), value: acceptedBookings.length, Icon: CheckCircle2 },
+          { label: t("Confirmed seats"), value: confirmedSeats, Icon: Users },
+        ].map(({ label, value, Icon }) => (
+          <div key={label} className="window-shell p-5">
+            <span className="window-icon-badge inline-flex h-9 w-9 items-center justify-center text-white/60">
+              <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
+            </span>
+            <p className="font-wide mt-7 text-[28px] font-semibold leading-none text-white">
+              {loading ? "–" : value}
+            </p>
+            <p className="mt-2 text-xs text-white/45">{label}</p>
+          </div>
+        ))}
       </div>
 
       <div className="mt-6 space-y-4">
         {loading ? (
           <div className="space-y-3" aria-busy="true">
             {[1, 2].map((n) => (
-              <div
-                key={n}
-                className="h-36 animate-pulse rounded-window border border-border bg-surface"
-              />
+              <div key={n} className="window-shell h-36 animate-pulse" />
             ))}
           </div>
         ) : error ? (
@@ -100,24 +153,29 @@ export function MyBookingsPage() {
           >
             <AlertCircle className="mt-0.5 h-5 w-5 text-danger" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-charcoal">Could not load bookings</p>
+              <p className="font-semibold text-charcoal">{t("Could not load bookings")}</p>
               <p className="mt-0.5 text-muted">{error}</p>
             </div>
           </div>
         ) : bookings.length === 0 ? (
-          <WindowFrame title="No Bookings" bodyClassName="p-8 text-center">
-            <h2 className="font-heading text-lg font-bold text-charcoal">
-              You have not requested any rides yet
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Browse available rides from nearby towns to your university campus.
-            </p>
-            <Link
-              to="/explore"
-              className="btn-press mt-4 inline-flex min-h-[44px] items-center rounded-control bg-forest px-5 text-sm font-semibold text-white"
-            >
-              Find a ride
-            </Link>
+          <WindowFrame bodyClassName="p-5 sm:p-6">
+            <div className="window-dashed flex flex-col items-center justify-center px-6 py-10 text-center">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-elevated text-muted">
+                <BookmarkCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 font-heading text-base font-bold text-charcoal">
+                {t("No seat requests yet")}
+              </h2>
+              <p className="mt-1 max-w-sm text-xs text-muted">
+                {t("Browse available student carpools from nearby towns to your campus.")}
+              </p>
+              <Link
+                to="/explore"
+                className="btn-press mt-4 inline-flex min-h-[40px] items-center rounded-full bg-forest px-5 text-xs font-semibold text-onforest"
+              >
+                {t("Find a ride")}
+              </Link>
+            </div>
           </WindowFrame>
         ) : (
           bookings.map((b) => {
@@ -140,7 +198,7 @@ export function MyBookingsPage() {
                     )}
 
                     {b.ride && (
-                      <h2 className="flex flex-wrap items-center gap-2 font-heading text-lg font-extrabold text-charcoal">
+                      <h2 className="flex flex-wrap items-center gap-2 font-heading text-lg font-bold text-charcoal">
                         <Link to={`/rides/${b.ride.id}`} className="hover:text-campus">
                           {b.ride.departure_location}
                         </Link>
@@ -151,20 +209,22 @@ export function MyBookingsPage() {
                       </h2>
                     )}
 
-                    <p className="text-xs text-muted">{STATUS_EXPLANATION[b.status]}</p>
+                    <p className="text-xs text-muted">{t(STATUS_EXPLANATION[b.status])}</p>
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
                       <span>
-                        Driver:{" "}
+                        {t("Driver:")}{" "}
                         <strong className="text-charcoal">{b.ride?.driver?.display_name}</strong>
                       </span>
                       <span>
-                        Seats: <strong className="font-mono text-charcoal">{b.seat_count}</strong>
+                        {t("Seats:")}{" "}
+                        <strong className="font-mono text-charcoal">{b.seat_count}</strong>
                       </span>
                       {b.front_seat_comfort && (
                         <span className="inline-flex items-center gap-1 font-medium text-campus">
                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                          Front Seat Comfort (+{formatDzd(b.comfort_surcharge_snapshot_dzd)})
+                          {t("Front Seat Comfort (+")}
+                          {formatDzd(b.comfort_surcharge_snapshot_dzd)})
                         </span>
                       )}
                     </div>
@@ -172,15 +232,17 @@ export function MyBookingsPage() {
 
                   <div className="flex flex-col items-start gap-3 border-t border-border pt-3 md:items-end md:border-t-0 md:pt-0">
                     <div className="md:text-right">
-                      <p className="font-mono text-xl font-bold text-forest dark:text-campus">
+                      <p className="font-mono text-xl font-bold text-campus">
                         {formatDzd(b.total_fare_snapshot_dzd)}
                       </p>
                       <p className="text-xs text-muted">
-                        Saved fare ({formatDzd(b.base_fare_snapshot_dzd)} base
-                        {Number(b.comfort_surcharge_snapshot_dzd) > 0
-                          ? ` + ${formatDzd(b.comfort_surcharge_snapshot_dzd)} comfort`
-                          : ""}
-                        )
+                        {t("Saved fare ({base} base{comfort})", {
+                          base: formatDzd(b.base_fare_snapshot_dzd),
+                          comfort:
+                            Number(b.comfort_surcharge_snapshot_dzd) > 0
+                              ? ` + ${formatDzd(b.comfort_surcharge_snapshot_dzd)} ${t("comfort")}`
+                              : "",
+                        })}
                       </p>
                     </div>
 
@@ -188,19 +250,19 @@ export function MyBookingsPage() {
                       {b.ride && (
                         <Link
                           to={`/rides/${b.ride.id}`}
-                          className="btn-press inline-flex min-h-[40px] items-center rounded-control border border-border bg-surface px-3.5 text-xs font-semibold text-charcoal hover:bg-elevated"
+                          className="btn-press inline-flex min-h-[38px] items-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-charcoal hover:bg-elevated"
                         >
-                          View ride
+                          {t("View ride")}
                         </Link>
                       )}
                       {b.can_cancel ? (
                         <button
                           type="button"
                           onClick={() => setCancelTarget(b)}
-                          className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-control border border-danger/35 bg-surface px-3.5 text-xs font-semibold text-danger hover:bg-danger-soft"
+                          className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-danger/35 bg-surface px-4 text-xs font-semibold text-danger hover:bg-danger-soft"
                         >
                           <Slash className="h-3.5 w-3.5" aria-hidden="true" />
-                          Cancel booking
+                          {t("Cancel booking")}
                         </button>
                       ) : (
                         b.cancellation_policy_note &&
@@ -222,11 +284,11 @@ export function MyBookingsPage() {
       <ModalDialog
         open={Boolean(cancelTarget)}
         onClose={() => !cancelling && setCancelTarget(null)}
-        title="Cancel booking?"
+        title={t("Cancel booking?")}
         description={
           cancelTarget?.status === "ACCEPTED"
-            ? "Your confirmed seat(s) will be released immediately for other students."
-            : "This pending request will be withdrawn."
+            ? t("Your confirmed seat(s) will be released immediately for other students.")
+            : t("This pending request will be withdrawn.")
         }
         closeOnBackdrop={!cancelling}
       >
@@ -237,7 +299,8 @@ export function MyBookingsPage() {
                 {cancelTarget.ride.departure_location} → {cancelTarget.ride.destination_campus}
               </p>
               <p className="mt-0.5 font-mono text-xs text-muted">
-                {cancelTarget.seat_count} seat{cancelTarget.seat_count > 1 ? "s" : ""} &middot;{" "}
+                {cancelTarget.seat_count} {t("seat")}
+                {cancelTarget.seat_count > 1 ? "s" : ""} &middot;{" "}
                 {formatDzd(cancelTarget.total_fare_snapshot_dzd)}
               </p>
             </div>
@@ -248,17 +311,17 @@ export function MyBookingsPage() {
               type="button"
               disabled={cancelling}
               onClick={() => setCancelTarget(null)}
-              className="btn-press min-h-[44px] rounded-control border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
+              className="btn-press min-h-[44px] rounded-full border border-border bg-surface px-4 text-sm font-medium text-charcoal hover:bg-elevated"
             >
-              Keep booking
+              {t("Keep booking")}
             </button>
             <button
               type="button"
               disabled={cancelling}
               onClick={handleConfirmCancel}
-              className="btn-press min-h-[44px] rounded-control bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              className="btn-press min-h-[44px] rounded-full bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
-              {cancelling ? "Cancelling…" : "Confirm cancellation"}
+              {cancelling ? "Cancelling…" : t("Confirm cancellation")}
             </button>
           </div>
         </div>
