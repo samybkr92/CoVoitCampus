@@ -135,7 +135,13 @@ describe("PublishRidePage route estimation cancellation", () => {
         distance_km: 42.5,
         duration_min: 50,
         suggested_fare_dzd: 350,
-        geometry_geojson: { type: "LineString", coordinates: [[3.28, 36.73], [2.87, 36.5]] },
+        geometry_geojson: {
+          type: "LineString",
+          coordinates: [
+            [3.28, 36.73],
+            [2.87, 36.5],
+          ],
+        },
         disclaimer: "Illustrative estimate",
       });
     });
@@ -151,7 +157,13 @@ describe("PublishRidePage route estimation cancellation", () => {
         distance_km: 12.3,
         duration_min: 15,
         suggested_fare_dzd: 120,
-        geometry_geojson: { type: "LineString", coordinates: [[3.28, 36.73], [3.18, 36.71]] },
+        geometry_geojson: {
+          type: "LineString",
+          coordinates: [
+            [3.28, 36.73],
+            [3.18, 36.71],
+          ],
+        },
         disclaimer: "Stale estimate",
       });
     });
@@ -193,7 +205,13 @@ describe("PublishRidePage route estimation cancellation", () => {
         distance_km: 12.3,
         duration_min: 15,
         suggested_fare_dzd: 120,
-        geometry_geojson: { type: "LineString", coordinates: [[3.28, 36.73], [3.18, 36.71]] },
+        geometry_geojson: {
+          type: "LineString",
+          coordinates: [
+            [3.28, 36.73],
+            [3.18, 36.71],
+          ],
+        },
         disclaimer: "Stale estimate",
       });
     });

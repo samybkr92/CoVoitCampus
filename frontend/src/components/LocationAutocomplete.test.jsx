@@ -345,9 +345,7 @@ describe("LocationAutocomplete", () => {
     });
 
     expect(screen.queryByText("Stale OSM, Alger, Algérie")).not.toBeInTheDocument();
-    expect(
-      screen.getByText("Université de Blida 1 — Soumaa (Soumaa, Blida)")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Université de Blida 1 — Soumaa (Soumaa, Blida)")).toBeInTheDocument();
   });
 
   it("aborts in-flight remote lookup on unmount without errors", async () => {
