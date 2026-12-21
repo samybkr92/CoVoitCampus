@@ -150,7 +150,7 @@ def get_cached_route_geometry(
         return None
     cache_key = _route_cache_key(dep_lat, dep_lon, dst_lat, dst_lon)
     cached = db.scalar(select(RouteCache).where(RouteCache.cache_key == cache_key))
-    if cached is None:
+    if cached is None or cached.is_expired(datetime.now(UTC)):
         return None
     return cached.geometry_geojson
 
