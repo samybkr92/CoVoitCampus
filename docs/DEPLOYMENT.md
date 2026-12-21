@@ -1,4 +1,17 @@
-# Deployment Guide (100% Free Hosting Stack — Vercel + Neon)
+# Deployment Guide (100% Free Hosting Stack)
+
+Two supported layouts, both free and without a credit card:
+
+| Layout | Frontend | Backend API | Database |
+| --- | --- | --- | --- |
+| **A. Single Vercel project** (current `vercel.json`) | Vercel | Vercel Services (FastAPI) | Neon |
+| **B. Course-spec stack** (`render.yaml`) | Vercel / Cloudflare Pages / Firebase Hosting | **Render** Web Service | Neon or Supabase |
+
+You can also run everything locally with `docker compose up --build` (see section 4).
+
+Layout A is described below, layout B in section 3.
+
+---
 
 This guide explains how **CoVoitCampus** deploys on free tiers without a credit card:
 - **Database**: Neon Serverless PostgreSQL (`neon.tech`)
@@ -52,7 +65,46 @@ Verify:
 
 ---
 
-## 3. Cold-Start Handling
+## 3. Layout B — Backend on Render, Frontend on Vercel / Cloudflare / Firebase
+
+1. **Database**: create a free Neon (or Supabase) project and keep the pooled connection string.
+2. **Backend on Render**: *New + → Blueprint* and select this repository. Render reads `render.yaml`
+   (Docker runtime, `rootDir: backend`, health check `GET /health`) and creates `covoitcampus-api`.
+   In the Render dashboard set:
+
+   | Variable | Value |
+   | --- | --- |
+   | `ENVIRONMENT` | `production` (already in the blueprint) |
+   | `JWT_SECRET_KEY` | generated automatically by the blueprint |
+   | `DATABASE_URL` | Neon/Supabase pooled URL (`postgresql://...?sslmode=require`) |
+   | `CORS_ORIGINS` | your frontend origin, e.g. `https://covoitcampus.vercel.app` (no wildcard) |
+
+   The container applies `alembic upgrade head` at every start. Load the demo data once from your machine:
+   `DATABASE_URL="<same url>" python backend/seed.py`.
+3. **Frontend**: deploy `frontend/` to Vercel, Cloudflare Pages or Firebase Hosting with build command
+   `npm run build`, output `dist`, and the variable `VITE_API_BASE_URL=https://covoitcampus-api.onrender.com`
+   (use your service URL). Add a rewrite of every path to `/index.html` (SPA routing).
+4. **Verify**: `https://<service>.onrender.com/health` returns `{"status":"ok"}` and
+   `https://<service>.onrender.com/docs` serves the Swagger UI.
+
+> Render's free web service sleeps after ~15 minutes without traffic (about 30 s to wake up). The frontend
+> pings `GET /health` on load and shows a waiting banner, so users are never left with a blank screen.
+
+---
+
+## 4. Local Full Stack with Docker Compose
+
+```bash
+docker compose up --build                       # http://localhost:8080  (API docs at /api/docs)
+docker compose --profile seed run --rm seed     # demo users and rides
+```
+
+`docker-compose.yml` starts PostgreSQL 17, the FastAPI container (non-root, migrations on start) and the
+nginx container serving the Vite build, which proxies `/api` to the backend.
+
+---
+
+## 5. Cold-Start Handling
 
 Free-tier serverless functions and Neon scale-to-zero computes can take a few seconds on the first request after inactivity:
 - CoVoitCampus exposes `GET /health` (`/api/health` on Vercel) and automatically pings it on load.

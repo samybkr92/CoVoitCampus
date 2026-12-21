@@ -1,6 +1,7 @@
 """
 Development / academic demonstration seed script for CoVoitCampus.
-Creates fictional student users, inter-municipality rides, and sample bookings.
+Creates fictional student users (strictly single active role: Driver OR Passenger),
+inter-municipality rides, and sample bookings.
 Run after applying Alembic migrations:
     cd backend && .venv/bin/python seed.py
 """
@@ -21,20 +22,20 @@ DEMO_USERS = [
         "email": "yanis.driver@demo.covoitcampus.dz",
         "password": "DemoUser123!",
         "can_drive": True,
-        "can_ride": True,
+        "can_ride": False,
         "university": "USTHB — Bab Ezzouar",
         "usual_departure_municipality": "Rouiba",
-        "bio": "Master 2 Computer Science student commuting daily from Rouiba to USTHB.",
+        "bio": "Master 2 Computer Science student driving fellow students from Rouiba to USTHB.",
     },
     {
         "display_name": "Meriem Khelifi (Demo)",
         "email": "meriem.driver@demo.covoitcampus.dz",
         "password": "DemoUser123!",
         "can_drive": True,
-        "can_ride": True,
+        "can_ride": False,
         "university": "Université de Béjaïa — Campus Amizour",
         "usual_departure_municipality": "El Kseur",
-        "bio": "Architecture student driving between El Kseur and Amizour campus.",
+        "bio": "Architecture student driving daily along northern campus corridors.",
     },
     {
         "display_name": "Sofiane Haddad (Demo)",
@@ -44,17 +45,17 @@ DEMO_USERS = [
         "can_ride": True,
         "university": "USTHB — Bab Ezzouar",
         "usual_departure_municipality": "Réghaïa",
-        "bio": "L3 Electronics student looking for morning campus carpools.",
+        "bio": "L3 Electronics student booking morning campus carpools.",
     },
     {
         "display_name": "Lina Mansouri (Demo)",
-        "email": "lina.both@demo.covoitcampus.dz",
+        "email": "lina.passenger@demo.covoitcampus.dz",
         "password": "DemoUser123!",
-        "can_drive": True,
+        "can_drive": False,
         "can_ride": True,
         "university": "Université de Blida 1 — Soumaa",
         "usual_departure_municipality": "Boufarik",
-        "bio": "Biomedical engineering student sharing rides around Blida and Algiers.",
+        "bio": "Biomedical engineering student commuting between Blida and Algiers.",
     },
 ]
 
@@ -81,6 +82,9 @@ def run_seed() -> None:
                 db.flush()
                 users_by_email[item["email"]] = user
             else:
+                existing.can_drive = item["can_drive"]
+                existing.can_ride = item["can_ride"]
+                db.add(existing)
                 users_by_email[item["email"]] = existing
 
         existing_rides_count = len(db.scalars(select(Ride)).all())
@@ -93,7 +97,7 @@ def run_seed() -> None:
         yanis = users_by_email["yanis.driver@demo.covoitcampus.dz"]
         meriem = users_by_email["meriem.driver@demo.covoitcampus.dz"]
         sofiane = users_by_email["sofiane.passenger@demo.covoitcampus.dz"]
-        lina = users_by_email["lina.both@demo.covoitcampus.dz"]
+        lina = users_by_email["lina.passenger@demo.covoitcampus.dz"]
 
         rides_spec = [
             Ride(
@@ -154,14 +158,14 @@ def run_seed() -> None:
                 status=RideStatus.PUBLISHED,
             ),
             Ride(
-                driver_id=lina.id,
+                driver_id=meriem.id,
                 departure_location="Boufarik",
                 departure_lat=36.5741,
                 departure_lon=2.9121,
                 destination_campus="Université de Blida 1 — Soumaa",
                 destination_lat=36.5045,
                 destination_lon=2.8781,
-                departure_at=now + timedelta(days=1, hours=11),
+                departure_at=now + timedelta(days=1, hours=12),
                 distance_km=Decimal("14.20"),
                 estimated_duration_min=22,
                 initial_capacity=2,
@@ -173,7 +177,7 @@ def run_seed() -> None:
                 status=RideStatus.PUBLISHED,
             ),
             Ride(
-                driver_id=lina.id,
+                driver_id=yanis.id,
                 departure_location="Tipaza",
                 departure_lat=36.5897,
                 departure_lon=2.4475,
@@ -230,7 +234,7 @@ def run_seed() -> None:
             )
         )
 
-        # Pending booking on Yanis's first ride from Lina for driver accept/reject demo
+        # Pending booking on Yanis's first ride from Lina (Passenger) for driver accept/reject demo
         fare_pend2 = calculate_booking_fare(rides_spec[0].base_fare_dzd, 1, False)
         db.add(
             Booking(

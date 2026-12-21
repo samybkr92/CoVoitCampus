@@ -19,7 +19,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    can_drive: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Exclusive active role: Passenger (default) OR Driver (can_drive XOR can_ride)
+    can_drive: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     can_ride: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     university: Mapped[str | None] = mapped_column(String(140), nullable=True)
@@ -47,8 +48,12 @@ class User(Base):
         cascade="all, delete-orphan",
     )
 
+    @property
+    def role(self) -> str:
+        return "DRIVER" if bool(self.can_drive) and not bool(self.can_ride) else "PASSENGER"
+
     def can_publish_rides(self) -> bool:
-        return bool(self.can_drive)
+        return bool(self.can_drive) and not bool(self.can_ride)
 
     def can_request_bookings(self) -> bool:
-        return bool(self.can_ride)
+        return bool(self.can_ride) and not bool(self.can_drive)
