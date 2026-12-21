@@ -149,8 +149,8 @@ export const FR_UI = {
   "Unable to load rides.": "Impossible de charger les trajets.",
   "Live Campus Directory": "Annuaire des campus en direct",
   campus: "campus",
-  "Compare student carpools by municipality, campus hub, departure window, and DZD fare.":
-    "Comparez les covoiturages étudiants par commune, pôle universitaire, créneau de départ et tarif en DZD.",
+  "Compare carpools by municipality, campus hub, departure window, and DZD fare.":
+    "Comparez les covoiturages par commune, pôle universitaire, créneau de départ et tarif en DZD.",
   "Offer a ride": "Proposer un trajet",
   "Hide filters": "Masquer les filtres",
   "Route & time filters": "Filtres d'itinéraire et d'horaire",
@@ -233,7 +233,6 @@ export const FR_UI = {
   "Surcharge applied once regardless of group size":
     "Supplément appliqué une seule fois, quelle que soit la taille du groupe",
   "Locked DZD fare snapshot saved on request": "Tarif DZD figé et enregistré à la demande",
-  "Student driver": "Conducteur étudiant",
   "Turn your empty car seats along the Autoroute Est-Ouest into shared fuel savings.":
     "Transformez vos places vides sur l'Autoroute Est-Ouest en économies de carburant partagées.",
   "4-step guided trip publishing with map pins":
@@ -269,11 +268,10 @@ export const FR_UI = {
   "Campus (e.g. USTHB, Alger)": "Campus (ex. USTHB, Alger)",
   "Find rides": "Trouver des trajets",
   "Publish a campus ride": "Publier un trajet campus",
-  "Create student account": "Créer un compte étudiant",
   PROCESS: "PROCESSUS",
   "HOW IT WORKS.": "COMMENT ÇA MARCHE.",
-  "Four clear steps, followed live from your student workspace.":
-    "Quatre étapes claires, suivies en direct depuis votre espace étudiant.",
+  "Four clear steps, followed live from your campus workspace.":
+    "Quatre étapes claires, suivies en direct depuis votre espace.",
   INFRASTRUCTURE: "INFRASTRUCTURE",
   "EVERYTHING, ON ROUTE.": "TOUT, EN ROUTE.",
   "Engineered concurrency protection and transparent pricing across all corridors.":
@@ -288,8 +286,8 @@ export const FR_UI = {
   "Upcoming campus rides": "Prochains trajets campus",
   "View all rides": "Voir tous les trajets",
   "No upcoming rides posted yet": "Aucun trajet à venir pour l'instant",
-  "Be the first student driver on your corridor today and split fuel costs fairly.":
-    "Soyez le premier conducteur étudiant de votre corridor aujourd'hui et partagez équitablement les frais de carburant.",
+  "Be the first driver on your corridor today and split fuel costs fairly.":
+    "Soyez le premier conducteur de votre corridor aujourd'hui et partagez équitablement les frais de carburant.",
   "Welcome back, {name}.": "Bon retour, {name}.",
   "Sign-in failed. Check your credentials.": "Échec de la connexion. Vérifiez vos identifiants.",
   "Sign in to CoVoitCampus": "Connexion à CoVoitCampus",
@@ -301,8 +299,8 @@ export const FR_UI = {
   "Show password": "Afficher le mot de passe",
   "Signing in…": "Connexion…",
   "Demo accounts (development seed only)": "Comptes de démo (données de développement uniquement)",
-  "Click to fill fictional student credentials from the seeded demo database:":
-    "Cliquez pour remplir des identifiants d'étudiants fictifs issus de la base de démo :",
+  "Click to fill fictional credentials from the seeded demo database:":
+    "Cliquez pour remplir des identifiants fictifs issus de la base de démo :",
   "Yanis (Driver)": "Yanis (Conducteur)",
   "Sofiane (Passenger)": "Sofiane (Passager)",
   "New to CoVoitCampus?": "Nouveau sur CoVoitCampus ?",
@@ -333,8 +331,8 @@ export const FR_UI = {
   "Confirmed seats": "Places confirmées",
   "Could not load bookings": "Impossible de charger les réservations",
   "No seat requests yet": "Aucune demande de place pour l'instant",
-  "Browse available student carpools from nearby towns to your campus.":
-    "Parcourez les covoiturages étudiants disponibles des villes voisines vers votre campus.",
+  "Browse available carpools from nearby towns to your campus.":
+    "Parcourez les covoiturages disponibles des villes voisines vers votre campus.",
   "Driver:": "Conducteur :",
   "Seats:": "Places :",
   "Front Seat Comfort (+": "Confort siège avant (+",
@@ -343,8 +341,8 @@ export const FR_UI = {
   "View ride": "Voir le trajet",
   "Cancel booking": "Annuler la réservation",
   "Cancel booking?": "Annuler la réservation ?",
-  "Your confirmed seat(s) will be released immediately for other students.":
-    "Votre ou vos places confirmées seront immédiatement libérées pour les autres étudiants.",
+  "Your confirmed seat(s) will be released immediately for other passengers.":
+    "Votre ou vos places confirmées seront immédiatement libérées pour les autres passagers.",
   "This pending request will be withdrawn.": "Cette demande en attente sera retirée.",
   "Keep booking": "Garder la réservation",
   "Confirm cancellation": "Confirmer l'annulation",
@@ -358,8 +356,8 @@ export const FR_UI = {
   "Driver role required": "Rôle Conducteur requis",
   "Your account is currently registered as a Passenger":
     "Votre compte est actuellement enregistré comme Passager",
-  "Students cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish and manage trips.":
-    "Un étudiant ne peut pas être Conducteur et Passager en même temps. Passez votre rôle actif en Conducteur depuis votre profil pour publier et gérer des trajets.",
+  "Users cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish and manage trips.":
+    "Un utilisateur ne peut pas être Conducteur et Passager en même temps. Passez votre rôle actif en Conducteur depuis votre profil pour publier et gérer des trajets.",
   "View my bookings": "Voir mes réservations",
   "Here is what awaits your corridor departures and incoming seat requests.":
     "Voici ce qui vous attend : vos départs sur le corridor et les demandes de places entrantes.",
@@ -381,8 +379,8 @@ export const FR_UI = {
   "Cancel ride": "Annuler le trajet",
   "Booking requests": "Demandes de réservation",
   "Loading requests…": "Chargement des demandes…",
-  "No students have requested seats on this ride yet.":
-    "Aucun étudiant n'a encore demandé de place sur ce trajet.",
+  "No passengers have requested seats on this ride yet.":
+    "Aucun passager n'a encore demandé de place sur ce trajet.",
   "Total:": "Total :",
   Decline: "Refuser",
   "Not enough seats remaining": "Plus assez de places disponibles",
@@ -392,8 +390,8 @@ export const FR_UI = {
   "Past (": "Passés (",
   "Cancelled (": "Annulés (",
   "No archived trips": "Aucun trajet archivé",
-  "Completed or cancelled student carpools are stored here automatically.":
-    "Les covoiturages étudiants terminés ou annulés sont archivés ici automatiquement.",
+  "Completed or cancelled carpools are stored here automatically.":
+    "Les covoiturages terminés ou annulés sont archivés ici automatiquement.",
   "Action queue": "À traiter",
   "to review": "à examiner",
   "Publish new corridor trip": "Publier un nouveau trajet de corridor",
@@ -408,13 +406,13 @@ export const FR_UI = {
   "Profile updated.": "Profil mis à jour.",
   "Could not update profile.": "Impossible de mettre à jour le profil.",
   "Profile avatar": "Avatar du profil",
-  "Your student profile": "Votre profil étudiant",
+  "Your profile": "Votre profil",
   "Manage your public campus identity and active profile role (Driver or Passenger).":
     "Gérez votre identité publique sur le campus et votre rôle de profil actif (Conducteur ou Passager).",
-  "Public student card": "Carte étudiante publique",
+  "Public profile card": "Fiche de profil publique",
   "Visible on rides": "Visible sur les trajets",
-  "Public profile (visible to other CoVoitCampus students)":
-    "Profil public (visible par les autres étudiants CoVoitCampus)",
+  "Public profile (visible to other CoVoitCampus members)":
+    "Profil public (visible par les autres membres CoVoitCampus)",
   "Display name": "Nom affiché",
   "University / Academic hub": "Université / pôle académique",
   "e.g. USTHB — Bab Ezzouar": "ex. USTHB — Bab Ezzouar",
@@ -424,8 +422,8 @@ export const FR_UI = {
   "Uses an external image link (no file uploads stored on ephemeral hosting).":
     "Utilise un lien d'image externe (aucun fichier n'est stocké sur l'hébergement éphémère).",
   "Short bio (optional)": "Courte bio (facultatif)",
-  "Department, study year, or preferred commute habits":
-    "Département, année d'études ou habitudes de trajet",
+  "Vehicle, pickup landmark, or preferred commute habits":
+    "Véhicule, repère de prise en charge ou habitudes de trajet",
   "Active profile role (Exclusive)": "Rôle de profil actif (exclusif)",
   "You can act as either a Passenger or a Driver at any given time—never both simultaneously. Cancel open trips or bookings before switching roles.":
     "Vous êtes soit Passager, soit Conducteur à un instant donné, jamais les deux à la fois. Annulez vos trajets ou réservations en cours avant de changer de rôle.",
@@ -441,12 +439,12 @@ export const FR_UI = {
   "Active account role": "Rôle actif du compte",
   "Could not load ride for editing.": "Impossible de charger le trajet à modifier.",
   "Ride updated successfully.": "Trajet mis à jour.",
-  "Ride published! Students can now find and request seats.":
-    "Trajet publié ! Les étudiants peuvent maintenant le trouver et demander des places.",
+  "Ride published! Passengers can now find and request seats.":
+    "Trajet publié ! Les passagers peuvent maintenant le trouver et demander des places.",
   "Could not save ride.": "Impossible d'enregistrer le trajet.",
   "Your account is registered as a Passenger": "Votre compte est enregistré comme Passager",
-  "Students cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish trips.":
-    "Un étudiant ne peut pas être Conducteur et Passager en même temps. Passez votre rôle actif en Conducteur depuis votre profil pour publier des trajets.",
+  "Users cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish trips.":
+    "Un utilisateur ne peut pas être Conducteur et Passager en même temps. Passez votre rôle actif en Conducteur depuis votre profil pour publier des trajets.",
   "Browse rides": "Parcourir les trajets",
   "Edit upcoming ride": "Modifier le trajet à venir",
   "Set your town-to-campus itinerary. Active driver rides must be scheduled at least 2 hours apart and cannot overlap.":
@@ -482,8 +480,8 @@ export const FR_UI = {
   "DZD per seat": "DZD par place",
   "3. Seats & fare": "3. Places et tarif",
   "Passenger seats offered": "Places passagers proposées",
-  "Available seats for students (1–6 seats).":
-    "Places disponibles pour les étudiants (1 à 6 places).",
+  "Available seats for passengers (1–6 seats).":
+    "Places disponibles pour les passagers (1 à 6 places).",
   "Base fare per seat (DZD)": "Tarif de base par place (DZD)",
   "Locked while pending or accepted bookings exist.":
     "Verrouillé tant que des réservations sont en attente ou acceptées.",
@@ -522,6 +520,7 @@ export const FR_UI = {
     "Compte créé en tant que {role}. Bienvenue, {name}.",
   "Could not create account.": "Impossible de créer le compte.",
   "Create your student account": "Créez votre compte étudiant",
+  "Student Driver": "Conducteur étudiant",
   "Choose one profile role — Passenger or Driver. You cannot act as both at the same time.":
     "Choisissez un rôle de profil : Passager ou Conducteur. Vous ne pouvez pas être les deux à la fois.",
   "e.g. Amine Belkacem": "ex. Amine Belkacem",
@@ -558,7 +557,6 @@ export const FR_UI = {
   "Base fare per seat": "Tarif de base par place",
   "Intermediate stops": "Arrêts intermédiaires",
   "Driver note": "Note du conducteur",
-  "Student Driver": "Conducteur étudiant",
   "Usually departs from": "Part généralement de",
   "Seat Reservation": "Réservation de place",
   "Atomic confirmation": "Confirmation atomique",

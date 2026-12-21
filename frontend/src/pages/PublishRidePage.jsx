@@ -100,55 +100,55 @@ export function PublishRidePage() {
     };
   }, [isEditMode, rideId, t]);
 
-  useEffect(() => {
-    if (
-      departureLat === null ||
-      departureLon === null ||
-      destinationLat === null ||
-      destinationLon === null
-    ) {
-      setRouteEstimate(null);
-      setEstimating(false);
-      return;
-    }
+useEffect(() => {
+  if (
+    departureLat === null ||
+    departureLon === null ||
+    destinationLat === null ||
+    destinationLon === null
+  ) {
+    setRouteEstimate(null);
+    setEstimating(false);
+    return;
+  }
 
-    const controller = new AbortController();
-    let active = true;
-    setEstimating(true);
+  const controller = new AbortController();
+  let active = true;
+  setEstimating(true);
 
-    api
-      .estimateRoute(
-        {
-          departure_lat: departureLat,
-          departure_lon: departureLon,
-          destination_lat: destinationLat,
-          destination_lon: destinationLon,
-          fuel_type: fuelType,
-        },
-        { signal: controller.signal }
-      )
-      .then((est) => {
-        if (active && !controller.signal.aborted) {
-          setRouteEstimate(est);
-        }
-      })
-      .catch((err) => {
-        if (err?.name === "AbortError" || !active || controller.signal.aborted) {
-          return;
-        }
-        // Non-blocking
-      })
-      .finally(() => {
-        if (active && !controller.signal.aborted) {
-          setEstimating(false);
-        }
-      });
+  api
+    .estimateRoute(
+      {
+        departure_lat: departureLat,
+        departure_lon: departureLon,
+        destination_lat: destinationLat,
+        destination_lon: destinationLon,
+        fuel_type: fuelType,
+      },
+      { signal: controller.signal }
+    )
+    .then((est) => {
+      if (active && !controller.signal.aborted) {
+        setRouteEstimate(est);
+      }
+    })
+    .catch((err) => {
+      if (err?.name === "AbortError" || !active || controller.signal.aborted) {
+        return;
+      }
+      // Non-blocking
+    })
+    .finally(() => {
+      if (active && !controller.signal.aborted) {
+        setEstimating(false);
+      }
+    });
 
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [departureLat, departureLon, destinationLat, destinationLon, fuelType]);
+  return () => {
+    active = false;
+    controller.abort();
+  };
+}, [departureLat, departureLon, destinationLat, destinationLon, fuelType]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -197,7 +197,7 @@ export function PublishRidePage() {
           waypoints,
           notes: notes.trim() || null,
         });
-        showToast(t("Ride published! Students can now find and request seats."));
+        showToast(t("Ride published! Passengers can now find and request seats."));
         navigate(`/rides/${created.id}`);
       }
     } catch (err) {
@@ -225,7 +225,7 @@ export function PublishRidePage() {
           </h1>
           <p className="mt-2 text-sm text-white/45">
             {t(
-              "Students cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish trips."
+              "Users cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish trips."
             )}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -453,7 +453,7 @@ export function PublishRidePage() {
                 ))}
               </select>
               <p className="mt-1 text-xs text-muted">
-                {t("Available seats for students (1–6 seats).")}
+                {t("Available seats for passengers (1–6 seats).")}
               </p>
             </div>
 

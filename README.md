@@ -11,7 +11,7 @@
 - **Deployed Frontend URL**: https://covoitcampus.vercel.app
 - **Deployed Backend API URL**: https://covoitcampus.vercel.app/api
 - **Interactive OpenAPI Docs**: https://covoitcampus.vercel.app/api/docs
-- **Kanban Board**: 
+- **Kanban Board**: https://github.com/users/samybkr92/projects/3
 
 ### Team Members (3 Students)
 

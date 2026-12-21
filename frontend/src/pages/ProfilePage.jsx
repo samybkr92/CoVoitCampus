@@ -62,7 +62,7 @@ export function ProfilePage() {
         )}
         <div>
           <h1 className="font-wide text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
-            {t("Your student profile")}
+            {t("Your profile")}
           </h1>
           <p className="mt-1 text-sm text-white/45">
             {t("Manage your public campus identity and active profile role (Driver or Passenger).")}
@@ -82,10 +82,10 @@ export function ProfilePage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="min-w-0 space-y-6 lg:col-span-8">
-          <WindowFrame title={t("Public student card")} subtitle={t("Visible on rides")}>
+          <WindowFrame title={t("Public profile card")} subtitle={t("Visible on rides")}>
             <div className="flex items-center gap-2 text-xs font-medium text-[#F8C2D6]">
               <Eye className="h-4 w-4" aria-hidden="true" />
-              <h2>{t("Public profile (visible to other CoVoitCampus students)")}</h2>
+              <h2>{t("Public profile (visible to other CoVoitCampus members)")}</h2>
             </div>
 
             <div className="mt-4 space-y-4">
@@ -147,7 +147,7 @@ export function ProfilePage() {
                   maxLength={400}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder={t("Department, study year, or preferred commute habits")}
+                  placeholder={t("Vehicle, pickup landmark, or preferred commute habits")}
                   className="mt-1.5 w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
                 />
               </div>

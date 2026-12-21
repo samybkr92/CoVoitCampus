@@ -114,7 +114,7 @@ const RIDE_MODES = [
   },
   {
     id: "driver",
-    title: "Student driver",
+    title: "Driver",
     subtitle: "Turn your empty car seats along the Autoroute Est-Ouest into shared fuel savings.",
     featured: false,
     perks: [
@@ -425,7 +425,7 @@ export function LandingPage() {
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F8C2D6] text-black">
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
-            {user ? t("Publish a campus ride") : t("Create student account")}
+            {user ? t("Publish a campus ride") : t("Create an account")}
           </Link>
         </div>
       </section>
@@ -449,7 +449,7 @@ export function LandingPage() {
             </h2>
           </div>
           <p className="max-w-xs text-[13px] leading-relaxed text-white/45">
-            {t("Four clear steps, followed live from your student workspace.")}
+            {t("Four clear steps, followed live from your campus workspace.")}
           </p>
         </div>
 
@@ -655,7 +655,7 @@ export function LandingPage() {
               {t("No upcoming rides posted yet")}
             </p>
             <p className="mx-auto mt-1 max-w-md text-xs text-[#7E7E87]">
-              {t("Be the first student driver on your corridor today and split fuel costs fairly.")}
+              {t("Be the first driver on your corridor today and split fuel costs fairly.")}
             </p>
             <Link
               to="/publish"

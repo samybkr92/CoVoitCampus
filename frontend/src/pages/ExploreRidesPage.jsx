@@ -231,9 +231,7 @@ export function ExploreRidesPage() {
                 )}
             </h1>
             <p className="mt-1 text-sm text-white/45">
-              {t(
-                "Compare student carpools by municipality, campus hub, departure window, and DZD fare."
-              )}
+              {t("Compare carpools by municipality, campus hub, departure window, and DZD fare.")}
             </p>
           </div>
           <div className="flex items-center gap-2">

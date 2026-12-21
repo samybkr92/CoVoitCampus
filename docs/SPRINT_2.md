@@ -1,7 +1,7 @@
 # Sprint 2 Report — CoVoitCampus
 
 - **Sprint Scope**: Weeks 3–4 — Atomic Bookings, +25% Comfort Pricing, OSRM Routing & Maps, Tests, CI/CD & Production Hardening
-- **Kanban Board**: `[Insert Public GitHub Projects or Trello Board URL before final defense]`
+- **Kanban Board**: https://github.com/users/samybkr92/projects/3
 
 ## 1. Sprint Objectives
 - Implement end-to-end booking workflow (`request`, `accept`, `reject`, duplicate-safe `cancel`, and `cancel_ride` cascade) with atomic concurrency protection.
@@ -10,9 +10,9 @@
 - Expand unit/integration tests, add React `ErrorBoundary` + cold-start banner (`GET /health`), polish multi-device responsiveness (phone, tablet, laptop, desktop), and finalize deployment & documentation.
 
 ## 2. Work Breakdown (3-Member Team)
-- **`samybkr92` (Full-Stack, Concurrency, CI/CD & Deployment)**: Atomic booking service, OSRM cache/fallback service, unit + concurrent integration test suite, responsive Leaflet/3D layout verification, and Vercel/Neon production deployment.
-- **[Teammate 2 — Pending Push]**: `<Update after teammate commits/PRs are merged into main>`
-- **[Teammate 3 — Pending Push]**: `<Update after teammate commits/PRs are merged into main>`
+- **`Boubekeur Samy` (`@samybkr92` — Tech Lead, Front-End, UI/UX & Localization Lead)**: Refined DiarCare-aligned monochrome-pink workspace, 3D campus day-to-night progression, 139-point Algeria corridor map, static mobile hero view, animated `LogoSplash`, role-aware UX, and EN/FR localization.
+- **`Aidi Oussama` (`@Rog-ge` — Core Back-End, Database & Security Lead)**: Atomic seat reservation service (`SELECT ... FOR UPDATE`), exact `Decimal` Front Seat Comfort (+25%) calculation, cancellation cascade rules, and `test_roles_integration.py`.
+- **`Khaled Mohamed Redha` (`@DIDA-KH` — External APIs, DevOps, QA & Agile Lead)**: Leaflet/OSM visualization & OSRM caching/fallback service, unit + concurrent integration `pytest` suite, Dockerfiles & Render blueprint, Vercel/Neon production setup, and `README.md`/Kanban tracking.
 
 ## 3. Obstacles Encountered
 - **External OSRM Latency & Offline Resilience**: Public `router.project-osrm.org` responses vary in latency and occasionally time out under load. To prevent ride publication failures, `routing_service.estimate_route` caches route geometry/distance in `route_cache` and returns a structured `fallback_used: true` response instead of an HTTP 500 error.

@@ -1,7 +1,7 @@
 # Sprint 1 Report — CoVoitCampus
 
 - **Sprint Scope**: Weeks 1–2 — Architecture, UML Modeling, PostgreSQL/Alembic Schema, Auth & Schedule Regulation
-- **Kanban Board**: `[Insert Public GitHub Projects or Trello Board URL before final defense]`
+- **Kanban Board**: https://github.com/users/samybkr92/projects/3
 
 ## 1. Sprint Objectives
 - Initialize GitHub repository, CI quality checks (`black`, `ruff`, `ESLint`, `Prettier`, `pytest`), and `.env.example`.
@@ -10,9 +10,9 @@
 - Build the React + Vite + Tailwind UI foundation, theme system, navigation layout, authentication pages, and interactive full-screen 3D entry stage.
 
 ## 2. Work Breakdown (3-Member Team)
-- **`samybkr92` (Lead Architecture, Backend & Deployment)**: Domain modeling, Alembic schema, JWT/Argon2 auth, 2-hour conflict service, Neon/Vercel integration, CI workflow, and responsive UI integration.
-- **[Teammate 2 — Pending Push]**: `<Update after teammate commits/PRs are merged into main>`
-- **[Teammate 3 — Pending Push]**: `<Update after teammate commits/PRs are merged into main>`
+- **`Boubekeur Samy` (`@samybkr92` — Tech Lead, Front-End, UI/UX & Localization Lead)**: React + Vite + Tailwind UI foundation, monochrome-pink Bento design system, interactive 3D Autoroute Est-Ouest entry stage, and layout/theme architecture.
+- **`Aidi Oussama` (`@Rog-ge` — Core Back-End, Database & Security Lead)**: Domain modeling (`User`, `Ride`, `Booking`, `RouteCache`), Alembic migrations, Argon2id + HS256 JWT authentication, exclusive Driver/Passenger role invariant, and 2-hour schedule conflict service.
+- **`Khaled Mohamed Redha` (`@DIDA-KH` — External APIs, DevOps, QA & Agile Lead)**: GitHub repository & CI workflow (`black`, `ruff`, `ESLint`, `Prettier`, `pytest`), 6 UML diagrams (`docs/UML_DIAGRAMS.md`), `docs/ADR.md`, Neon PostgreSQL integration, and Sprint Kanban coordination.
 
 ## 3. Obstacles Encountered
 - **PostgreSQL Enum Downgrade & Pooled Connections**: Initial Neon setup revealed that PgBouncer pooled URLs require `prepare_threshold=None` in psycopg and direct unpooled connections (`DATABASE_URL_UNPOOLED`) for Alembic DDL, while PostgreSQL named ENUM types (`ride_status`, `booking_status`) needed explicit cleanup during `downgrade()`.
