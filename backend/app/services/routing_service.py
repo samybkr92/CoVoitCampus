@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from functools import lru_cache
@@ -150,9 +151,18 @@ def get_cached_route_geometry(
         return None
     cache_key = _route_cache_key(dep_lat, dep_lon, dst_lat, dst_lon)
     cached = db.scalar(select(RouteCache).where(RouteCache.cache_key == cache_key))
-    if cached is None:
+    if cached is None or cached.is_expired(datetime.now(UTC)):
         return None
     return cached.geometry_geojson
+
+
+def _parse_coordinate(value: object, *, min_value: float, max_value: float, name: str) -> float:
+    if isinstance(value, bool):
+        raise ValueError(f"Invalid Nominatim {name}: boolean value")
+    coord = float(value)
+    if not math.isfinite(coord) or not (min_value <= coord <= max_value):
+        raise ValueError(f"Nominatim {name} out of range: {coord}")
+    return coord
 
 
 def search_locations(query: str, include_remote: bool = False) -> list[GeocodeResult]:
@@ -196,16 +206,39 @@ def search_locations(query: str, include_remote: bool = False) -> list[GeocodeRe
                     headers={"User-Agent": "CoVoitCampus-UniversityProject/1.0"},
                 )
                 resp.raise_for_status()
-                for item in resp.json():
-                    results.append(
+                payload = resp.json()
+                if not isinstance(payload, list):
+                    raise ValueError("Nominatim response must be a JSON list")
+
+                remote_results: list[GeocodeResult] = []
+                for item in payload:
+                    if not isinstance(item, dict):
+                        raise ValueError("Nominatim item must be a JSON object")
+                    display_name = item.get("display_name")
+                    if not isinstance(display_name, str) or not display_name.strip():
+                        raise ValueError("Nominatim item missing valid display_name")
+                    lat = _parse_coordinate(
+                        item["lat"], min_value=-90.0, max_value=90.0, name="lat"
+                    )
+                    lon = _parse_coordinate(
+                        item["lon"], min_value=-180.0, max_value=180.0, name="lon"
+                    )
+                    raw_name = item.get("name")
+                    name = (
+                        raw_name.strip()
+                        if isinstance(raw_name, str) and raw_name.strip()
+                        else display_name.split(",")[0].strip()
+                    )
+                    remote_results.append(
                         GeocodeResult(
-                            name=item.get("name") or item["display_name"].split(",")[0],
-                            display_name=item["display_name"],
-                            lat=float(item["lat"]),
-                            lon=float(item["lon"]),
+                            name=name,
+                            display_name=display_name,
+                            lat=lat,
+                            lon=lon,
                             source="nominatim",
                         )
                     )
+                results.extend(remote_results)
         except Exception as exc:
             logger.warning("Nominatim lookup failed (%s); returning preset results only.", exc)
 

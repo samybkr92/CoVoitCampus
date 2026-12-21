@@ -1,14 +1,18 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from unittest.mock import patch
 
 import httpx
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import sessionmaker
 
+from app.core.config import get_settings
 from app.core.database import Base, get_db
 from app.main import app
+from app.models.route_cache import RouteCache
+from app.services.routing_service import _route_cache_key, get_cached_route_geometry
 
 
 def _register_and_headers(
@@ -518,3 +522,120 @@ def test_rbac_errors_reject_edit_and_ride_cancel_cascade(client):
     my_bookings = client.get("/bookings/me", headers=pass_headers).json()
     b2_latest = next(item for item in my_bookings if item["id"] == b2.json()["id"])
     assert b2_latest["status"] == "CANCELLED"
+
+
+def test_route_cache_expiration_and_ride_detail_refresh(client, db_session):
+    _driver, driver_headers = _register_and_headers(
+        client, name="Cache Driver", email="cache_driver@example.dz", can_drive=True, can_ride=False
+    )
+    dep_lat, dep_lon = 36.7383, 3.2808
+    dst_lat, dst_lon = 36.7118, 3.1806
+    cache_key = _route_cache_key(dep_lat, dep_lon, dst_lat, dst_lon)
+    stale_geometry = {
+        "type": "LineString",
+        "coordinates": [[3.2808, 36.7383], [3.2000, 36.7200], [3.1806, 36.7118]],
+    }
+    fresh_geometry = {
+        "type": "LineString",
+        "coordinates": [[3.2808, 36.7383], [3.1806, 36.7118]],
+    }
+
+    now = datetime.now(UTC)
+    settings = get_settings()
+    assert settings.route_cache_ttl_hours == 168
+
+    # Valid (non-expired) cache entry is returned directly
+    cache_entry = RouteCache(
+        cache_key=cache_key,
+        distance_km=Decimal("11.10"),
+        duration_min=14,
+        geometry_geojson=stale_geometry,
+        expires_at=now + timedelta(hours=settings.route_cache_ttl_hours),
+    )
+    db_session.add(cache_entry)
+    db_session.commit()
+
+    assert get_cached_route_geometry(db_session, dep_lat, dep_lon, dst_lat, dst_lon) == (
+        stale_geometry
+    )
+
+    departure_time = (now + timedelta(days=2)).replace(hour=8, minute=0, second=0, microsecond=0)
+    with patch("app.services.routing_service.httpx.Client") as mock_http:
+        mock_http.return_value.__enter__.return_value.get.side_effect = AssertionError(
+            "OSRM should not be called while cache entry is valid"
+        )
+        create_resp = client.post(
+            "/rides",
+            headers=driver_headers,
+            json={
+                "departure_location": "Rouiba",
+                "departure_lat": dep_lat,
+                "departure_lon": dep_lon,
+                "destination_campus": "USTHB — Bab Ezzouar",
+                "destination_lat": dst_lat,
+                "destination_lon": dst_lon,
+                "departure_at": departure_time.isoformat(),
+                "initial_capacity": 3,
+                "base_fare_dzd": "200",
+                "comfort_available": False,
+            },
+        )
+    assert create_resp.status_code == 201, create_resp.text
+    ride_id = create_resp.json()["id"]
+
+    with patch("app.services.routing_service.httpx.Client") as mock_http_hit:
+        mock_http_hit.return_value.__enter__.return_value.get.side_effect = AssertionError(
+            "OSRM should not be called on valid ride detail cache hit"
+        )
+        detail_hit = client.get(f"/rides/{ride_id}")
+    assert detail_hit.status_code == 200
+    assert detail_hit.json()["route_geometry"] == stale_geometry
+
+    # Expire the cache entry -> helper returns None and ride detail refreshes via OSRM
+    cache_entry.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.commit()
+
+    assert get_cached_route_geometry(db_session, dep_lat, dep_lon, dst_lat, dst_lon) is None
+
+    mock_osrm_json = {
+        "code": "Ok",
+        "routes": [
+            {
+                "distance": 13500,
+                "duration": 1080,
+                "geometry": fresh_geometry,
+            }
+        ],
+    }
+    before_refresh = datetime.now(UTC)
+    with patch("app.services.routing_service.httpx.Client") as mock_http_refresh:
+        mock_resp = mock_http_refresh.return_value.__enter__.return_value.get.return_value
+        mock_resp.json.return_value = mock_osrm_json
+        detail_refreshed = client.get(f"/rides/{ride_id}")
+        assert mock_http_refresh.return_value.__enter__.return_value.get.call_count == 1
+
+    assert detail_refreshed.status_code == 200
+    assert detail_refreshed.json()["route_geometry"] == fresh_geometry
+
+    db_session.expire_all()
+    updated_cache = db_session.scalar(select(RouteCache).where(RouteCache.cache_key == cache_key))
+    assert updated_cache is not None
+    assert updated_cache.geometry_geojson == fresh_geometry
+    assert updated_cache.distance_km == Decimal("13.50")
+    assert updated_cache.duration_min == 18
+    assert not updated_cache.is_expired(before_refresh)
+    refreshed_exp = (
+        updated_cache.expires_at.replace(tzinfo=UTC)
+        if updated_cache.expires_at.tzinfo is None
+        else updated_cache.expires_at
+    )
+    assert refreshed_exp >= before_refresh + timedelta(hours=settings.route_cache_ttl_hours - 1)
+
+    # Subsequent ride detail request hits the refreshed cache without calling OSRM
+    with patch("app.services.routing_service.httpx.Client") as mock_http_after:
+        mock_http_after.return_value.__enter__.return_value.get.side_effect = AssertionError(
+            "OSRM should not be called after cache refresh"
+        )
+        detail_after = client.get(f"/rides/{ride_id}")
+    assert detail_after.status_code == 200
+    assert detail_after.json()["route_geometry"] == fresh_geometry

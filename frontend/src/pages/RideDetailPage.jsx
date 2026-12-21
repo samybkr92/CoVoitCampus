@@ -253,7 +253,7 @@ export function RideDetailPage() {
             geometryGeojson={ride.route_geometry}
           />
 
-          <WindowFrame title={t("Driver")}>
+          <WindowFrame title={t("Student Driver")}>
             <div className="flex items-start gap-3.5">
               {ride.driver?.avatar_url ? (
                 <img

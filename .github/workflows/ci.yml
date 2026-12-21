@@ -2,7 +2,7 @@ name: CoVoitCampus CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
 
@@ -58,7 +58,7 @@ jobs:
         run: pytest -v --cov=app --cov-report=term-missing:skip-covered --cov-fail-under=80
 
   frontend:
-    name: Frontend Lint & Build
+    name: Frontend Lint, Test & Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -85,6 +85,9 @@ jobs:
 
       - name: Lint with ESLint
         run: npm run lint
+
+      - name: Run unit tests with Vitest
+        run: npm test
 
       - name: Build production bundle
         env:

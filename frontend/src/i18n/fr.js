@@ -519,7 +519,8 @@ export const FR_UI = {
   "Account created as {role}. Welcome, {name}.":
     "Compte créé en tant que {role}. Bienvenue, {name}.",
   "Could not create account.": "Impossible de créer le compte.",
-  "Create your account": "Créez votre compte",
+  "Create your student account": "Créez votre compte étudiant",
+  "Student Driver": "Conducteur étudiant",
   "Choose one profile role — Passenger or Driver. You cannot act as both at the same time.":
     "Choisissez un rôle de profil : Passager ou Conducteur. Vous ne pouvez pas être les deux à la fois.",
   "e.g. Amine Belkacem": "ex. Amine Belkacem",
