@@ -28,6 +28,6 @@ class RouteEstimateResponse(BaseModel):
 class GeocodeResult(BaseModel):
     name: str
     display_name: str
-    lat: float
-    lon: float
+    lat: float = Field(ge=-90.0, le=90.0, allow_inf_nan=False)
+    lon: float = Field(ge=-180.0, le=180.0, allow_inf_nan=False)
     source: str

@@ -135,9 +135,18 @@ def test_nominatim_timeout_and_connection_error_fall_back_to_local_presets():
         ValueError("Invalid JSON"),
         {"error": "rate_limited"},
         [{"name": "Missing Display", "lat": "36.75", "lon": "3.05"}],
+        [{"name": "Empty Display", "display_name": "   ", "lat": "36.75", "lon": "3.05"}],
         [{"name": "Missing Coords", "display_name": "Nowhere, DZ"}],
         [{"name": "Non-Numeric Lat", "display_name": "Bad, DZ", "lat": "abc", "lon": "3.05"}],
         [{"name": "Non-Numeric Lon", "display_name": "Bad, DZ", "lat": "36.75", "lon": "xyz"}],
+        [{"name": "Bool Lat", "display_name": "Bad, DZ", "lat": True, "lon": "3.05"}],
+        [{"name": "NaN Lat", "display_name": "Bad, DZ", "lat": "nan", "lon": "3.05"}],
+        [{"name": "Inf Lon", "display_name": "Bad, DZ", "lat": "36.75", "lon": "inf"}],
+        [{"name": "Neg Inf Lat", "display_name": "Bad, DZ", "lat": "-inf", "lon": "3.05"}],
+        [{"name": "Lat Too High", "display_name": "Bad, DZ", "lat": "90.1", "lon": "3.05"}],
+        [{"name": "Lat Too Low", "display_name": "Bad, DZ", "lat": "-90.1", "lon": "3.05"}],
+        [{"name": "Lon Too High", "display_name": "Bad, DZ", "lat": "36.75", "lon": "180.1"}],
+        [{"name": "Lon Too Low", "display_name": "Bad, DZ", "lat": "36.75", "lon": "-180.1"}],
         [None],
     ],
 )
@@ -150,3 +159,45 @@ def test_nominatim_malformed_or_incomplete_responses_fall_back_to_presets(bad_pa
     assert results
     assert all(r.source != "nominatim" for r in results)
     assert any(r.name == "Rouiba" for r in results)
+
+
+def test_nominatim_partial_malformed_response_does_not_leak_partial_results():
+    payload = [
+        {
+            "name": "Bab El Oued",
+            "display_name": "Bab El Oued, Alger, Algérie",
+            "lat": "36.7911",
+            "lon": "3.0497",
+        },
+        {
+            "name": "Broken Entry",
+            "display_name": "Broken, Alger, Algérie",
+            "lat": "999.0",
+            "lon": "3.0497",
+        },
+    ]
+    mock_client_cls, _ = _mock_httpx_client(json_payload=payload)
+
+    with patch("app.services.routing_service.httpx.Client", mock_client_cls):
+        results = search_locations("Rouiba", include_remote=True)
+
+    assert results
+    assert all(r.source != "nominatim" for r in results)
+    assert all(r.name != "Bab El Oued" for r in results)
+    assert any(r.name == "Rouiba" for r in results)
+
+
+def test_geocode_result_schema_rejects_invalid_coordinates():
+    from pydantic import ValidationError
+
+    from app.schemas.routing import GeocodeResult
+
+    for lat, lon in [(float("nan"), 3.0), (float("inf"), 3.0), (91.0, 3.0), (36.0, -181.0)]:
+        with pytest.raises(ValidationError):
+            GeocodeResult(
+                name="Bad",
+                display_name="Bad, DZ",
+                lat=lat,
+                lon=lon,
+                source="nominatim",
+            )
