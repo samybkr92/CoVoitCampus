@@ -201,9 +201,9 @@ export const api = {
     return request("/routing/estimate", { method: "POST", body: payload, auth: false, signal });
   },
 
-  searchLocations(query = "", remote = false) {
+  searchLocations(query = "", remote = false, { signal } = {}) {
     const qs = new URLSearchParams({ q: query, remote: String(remote) });
-    return request(`/routing/locations?${qs.toString()}`, { auth: false });
+    return request(`/routing/locations?${qs.toString()}`, { auth: false, signal });
   },
 
   getFuelConfig() {

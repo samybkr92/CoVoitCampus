@@ -79,7 +79,9 @@ describe("LocationAutocomplete", () => {
     });
 
     expect(api.searchLocations).toHaveBeenCalledTimes(1);
-    expect(api.searchLocations).toHaveBeenCalledWith("Rou", false);
+    expect(api.searchLocations).toHaveBeenCalledWith("Rou", false, {
+      signal: expect.any(AbortSignal),
+    });
   });
 
   it("displays local suggestions and selects an option via mouseDown", async () => {
@@ -124,7 +126,9 @@ describe("LocationAutocomplete", () => {
     await user.click(findButton);
 
     expect(screen.getByRole("button", { name: /Finding…/i })).toBeDisabled();
-    expect(api.searchLocations).toHaveBeenCalledWith("Bab El Oued", true);
+    expect(api.searchLocations).toHaveBeenCalledWith("Bab El Oued", true, {
+      signal: expect.any(AbortSignal),
+    });
 
     await act(async () => {
       resolveRemote([
@@ -167,7 +171,9 @@ describe("LocationAutocomplete", () => {
     await user.type(input, "xyz");
 
     await waitFor(() => {
-      expect(api.searchLocations).toHaveBeenCalledWith("xyz", false);
+      expect(api.searchLocations).toHaveBeenCalledWith("xyz", false, {
+        signal: expect.any(AbortSignal),
+      });
     });
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
@@ -189,7 +195,9 @@ describe("LocationAutocomplete", () => {
     await user.click(findButton);
 
     await waitFor(() => {
-      expect(api.searchLocations).toHaveBeenCalledWith("Rouiba", true);
+      expect(api.searchLocations).toHaveBeenCalledWith("Rouiba", true, {
+        signal: expect.any(AbortSignal),
+      });
     });
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /Find coords/i })).toBeEnabled();
@@ -224,5 +232,198 @@ describe("LocationAutocomplete", () => {
 
     expect(screen.getByLabelText("Departure municipality")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Departure is required.")).toBeInTheDocument();
+  });
+
+  it("handles unexpected non-array local and remote responses safely", async () => {
+    api.searchLocations.mockImplementation((_query, remote) => {
+      if (remote) return Promise.resolve({ unexpected: true });
+      return Promise.resolve(null);
+    });
+    const user = userEvent.setup();
+
+    render(<ControlledAutocomplete initialValue="Rouiba" />);
+    const input = screen.getByLabelText("Departure municipality");
+    await user.click(input);
+
+    await waitFor(() => {
+      expect(api.searchLocations).toHaveBeenCalledWith("Rouiba", false, {
+        signal: expect.any(AbortSignal),
+      });
+    });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Find coords/i }));
+
+    await waitFor(() => {
+      expect(api.searchLocations).toHaveBeenCalledWith("Rouiba", true, {
+        signal: expect.any(AbortSignal),
+      });
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Find coords/i })).toBeEnabled();
+    });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("preserves existing preset suggestions when remote lookup returns a non-array payload", async () => {
+    api.searchLocations.mockImplementation((_query, remote) => {
+      if (remote) return Promise.resolve("invalid");
+      return Promise.resolve([PRESET_OPTIONS[1]]);
+    });
+    const user = userEvent.setup();
+
+    render(<ControlledAutocomplete initialValue="Rouiba" />);
+    const input = screen.getByLabelText("Departure municipality");
+    await user.click(input);
+
+    expect(await screen.findByText("Rouiba, Alger")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Find coords/i }));
+
+    await waitFor(() => {
+      expect(api.searchLocations).toHaveBeenCalledWith("Rouiba", true, {
+        signal: expect.any(AbortSignal),
+      });
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Find coords/i })).toBeEnabled();
+    });
+    expect(screen.getByText("Rouiba, Alger")).toBeInTheDocument();
+  });
+
+  it("aborts and ignores a stale remote lookup when input changes", async () => {
+    let resolveRemote;
+    let remoteSignal;
+    api.searchLocations.mockImplementation((query, remote, opts) => {
+      if (remote) {
+        remoteSignal = opts?.signal;
+        return new Promise((resolve) => {
+          resolveRemote = resolve;
+        });
+      }
+      if (query === "Blida") {
+        return Promise.resolve([
+          {
+            name: "Université de Blida 1 — Soumaa",
+            display_name: "Université de Blida 1 — Soumaa (Soumaa, Blida)",
+            lat: 36.5045,
+            lon: 2.8781,
+            source: "preset_campus",
+          },
+        ]);
+      }
+      return Promise.resolve([]);
+    });
+
+    const user = userEvent.setup();
+    render(<ControlledAutocomplete initialValue="Bab El Oued" />);
+
+    await user.click(screen.getByRole("button", { name: /Find coords/i }));
+    expect(screen.getByRole("button", { name: /Finding…/i })).toBeDisabled();
+    expect(remoteSignal?.aborted).toBe(false);
+
+    const input = screen.getByLabelText("Departure municipality");
+    fireEvent.change(input, { target: { value: "Blida" } });
+
+    expect(remoteSignal?.aborted).toBe(true);
+    expect(screen.getByRole("button", { name: /Find coords/i })).toBeEnabled();
+
+    expect(
+      await screen.findByText("Université de Blida 1 — Soumaa (Soumaa, Blida)")
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      resolveRemote([
+        {
+          name: "Stale OSM",
+          display_name: "Stale OSM, Alger, Algérie",
+          lat: 36.79,
+          lon: 3.05,
+          source: "nominatim",
+        },
+      ]);
+    });
+
+    expect(screen.queryByText("Stale OSM, Alger, Algérie")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Université de Blida 1 — Soumaa (Soumaa, Blida)")
+    ).toBeInTheDocument();
+  });
+
+  it("aborts in-flight remote lookup on unmount without errors", async () => {
+    let resolveRemote;
+    let remoteSignal;
+    api.searchLocations.mockImplementation((_query, remote, opts) => {
+      if (remote) {
+        remoteSignal = opts?.signal;
+        return new Promise((resolve) => {
+          resolveRemote = resolve;
+        });
+      }
+      return Promise.resolve([]);
+    });
+
+    const user = userEvent.setup();
+    const { unmount } = render(<ControlledAutocomplete initialValue="Bab El Oued" />);
+
+    await user.click(screen.getByRole("button", { name: /Find coords/i }));
+    expect(remoteSignal?.aborted).toBe(false);
+
+    unmount();
+    expect(remoteSignal?.aborted).toBe(true);
+
+    await act(async () => {
+      resolveRemote([
+        {
+          name: "Late OSM",
+          display_name: "Late OSM, Alger, Algérie",
+          lat: 36.79,
+          lon: 3.05,
+          source: "nominatim",
+        },
+      ]);
+    });
+  });
+
+  it("ignores stale local search responses resolving out of order", async () => {
+    vi.useFakeTimers();
+    const deferred = [];
+    api.searchLocations.mockImplementation((query, _remote, opts) => {
+      let resolve;
+      const promise = new Promise((res) => {
+        resolve = res;
+      });
+      deferred.push({ query, signal: opts?.signal, resolve });
+      return promise;
+    });
+
+    render(<ControlledAutocomplete />);
+    const input = screen.getByLabelText("Departure municipality");
+    fireEvent.focus(input);
+
+    fireEvent.change(input, { target: { value: "Rou" } });
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(deferred).toHaveLength(1);
+
+    fireEvent.change(input, { target: { value: "Bli" } });
+    expect(deferred[0].signal?.aborted).toBe(true);
+
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(deferred).toHaveLength(2);
+
+    await act(async () => {
+      deferred[1].resolve([PRESET_OPTIONS[0]]);
+    });
+    expect(screen.getByText("USTHB — Bab Ezzouar (Bab Ezzouar, Alger)")).toBeInTheDocument();
+
+    await act(async () => {
+      deferred[0].resolve([PRESET_OPTIONS[1]]);
+    });
+    expect(screen.getByText("USTHB — Bab Ezzouar (Bab Ezzouar, Alger)")).toBeInTheDocument();
+    expect(screen.queryByText("Rouiba, Alger")).not.toBeInTheDocument();
   });
 });

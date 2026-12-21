@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { MapPin, Search } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../i18n/I18nContext";
@@ -23,34 +23,94 @@ export function LocationAutocomplete({
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState([]);
   const [searchingRemote, setSearchingRemote] = useState(false);
+  const isMountedRef = useRef(true);
+  const requestSeqRef = useRef(0);
+  const remoteAbortRef = useRef(null);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (remoteAbortRef.current) {
+        remoteAbortRef.current.abort();
+        remoteAbortRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (remoteAbortRef.current) {
+      remoteAbortRef.current.abort();
+      remoteAbortRef.current = null;
+      setSearchingRemote(false);
+    }
+
+    const requestId = ++requestSeqRef.current;
+    const controller = new AbortController();
     let active = true;
     const timer = window.setTimeout(async () => {
+      if (!active || requestId !== requestSeqRef.current) return;
       try {
-        const results = await api.searchLocations(value || "", false);
-        if (active) setOptions(results);
-      } catch {
-        if (active) setOptions([]);
+        const results = await api.searchLocations(value || "", false, {
+          signal: controller.signal,
+        });
+        if (active && !controller.signal.aborted && requestId === requestSeqRef.current) {
+          setOptions(Array.isArray(results) ? results : []);
+        }
+      } catch (err) {
+        if (
+          err?.name === "AbortError" ||
+          !active ||
+          controller.signal.aborted ||
+          requestId !== requestSeqRef.current
+        ) {
+          return;
+        }
+        setOptions([]);
       }
     }, 150);
     return () => {
       active = false;
       window.clearTimeout(timer);
+      controller.abort();
     };
   }, [value]);
 
   const handleRemoteLookup = async () => {
-    if (!value || value.trim().length < 3) return;
+    const trimmed = value ? value.trim() : "";
+    if (trimmed.length < 3) return;
+    if (remoteAbortRef.current) {
+      remoteAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    remoteAbortRef.current = controller;
+    const requestId = ++requestSeqRef.current;
     setSearchingRemote(true);
     try {
-      const results = await api.searchLocations(value.trim(), true);
-      setOptions(results);
-      setOpen(true);
-    } catch {
+      const results = await api.searchLocations(trimmed, true, {
+        signal: controller.signal,
+      });
+      if (
+        isMountedRef.current &&
+        !controller.signal.aborted &&
+        requestId === requestSeqRef.current &&
+        Array.isArray(results)
+      ) {
+        setOptions(results);
+        setOpen(true);
+      }
+    } catch (err) {
+      if (err?.name === "AbortError") {
+        return;
+      }
       // Ignore lookup failure; preset results remain usable
     } finally {
-      setSearchingRemote(false);
+      if (remoteAbortRef.current === controller) {
+        remoteAbortRef.current = null;
+      }
+      if (isMountedRef.current && requestId === requestSeqRef.current) {
+        setSearchingRemote(false);
+      }
     }
   };
 
