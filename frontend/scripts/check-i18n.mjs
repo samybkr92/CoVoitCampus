@@ -3,12 +3,13 @@
 //   npm run i18n:check
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { FR_API } from "../src/i18n/fr.api.js";
 import { FR_UI } from "../src/i18n/fr.js";
 
 const FR = { ...FR_UI, ...FR_API };
 
-const SRC = new URL("../src", import.meta.url).pathname;
+const SRC = fileURLToPath(new URL("../src", import.meta.url));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -17,12 +18,14 @@ function walk(dir) {
   });
 }
 
-const files = walk(SRC).filter(
-  (f) =>
+const files = walk(SRC).filter((f) => {
+  const normalized = f.replace(/\\/g, "/");
+  return (
     [".js", ".jsx"].includes(extname(f)) &&
-    !f.endsWith("i18n/fr.js") &&
-    !f.endsWith("i18n/fr.api.js")
-);
+    !normalized.endsWith("i18n/fr.js") &&
+    !normalized.endsWith("i18n/fr.api.js")
+  );
+});
 // Ignore comments so documentation examples are not mistaken for UI strings
 const stripComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const source = files.map((f) => stripComments(readFileSync(f, "utf8"))).join("\n");
@@ -38,7 +41,7 @@ const missing = [...used].filter((k) => !(k in FR));
 const stale = Object.keys(FR_UI).filter((k) => !source.includes(JSON.stringify(k).slice(1, -1)));
 
 // Static messages raised by the backend, e.g. ConflictError("Ride not found.", ...)
-const BACKEND = new URL("../../backend/app", import.meta.url).pathname;
+const BACKEND = fileURLToPath(new URL("../../backend/app", import.meta.url));
 const backendMessages = new Set();
 for (const f of walk(BACKEND).filter((p) => p.endsWith(".py"))) {
   for (const m of readFileSync(f, "utf8").matchAll(
