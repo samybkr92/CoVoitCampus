@@ -100,55 +100,55 @@ export function PublishRidePage() {
     };
   }, [isEditMode, rideId, t]);
 
-useEffect(() => {
-  if (
-    departureLat === null ||
-    departureLon === null ||
-    destinationLat === null ||
-    destinationLon === null
-  ) {
-    setRouteEstimate(null);
-    setEstimating(false);
-    return;
-  }
+  useEffect(() => {
+    if (
+      departureLat === null ||
+      departureLon === null ||
+      destinationLat === null ||
+      destinationLon === null
+    ) {
+      setRouteEstimate(null);
+      setEstimating(false);
+      return;
+    }
 
-  const controller = new AbortController();
-  let active = true;
-  setEstimating(true);
+    const controller = new AbortController();
+    let active = true;
+    setEstimating(true);
 
-  api
-    .estimateRoute(
-      {
-        departure_lat: departureLat,
-        departure_lon: departureLon,
-        destination_lat: destinationLat,
-        destination_lon: destinationLon,
-        fuel_type: fuelType,
-      },
-      { signal: controller.signal }
-    )
-    .then((est) => {
-      if (active && !controller.signal.aborted) {
-        setRouteEstimate(est);
-      }
-    })
-    .catch((err) => {
-      if (err?.name === "AbortError" || !active || controller.signal.aborted) {
-        return;
-      }
-      // Non-blocking
-    })
-    .finally(() => {
-      if (active && !controller.signal.aborted) {
-        setEstimating(false);
-      }
-    });
+    api
+      .estimateRoute(
+        {
+          departure_lat: departureLat,
+          departure_lon: departureLon,
+          destination_lat: destinationLat,
+          destination_lon: destinationLon,
+          fuel_type: fuelType,
+        },
+        { signal: controller.signal }
+      )
+      .then((est) => {
+        if (active && !controller.signal.aborted) {
+          setRouteEstimate(est);
+        }
+      })
+      .catch((err) => {
+        if (err?.name === "AbortError" || !active || controller.signal.aborted) {
+          return;
+        }
+        // Non-blocking
+      })
+      .finally(() => {
+        if (active && !controller.signal.aborted) {
+          setEstimating(false);
+        }
+      });
 
-  return () => {
-    active = false;
-    controller.abort();
-  };
-}, [departureLat, departureLon, destinationLat, destinationLon, fuelType]);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [departureLat, departureLon, destinationLat, destinationLon, fuelType]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
