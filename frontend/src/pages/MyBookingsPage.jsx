@@ -167,7 +167,7 @@ export function MyBookingsPage() {
                 {t("No seat requests yet")}
               </h2>
               <p className="mt-1 max-w-sm text-xs text-muted">
-                {t("Browse available student carpools from nearby towns to your campus.")}
+                {t("Browse available carpools from nearby towns to your campus.")}
               </p>
               <Link
                 to="/explore"
@@ -287,7 +287,7 @@ export function MyBookingsPage() {
         title={t("Cancel booking?")}
         description={
           cancelTarget?.status === "ACCEPTED"
-            ? t("Your confirmed seat(s) will be released immediately for other students.")
+            ? t("Your confirmed seat(s) will be released immediately for other passengers.")
             : t("This pending request will be withdrawn.")
         }
         closeOnBackdrop={!cancelling}

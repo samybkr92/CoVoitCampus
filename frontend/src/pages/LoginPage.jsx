@@ -72,7 +72,7 @@ export function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@university.dz"
+              placeholder="name@covoitcampus.dz"
               className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
             />
           </div>
@@ -121,7 +121,7 @@ export function LoginPage() {
             <span>{t("Demo accounts (development seed only)")}</span>
           </div>
           <p className="mt-1 text-xs text-white/45">
-            {t("Click to fill fictional student credentials from the seeded demo database:")}
+            {t("Click to fill fictional credentials from the seeded demo database:")}
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button

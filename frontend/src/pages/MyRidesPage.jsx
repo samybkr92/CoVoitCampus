@@ -150,7 +150,7 @@ export function MyRidesPage() {
           </h1>
           <p className="mt-2 text-sm text-white/45">
             {t(
-              "Students cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish and manage trips."
+              "Users cannot act as both Driver and Passenger at the same time. Switch your active role to Driver inside your profile to publish and manage trips."
             )}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -346,7 +346,7 @@ export function MyRidesPage() {
                             <p className="mt-3 text-sm text-muted">{t("Loading requests…")}</p>
                           ) : rideBookings.length === 0 ? (
                             <div className="window-dashed mt-3 p-4 text-center text-xs text-muted">
-                              {t("No students have requested seats on this ride yet.")}
+                              {t("No passengers have requested seats on this ride yet.")}
                             </div>
                           ) : (
                             <div className="mt-3 space-y-2.5">
@@ -463,7 +463,7 @@ export function MyRidesPage() {
                 </span>
                 <p className="mt-3 text-sm font-medium text-white">{t("No archived trips")}</p>
                 <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/40">
-                  {t("Completed or cancelled student carpools are stored here automatically.")}
+                  {t("Completed or cancelled carpools are stored here automatically.")}
                 </p>
               </div>
             ) : (

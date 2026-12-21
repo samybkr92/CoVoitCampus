@@ -56,7 +56,7 @@ export function RegisterPage() {
     <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-14">
       <div className="window-shell p-6 sm:p-8">
         <h1 className="font-wide text-2xl font-semibold tracking-tight text-white">
-          {t("Create your student account")}
+          {t("Create your account")}
         </h1>
         <p className="mt-1.5 text-sm text-white/45">
           {t(
@@ -103,7 +103,7 @@ export function RegisterPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@university.dz"
+              placeholder="name@covoitcampus.dz"
               className="mt-1.5 min-h-[44px] w-full rounded-xl bg-[#090909] px-3.5 py-2 text-sm text-white ring-1 ring-white/10 placeholder:text-white/35 focus:outline-none focus:ring-[#F8C2D6]/60"
             />
             <p className="mt-1 text-xs text-white/40">
